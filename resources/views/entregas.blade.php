@@ -34,6 +34,7 @@
               <td><span class="badge {{ $entrega->estado === 'completada' ? 'badge-green' : ($entrega->estado === 'cancelada' ? 'badge-red' : ($entrega->estado === 'en_proceso' ? 'badge-blue' : 'badge-amber')) }}">{{ ucfirst(str_replace('_', ' ', $entrega->estado)) }}</span></td>
               <td style="white-space:nowrap;">
                 <a class="btn btn-secondary btn-sm" href="{{ url('/entregas/'.$entrega->id_entrega) }}">Ver</a>
+                <a class="btn btn-secondary btn-sm" href="{{ route('entregas.comprobante', $entrega->id_entrega) }}">Comprobante</a>
                 @if (in_array($entrega->estado, ['programada', 'en_proceso'], true) && usuarioPuede('entregas', 'editar'))
                   <a class="btn btn-secondary btn-sm" href="{{ route('entregas.edit', $entrega->id_entrega) }}">Editar</a>
                 @endif

@@ -1,0 +1,1 @@
+<div class="abs" style="left:52mm;top:82mm;color:#00909A;font-family:Fredoka,DejaVu Sans,sans-serif;font-size:70mm;font-weight:bold;line-height:70mm;letter-spacing:4mm;opacity:.06;transform:rotate(-24deg);white-space:nowrap;">ISKALI</div>

@@ -87,6 +87,7 @@
                   {{ \Illuminate\Support\Carbon::parse($actividad->fecha_inicio)->format('d/m/Y H:i') }} · {{ str_replace('_', ' ', ucfirst($actividad->zona)) }}
                 </div>
                 <div style="font-size:11px;color:var(--muted);margin-top:5px;">{{ $actividad->puntos }} pts</div>
+                <div style="font-size:11px;color:var(--muted);margin-top:5px;">Inscritos: {{ $actividad->inscritos }}</div>
                 @if ($actividad->descripcion)
                   <p style="font-size:12px;margin:7px 0;color:var(--muted);">{{ $actividad->descripcion }}</p>
                 @endif

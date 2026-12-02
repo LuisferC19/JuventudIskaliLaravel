@@ -18,7 +18,7 @@ class ReconocimientoController extends Controller
             'otorgado_por' => ['nullable', 'string', 'max:150'],
         ]);
 
-        $id = $diplomas->emitir(
+        $id = $diplomas->emitirDonador(
             (int) $datos['id_donador'],
             isset($datos['id_campana']) ? (int) $datos['id_campana'] : null,
             $datos['descripcion'],
@@ -29,6 +29,26 @@ class ReconocimientoController extends Controller
 
         return redirect()->route('gamificacion.index')
             ->with('success', "Diploma emitido correctamente. Folio: {$folio}");
+    }
+
+    public function storeVoluntario(Request $request, DiplomaService $diplomas): RedirectResponse
+    {
+        $datos = $request->validate([
+            'id_voluntario' => ['required', 'integer', 'exists:voluntarios,id_voluntario'],
+            'descripcion' => ['required', 'string', 'max:255'],
+            'otorgado_por' => ['nullable', 'string', 'max:150'],
+        ]);
+
+        $id = $diplomas->emitirVoluntario(
+            (int) $datos['id_voluntario'],
+            $datos['descripcion'],
+            $datos['otorgado_por'] ?? null,
+            (int) $request->user()->id_usuario
+        );
+        $folio = DB::table('reconocimientos')->where('id_reconocimiento', $id)->value('folio');
+
+        return redirect()->route('gamificacion.index')
+            ->with('success', "Reconocimiento de voluntariado emitido. Folio: {$folio}");
     }
 
     public function descargar(Request $request, int $reconocimiento, DiplomaService $diplomas)

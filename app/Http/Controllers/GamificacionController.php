@@ -31,6 +31,9 @@ class GamificacionController extends Controller
                 'r.id_reconocimiento',
                 'r.folio',
                 'r.tipo',
+                'r.nivel',
+                'r.id_donador',
+                'r.id_usuario',
                 'r.descripcion',
                 'r.archivo_pdf_url',
                 'r.fecha_emision',
@@ -143,6 +146,41 @@ class GamificacionController extends Controller
             'a.titulo as actividad_titulo',
             'a.fecha_inicio',
         ]);
+        $inscritosSinAsistencia = DB::table('actividad_inscripciones as i')
+            ->join('voluntarios as v', 'v.id_voluntario', '=', 'i.id_voluntario')
+            ->join('usuarios as u', 'u.id_usuario', '=', 'v.id_usuario')
+            ->join('actividades as a', 'a.id_actividad', '=', 'i.id_actividad')
+            ->where('i.estado', 'inscrito')
+            ->where('a.estado', 'completada')
+            ->whereNotExists(function ($query): void {
+                $query->selectRaw('1')
+                    ->from('asistencia_voluntarios as av')
+                    ->whereColumn('av.id_voluntario', 'i.id_voluntario')
+                    ->whereColumn('av.id_actividad', 'i.id_actividad')
+                    ->where('av.presente', true);
+            })
+            ->whereNotExists(function ($query): void {
+                $query->selectRaw('1')
+                    ->from('penalizaciones_asistencia as p')
+                    ->whereColumn('p.id_voluntario', 'i.id_voluntario')
+                    ->whereColumn('p.id_actividad', 'i.id_actividad');
+            })
+            ->when($zonasVisibles !== null, fn ($query) => $query->whereIn('v.zona_asignada', $zonasVisibles))
+            ->orderByDesc('a.fecha_inicio')
+            ->get([
+                DB::raw('NULL as id_asistencia'),
+                'i.id_voluntario',
+                'i.id_actividad',
+                'u.nombre as voluntario_nombre',
+                'u.apellido as voluntario_apellido',
+                'a.titulo as actividad_titulo',
+                'a.fecha_inicio',
+            ]);
+        $ausenciasPendientes = $ausenciasPendientes
+            ->merge($inscritosSinAsistencia)
+            ->unique(fn ($ausencia): string => $ausencia->id_voluntario.':'.$ausencia->id_actividad)
+            ->sortByDesc('fecha_inicio')
+            ->values();
 
         return view('gamificacion', [
             'donadores' => DB::table('donadores as d')

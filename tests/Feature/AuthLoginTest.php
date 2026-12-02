@@ -44,6 +44,14 @@ class AuthLoginTest extends TestCase
             $table->string('user_agent')->nullable();
             $table->boolean('exitoso')->default(true);
         });
+        Schema::create('permisos', function ($table): void {
+            $table->increments('id_permiso');
+            $table->string('slug')->unique();
+        });
+        Schema::create('rol_permiso', function ($table): void {
+            $table->unsignedInteger('id_rol');
+            $table->unsignedInteger('id_permiso');
+        });
     }
 
     public function test_login_accepts_bcrypt_hashes_with_the_2b_prefix(): void

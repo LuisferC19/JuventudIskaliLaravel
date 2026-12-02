@@ -18,6 +18,8 @@ class AsistenciaVoluntario extends Model
         'metodo',
         'presente',
         'token_qr',
+        'pin',
+        'token_expira_en',
         'observaciones',
     ];
 
@@ -26,6 +28,7 @@ class AsistenciaVoluntario extends Model
         return [
             'fecha_hora' => 'datetime',
             'presente' => 'boolean',
+            'token_expira_en' => 'datetime',
         ];
     }
 

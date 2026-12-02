@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\EntregaRequest;
 use App\Services\EntregaWorkflowService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -56,6 +57,46 @@ class EntregaController extends Controller
         $detalle = $this->entregasQuery()->where('e.id_entrega', $entrega)->first();
         abort_unless($detalle, 404);
         return view('entregas_detalle', ['entrega' => $detalle]);
+    }
+
+    public function comprobante(int $entrega)
+    {
+        $registro = DB::table('entregas as e')
+            ->join('beneficiarios as b', 'b.id_beneficiario', '=', 'e.id_beneficiario')
+            ->leftJoin('beneficiarios_fisicos as bf', 'bf.id_beneficiario', '=', 'b.id_beneficiario')
+            ->leftJoin('beneficiarios_morales as bm', 'bm.id_beneficiario', '=', 'b.id_beneficiario')
+            ->leftJoin('comunidades as c', 'c.id_comunidad', '=', 'b.id_comunidad')
+            ->join('donaciones as d', 'd.id_donacion', '=', 'e.id_donacion')
+            ->leftJoin('donaciones_especie as de', 'de.id_donacion', '=', 'd.id_donacion')
+            ->leftJoin('tipos_bien as tb', 'tb.id_tipo_bien', '=', 'de.id_tipo_bien')
+            ->leftJoin('usuarios as u', 'u.id_usuario', '=', 'e.id_usuario_responsable')
+            ->where('e.id_entrega', $entrega)
+            ->first([
+                'e.id_entrega', 'e.fecha_entrega', 'e.estado', 'e.cantidad_entregada',
+                'd.id_donacion', 'de.cantidad', 'de.unidad_medida', 'tb.nombre as producto',
+                'b.tipo_persona', 'bf.nombre', 'bf.apellido', 'bm.razon_social',
+                'c.nombre as comunidad', 'c.municipio',
+                'u.nombre as responsable_nombre', 'u.apellido as responsable_apellido',
+            ]);
+        abort_if(! $registro, 404);
+        $registro->beneficiario = $registro->tipo_persona === 'fisica'
+            ? trim(($registro->nombre ?? '').' '.($registro->apellido ?? ''))
+            : ($registro->razon_social ?? 'Beneficiario');
+        $registro->responsable = trim(($registro->responsable_nombre ?? '').' '.($registro->responsable_apellido ?? '')) ?: 'No especificado';
+        $registro->voluntarios = DB::table('asignaciones_voluntario as a')
+            ->join('voluntarios as v', 'v.id_voluntario', '=', 'a.id_voluntario')
+            ->join('usuarios as u', 'u.id_usuario', '=', 'v.id_usuario')
+            ->where('a.id_entrega', $entrega)
+            ->whereNotIn('a.estado', ['cancelada', 'rechazada'])
+            ->orderBy('u.nombre')
+            ->get(['u.nombre', 'u.apellido'])
+            ->map(fn ($voluntario): string => trim($voluntario->nombre.' '.$voluntario->apellido))
+            ->implode(', ');
+        $registro->folio = 'ISK-ENT-'.\Illuminate\Support\Carbon::parse($registro->fecha_entrega)->format('Y').'-'.str_pad((string) $registro->id_entrega, 5, '0', STR_PAD_LEFT);
+
+        return Pdf::loadView('pdf.comprobante_entrega', ['entrega' => $registro])
+            ->setPaper([0, 0, 612, 396])
+            ->download("comprobante-entrega-{$registro->folio}.pdf");
     }
 
     public function edit(string $entrega): View

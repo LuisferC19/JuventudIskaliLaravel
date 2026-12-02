@@ -2,24 +2,34 @@
 
 namespace Tests\Feature;
 
+use App\Exceptions\InvalidBackupException;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Mail\AvisoCumpleanosDirectivaMail;
+use App\Mail\FelicitacionCumpleanosMail;
+use App\Mail\RecuperacionPasswordMail;
+use App\Services\CumpleanosService;
 use App\Services\DashboardService;
-use App\Services\DatabaseBackupService;
 use App\Services\ReporteService;
+use App\Services\RespaldoService;
+use App\Services\TarjetaCumpleanosService;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
-use RuntimeException;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
-use ZipArchive;
 
 class PhaseThreeModulesTest extends TestCase
 {
     private string $backupDirectory;
+
     private bool $createdBackupDirectory = false;
+
     private array $createdFiles = [];
+
+    private array $originalBackupFiles = [];
 
     protected function setUp(): void
     {
@@ -33,7 +43,8 @@ class PhaseThreeModulesTest extends TestCase
         DB::purge('sqlite');
         $this->crearEsquemaAislado();
 
-        $this->backupDirectory = storage_path('app/respaldos');
+        $this->backupDirectory = Storage::disk('local')->path('respaldos');
+        $this->originalBackupFiles = Storage::disk('local')->files('respaldos');
         if (! is_dir($this->backupDirectory)) {
             mkdir($this->backupDirectory, 0700, true);
             $this->createdBackupDirectory = true;
@@ -45,6 +56,11 @@ class PhaseThreeModulesTest extends TestCase
         foreach ($this->createdFiles as $file) {
             if (is_file($file)) {
                 unlink($file);
+            }
+        }
+        foreach (Storage::disk('local')->files('respaldos') as $file) {
+            if (! in_array($file, $this->originalBackupFiles, true)) {
+                Storage::disk('local')->delete($file);
             }
         }
         if ($this->createdBackupDirectory && is_dir($this->backupDirectory) && count(scandir($this->backupDirectory)) === 2) {
@@ -149,41 +165,104 @@ class PhaseThreeModulesTest extends TestCase
         $this->assertSame([145.5], $vista->getData()['productosData']);
     }
 
-    public function test_private_backup_round_trips_isolated_database_and_rejects_unexpected_zip_entries(): void
+    public function test_private_sql_gzip_backup_round_trips_and_rejects_unsafe_content(): void
     {
-        DB::table('phase3_items')->insert(['id' => 1, 'value' => 'original']);
-        $service = new DatabaseBackupService($this->backupDirectory);
-        $archive = $service->generar(null);
+        $originalValue = "It's original; keep this intact";
+        DB::table('donadores')->insert([
+            'id_donador' => 1,
+            'tipo_donante' => 'persona',
+            'email' => $originalValue,
+            'activo' => true,
+            'created_at' => now(),
+        ]);
+        $service = new RespaldoService;
+        $respaldo = $service->generar('manual');
+        $archive = $respaldo['archivo'];
         $this->createdFiles[] = $archive;
-        $this->assertStringStartsWith(storage_path('app').DIRECTORY_SEPARATOR, $archive);
+        $this->assertStringStartsWith(
+            rtrim(str_replace('/', DIRECTORY_SEPARATOR, $this->backupDirectory), DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR,
+            $archive
+        );
+        $this->assertStringEndsWith('.sql.gz', $archive);
+        $sql = (string) gzdecode((string) file_get_contents($archive));
+        $this->assertStringContainsString('-- ISKALI BACKUP v2', $sql);
+        $this->assertStringContainsString('-- FIN ISKALI BACKUP', $sql);
+        $this->assertStringContainsString('INSERT INTO `donadores`', $sql);
         $this->assertSame(1, DB::table('respaldos')->where('tipo_operacion', 'EXPORTACION')->count());
 
-        DB::table('phase3_items')->where('id', 1)->update(['value' => 'changed']);
-        $uploaded = new UploadedFile($archive, basename($archive), 'application/zip', null, true);
+        DB::table('donadores')->where('id_donador', 1)->update(['email' => 'changed@example.test']);
+        $uploaded = new UploadedFile($archive, basename($archive), 'application/gzip', null, true);
         $imported = $service->importar($uploaded, null);
-        $this->createdFiles[] = $imported;
+        $this->createdFiles[] = $imported['archivo'];
 
-        $this->assertSame('original', DB::table('phase3_items')->where('id', 1)->value('value'));
+        $this->assertSame($originalValue, DB::table('donadores')->where('id_donador', 1)->value('email'));
         $this->assertSame(1, DB::table('respaldos')->where('tipo_operacion', 'IMPORTACION')->count());
 
-        $unsafeArchive = $this->backupDirectory.DIRECTORY_SEPARATOR.'invalid_'.bin2hex(random_bytes(3)).'.zip';
-        $this->createdFiles[] = $unsafeArchive;
-        $zip = new ZipArchive;
-        $this->assertSame(true, $zip->open($unsafeArchive, ZipArchive::CREATE | ZipArchive::OVERWRITE));
-        $zip->addFromString('../escape.json', '{}');
-        $zip->close();
+        $automaticBackup = $service->generar('semanal');
+        $this->createdFiles[] = $automaticBackup['archivo'];
+        $this->assertSame(
+            true,
+            str_contains((string) DB::table('respaldos')->where('tipo_operacion', 'EXPORTACION')->orderByDesc('id')->value('observaciones'), 'Respaldo semanal')
+        );
 
-        $unsafeUpload = new UploadedFile($unsafeArchive, basename($unsafeArchive), 'application/zip', null, true);
+        $tamperedBackup = $this->backupDirectory.DIRECTORY_SEPARATOR.'invalid_'.bin2hex(random_bytes(3)).'.sql.gz';
+        $this->createdFiles[] = $tamperedBackup;
+        $tamperedSql = str_replace('-- FIN ISKALI BACKUP', "DELETE FROM `usuarios`;\n-- FIN ISKALI BACKUP", $sql);
+        file_put_contents($tamperedBackup, gzencode($tamperedSql));
+        $tamperedUpload = new UploadedFile($tamperedBackup, basename($tamperedBackup), 'application/gzip', null, true);
         try {
-            $service->importar($unsafeUpload, null);
-            $this->fail('The import should reject archive paths that are not the fixed manifest name.');
-        } catch (RuntimeException $exception) {
-            $this->assertStringContainsString('únicamente', $exception->getMessage());
+            $service->importar($tamperedUpload, null);
+            $this->fail('The import should reject SQL statements that are not in the allowlist.');
+        } catch (InvalidBackupException $exception) {
+            $this->assertStringContainsString('no permitida', $exception->getMessage());
+        }
+    }
+
+    public function test_sql_gzip_import_ignores_retired_table_and_rejects_unknown_tables(): void
+    {
+        $service = new RespaldoService;
+        $backup = $service->generar('manual');
+        $this->createdFiles[] = $backup['archivo'];
+        $sql = (string) gzdecode((string) file_get_contents($backup['archivo']));
+        $retiredSql = str_replace(
+            '-- FIN ISKALI BACKUP',
+            implode("\n", [
+                'DROP TABLE IF EXISTS `suscriptores_boletin`;',
+                'CREATE TABLE `suscriptores_boletin` (`id_suscriptor` integer);',
+                "INSERT INTO `suscriptores_boletin` (`email`) VALUES ('old@example.test');",
+                '-- FIN ISKALI BACKUP',
+            ]),
+            $sql
+        );
+        $retiredPath = tempnam($this->backupDirectory, 'retired-');
+        file_put_contents($retiredPath, gzencode($retiredSql));
+        $this->createdFiles[] = $retiredPath;
+        $retiredUpload = new UploadedFile($retiredPath, 'legacy.sql.gz', 'application/gzip', null, true);
+        $imported = $service->importar($retiredUpload, null);
+        $this->createdFiles[] = $imported['archivo'];
+
+        $this->assertFalse(Schema::hasTable('suscriptores_boletin'));
+
+        $unknownSql = str_replace(
+            '-- FIN ISKALI BACKUP',
+            "DROP TABLE IF EXISTS `tabla_falsa`;\n-- FIN ISKALI BACKUP",
+            $sql
+        );
+        $unknownPath = tempnam($this->backupDirectory, 'unknown-');
+        file_put_contents($unknownPath, gzencode($unknownSql));
+        $this->createdFiles[] = $unknownPath;
+        $unknownUpload = new UploadedFile($unknownPath, 'unknown.sql.gz', 'application/gzip', null, true);
+        try {
+            $service->importar($unknownUpload, null);
+            $this->fail('The import should reject tables outside the allowlist.');
+        } catch (InvalidBackupException $exception) {
+            $this->assertStringContainsString('tabla_falsa', $exception->getMessage());
         }
     }
 
     public function test_registration_creates_pending_volunteer_and_recovery_does_not_disclose_token(): void
     {
+        Mail::fake();
         DB::table('roles')->insert(['id_rol' => 1, 'nombre' => 'Voluntario / Practicante', 'slug' => 'voluntario', 'activo' => 1]);
         $controller = app(AuthController::class);
         $controller->register(Request::create('/registro', 'POST', [
@@ -203,6 +282,7 @@ class PhaseThreeModulesTest extends TestCase
             'estatus' => 'PENDIENTE',
         ]);
         $userId = (int) DB::table('usuarios')->where('email', 'sofia@example.test')->value('id_usuario');
+        DB::table('usuarios')->where('id_usuario', $userId)->update(['estatus' => 'ACTIVO']);
         $this->assertDatabaseHas('voluntarios', [
             'id_usuario' => $userId,
             'fecha_nacimiento' => '2000-05-10',
@@ -217,6 +297,54 @@ class PhaseThreeModulesTest extends TestCase
         $this->assertSame(64, strlen((string) DB::table('recuperacion_contrasena')->value('token')));
         $this->assertNotNull(DB::table('recuperacion_contrasena')->where('id_usuario', $userId)->value('fecha_expiracion'));
         $this->assertNull($recoveryResponse->getSession()->get('reset_url'));
+        Mail::assertSent(RecuperacionPasswordMail::class, fn (RecuperacionPasswordMail $mail): bool => $mail->hasTo('sofia@example.test')
+            && $mail->token === DB::table('recuperacion_contrasena')->value('token')
+            && str_contains($mail->render(), route('recuperar_password.reset', $mail->token)));
+    }
+
+    public function test_birthday_job_emails_a_pdf_card_only_to_active_volunteers_with_a_birthday_today(): void
+    {
+        Mail::fake();
+        DB::table('roles')->insert(['id_rol' => 2, 'nombre' => 'Directiva', 'slug' => 'directiva', 'activo' => 1]);
+        $today = now()->toDateString();
+        DB::table('usuarios')->insert([
+            'id_usuario' => 10,
+            'nombre' => 'Ana',
+            'apellido' => 'López',
+            'email' => 'ana@example.test',
+            'contrasena_hash' => 'hash',
+            'estatus' => 'ACTIVO',
+        ]);
+        DB::table('usuarios')->insert([
+            'id_usuario' => 11,
+            'id_rol' => 2,
+            'nombre' => 'Directiva',
+            'apellido' => 'Iskali',
+            'email' => 'directiva@example.test',
+            'contrasena_hash' => 'hash',
+            'estatus' => 'ACTIVO',
+        ]);
+        DB::table('voluntarios')->insert([
+            'id_voluntario' => 10,
+            'id_usuario' => 10,
+            'fecha_nacimiento' => $today,
+            'activo' => true,
+        ]);
+
+        $this->mock(TarjetaCumpleanosService::class)
+            ->shouldReceive('generar')
+            ->twice()
+            ->with(10, \Mockery::any())
+            ->andReturn('%PDF-1.4 test');
+
+        $enviados = app(CumpleanosService::class)->procesar(now());
+
+        $this->assertSame(1, $enviados['felicitados']);
+        Mail::assertSent(FelicitacionCumpleanosMail::class, fn (FelicitacionCumpleanosMail $mail): bool => $mail->hasTo('ana@example.test')
+            && $mail->nombre === 'Ana López'
+            && count($mail->attachments()) === 1);
+        Mail::assertSent(AvisoCumpleanosDirectivaMail::class, fn (AvisoCumpleanosDirectivaMail $mail): bool => $mail->hasTo('directiva@example.test')
+            && count($mail->attachments()) === 1);
     }
 
     private function crearEsquemaAislado(): void
@@ -358,6 +486,20 @@ class PhaseThreeModulesTest extends TestCase
             $table->boolean('activo')->default(true);
             $table->date('fecha_ingreso')->nullable();
             $table->dateTime('created_at')->nullable();
+        });
+        Schema::create('notificaciones', function ($table): void {
+            $table->increments('id_notificacion');
+            $table->unsignedInteger('id_usuario')->nullable();
+            $table->string('destinatario_email')->nullable();
+            $table->string('tipo');
+            $table->string('canal')->default('web');
+            $table->string('asunto');
+            $table->text('mensaje');
+            $table->boolean('enviado_email')->default(false);
+            $table->boolean('leida')->default(false);
+            $table->unsignedInteger('id_referencia')->nullable();
+            $table->unsignedInteger('id_tipo_referencia')->nullable();
+            $table->dateTime('fecha_envio')->nullable();
         });
     }
 }

@@ -7,6 +7,12 @@ use App\Models\Usuario;
 class PermisosUsuario
 {
     private const MAPA = [
+        'cms' => [
+            'ver' => ['cms.manage'],
+            'crear' => ['cms.manage'],
+            'editar' => ['cms.manage'],
+            'eliminar' => ['cms.manage'],
+        ],
         'dashboard' => ['ver' => ['dashboard.view']],
         'usuarios' => [
             'ver' => ['users.view'],

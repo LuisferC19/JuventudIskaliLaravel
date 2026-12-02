@@ -2,73 +2,67 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
+  @include('pdf.partials.estilos')
   <style>
-    @page { margin: 28px 34px 42px 34px; }
-    body { font-family: "DejaVu Sans", sans-serif; font-size: 10px; color: #173b37; }
-    .watermark { position: fixed; width: 360px; height: 360px; left: 50%; top: 50%; margin-left: -180px; margin-top: -180px; opacity: 0.08; z-index: -1; }
-    .header { border-bottom: 3px solid #0aafa0; padding-bottom: 8px; margin-bottom: 10px; }
-    .logo { float: left; width: 58px; height: 58px; margin-right: 12px; }
-    h1 { font-size: 18px; margin: 4px 0 2px; }
-    .meta { float: right; width: 230px; text-align: right; font-size: 9px; }
-    .clear { clear: both; }
-    .filters { background: #edf8f6; border: 1px solid #b8dcd7; padding: 7px; margin: 10px 0; }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; table-layout: fixed; }
-    th { background: #0aafa0; color: #fff; padding: 7px 5px; border: 1px solid #087f74; text-align: left; }
-    td { border: 1px solid #cbdedb; padding: 6px 5px; vertical-align: top; }
-    tbody tr:nth-child(even) td { background: #edf8f6; }
+    @page { margin: 18mm 12mm 20mm; }
+    body { margin:0;color:#2B2B3A;font-family:Poppins,DejaVu Sans,sans-serif;font-size:9pt; }
+    .cintas { width:100%;height:3mm;border-collapse:collapse; }
+    .cintas td { width:50%;background:#00909A; }
+    .cintas td+td { background:#B5007F; }
+    .logo { height:18mm;max-width:45mm; }
+    .logo-fallback { height:18mm;text-align:center;font-family:Fredoka,DejaVu Sans,sans-serif; }
+    .logo-fallback .juventud { color:#B5007F;font-size:9pt;line-height:4mm;letter-spacing:2mm; }
+    .logo-fallback .iskali { color:#00909A;font-size:22pt;font-weight:bold;line-height:11mm;letter-spacing:1pt; }
+    .titulo { margin:2mm 0 1mm;color:#00909A;font-family:Fredoka,Poppins,sans-serif;font-size:20pt;line-height:8mm; }
+    .subtitulo { margin:0 0 4mm;color:#6b6b7a;font-size:9pt; }
+    .marca { position:fixed;left:35%;top:40%;color:#00909A;font-family:Fredoka,DejaVu Sans,sans-serif;font-size:58pt;font-weight:bold;line-height:21mm;letter-spacing:8pt;opacity:.06;transform:rotate(-24deg); }
+    .logo-agua { position:fixed;left:35%;top:34%;width:30%;opacity:.05; }
+    .cifras { width:100%;border-collapse:collapse;margin:2mm 0 5mm; }
+    .cifras td { width:33.33%;padding:2mm;text-align:center;border:1px solid #DDE3EA;background:#FFFDF8; }
+    .cifras strong { display:block;color:#00909A;font-family:Fredoka,Poppins,sans-serif;font-size:15pt; }
+    .cifras span { color:#6b6b7a;font-size:7pt;text-transform:uppercase; }
+    .tabla { width:100%;border-collapse:collapse; }
+    .tabla th { padding:2mm 1.5mm;background:#00909A;color:#fff;text-align:left;font-size:8pt; }
+    .tabla td { padding:1.8mm 1.5mm;border-bottom:.3mm solid #DDE3EA;font-size:7.5pt; }
+    .tabla tr:nth-child(even) td { background:#FFFDF8; }
+    .vacio { padding:8mm;text-align:center;color:#6b6b7a; }
+    .mascota { position:fixed;right:4mm;bottom:2mm;width:17mm; }
   </style>
 </head>
 <body>
-  @if (imagen_base64('/img/Logo.jpeg'))
-    <img class="watermark" src="{{ imagen_base64('/img/Logo.jpeg') }}" alt="">
-  @endif
-  <div class="header">
-    @if (imagen_base64('/img/Logo.jpeg'))
-      <img class="logo" src="{{ imagen_base64('/img/Logo.jpeg') }}" alt="Logo">
-    @endif
-    <div class="meta">
-      Generado por: {{ auth()->user()?->nombre }} {{ auth()->user()?->apellido }}<br>
-      {{ now()->locale('es')->translatedFormat('d \d\e F \d\e Y, H:i') }}
-    </div>
-    <h1>{{ config('iskali.institucion.nombre') }}</h1>
-    <strong>Reporte de {{ ucfirst(str_replace('_', ' ', $tipo)) }}</strong>
-  </div>
-  <div class="clear"></div>
-  <div class="filters">
-    <strong>Filtros aplicados:</strong>
-    @if ($desde) Desde {{ \Illuminate\Support\Carbon::parse($desde)->format('d/m/Y') }} @endif
-    @if ($hasta) @if ($desde) - @endif Hasta {{ \Illuminate\Support\Carbon::parse($hasta)->format('d/m/Y') }} @endif
-    @if ($region) | Región: {{ $region === 'san_martin' ? 'San Martín Texmelucan' : 'Tlaxcala' }} @endif
-    @if ($producto) | Producto: {{ $producto }} @endif
-    @if (! $desde && ! $hasta && ! $region && ! $producto) Todos los registros @endif
-  </div>
-  <table>
-    <thead>
-      <tr>
-        @foreach (array_keys($filas->first() ?? []) as $columna)
-          <th>{{ ucfirst(str_replace('_', ' ', $columna)) }}</th>
-        @endforeach
-      </tr>
-    </thead>
+  <table class="cintas"><tr><td></td><td></td></tr></table>
+  <div class="marca">ISKALI</div>
+  @php($logo = imagen_base64('img/Logo.jpeg'))
+  @if ($logo)<img class="logo-agua" src="{{ $logo }}" alt="">@endif
+  @if ($logo)<img class="logo" src="{{ $logo }}" alt="Colectivo Juventud Iskali">@else<div class="logo-fallback"><div class="juventud">- JUVENTUD -</div><div class="iskali">ISKALI</div></div>@endif
+  <h1 class="titulo">Reporte de {{ ucfirst(str_replace('_', ' ', $tipo)) }}</h1>
+  <p class="subtitulo">
+    Periodo: {{ $desde ? \Illuminate\Support\Carbon::parse($desde)->format('d/m/Y') : 'inicio' }}
+    a {{ $hasta ? \Illuminate\Support\Carbon::parse($hasta)->format('d/m/Y') : 'actualidad' }}
+    @if ($region) · Región: {{ str_replace('_', ' ', ucfirst($region)) }}@endif
+    @if ($producto) · Producto: {{ $producto }}@endif
+  </p>
+  <table class="cifras"><tr>
+    @foreach ($resumen as $indicador)
+      <td><strong>{{ $indicador['valor'] }}</strong><span>{{ $indicador['etiqueta'] }}</span></td>
+    @endforeach
+  </tr></table>
+  <table class="tabla">
+    <thead><tr>@foreach ($encabezados as $titulo)<th>{{ $titulo }}</th>@endforeach</tr></thead>
     <tbody>
       @forelse ($filas as $fila)
-        <tr>
-          @foreach ($fila as $valor)
-            <td>{{ $valor ?? '—' }}</td>
-          @endforeach
-        </tr>
+        <tr>@foreach ($encabezados as $clave => $titulo)<td>{{ is_array($fila) ? ($fila[$clave] ?? '—') : ($fila->{$clave} ?? '—') }}</td>@endforeach</tr>
       @empty
-        <tr><td colspan="{{ max(1, $columnas) }}">No hay registros para los filtros seleccionados.</td></tr>
+        <tr><td class="vacio" colspan="{{ count($encabezados) }}">No hay registros para los filtros seleccionados.</td></tr>
       @endforelse
     </tbody>
   </table>
+  @php($mascota = imagen_base64('img/Mascota_Iski_1.jpeg'))
+  @if ($mascota)<img class="mascota" src="{{ $mascota }}" alt="">@endif
   <script type="text/php">
     if (isset($pdf)) {
-      $font = $fontMetrics->getFont("DejaVu Sans");
-      $size = 9;
-      $y = $pdf->get_height() - 25;
-      $x = $pdf->get_width() - 150;
-      $pdf->page_text($x, $y, "Página {PAGE_NUM} de {PAGE_COUNT}", $font, $size, array(0.08, 0.40, 0.36));
+      $font = $fontMetrics->getFont("Poppins", "normal");
+      $pdf->page_text(24, $pdf->get_height() - 24, "Generado por {{ addslashes($usuario) }} · {{ now()->format('d/m/Y H:i') }} · Página {PAGE_NUM} de {PAGE_COUNT}", $font, 7, [43, 43, 58]);
     }
   </script>
 </body>

@@ -42,6 +42,7 @@
               <td><span class="badge {{ $donacion->estado === 'verificada' ? 'badge-green' : ($donacion->estado === 'rechazada' ? 'badge-red' : ($donacion->estado === 'recibida' ? 'badge-blue' : 'badge-amber')) }}">{{ ucfirst($donacion->estado) }}</span></td>
               <td style="white-space:nowrap;">
                 <a class="btn btn-secondary btn-sm" href="{{ url('/donaciones/'.$donacion->id_donacion) }}">Ver</a>
+                <a class="btn btn-secondary btn-sm" href="{{ route('donaciones.constancia', $donacion->id_donacion) }}">Constancia</a>
                 @if ($donacion->estado === 'pendiente' && usuarioPuede('donaciones', 'editar'))
                   <a class="btn btn-secondary btn-sm" href="{{ route('donaciones.edit', $donacion->id_donacion) }}">Editar</a>
                 @endif

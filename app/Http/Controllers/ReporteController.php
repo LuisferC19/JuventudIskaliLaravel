@@ -147,15 +147,19 @@ class ReporteController extends Controller
         }
 
         if ($formato === 'pdf') {
-            $columnas = $filas->first() ? count($filas->first()) : 1;
+            $encabezados = $this->encabezados($tipo);
+            $columnas = count($encabezados);
             $pdf = Pdf::loadView('reportes.pdf', [
                 'tipo' => $tipo,
                 'filas' => $filas,
+                'encabezados' => $encabezados,
+                'resumen' => $this->resumen($tipo, $filas),
                 'desde' => $desde,
                 'hasta' => $hasta,
                 'region' => $region,
                 'producto' => $producto,
                 'columnas' => $columnas,
+                'usuario' => trim((string) auth()->user()->nombre.' '.(string) auth()->user()->apellido),
             ]);
 
             return $pdf->setPaper('letter', $columnas > 6 ? 'landscape' : 'portrait')
@@ -220,5 +224,49 @@ class ReporteController extends Controller
             ->join('usuarios as u', 'u.id_usuario', '=', 'v.id_usuario')
             ->leftJoin('bolsa_voluntario as b', 'b.id_voluntario', '=', 'v.id_voluntario')
             ->select('v.zona_asignada', 'v.fecha_ingreso', 'u.nombre', 'u.apellido', 'b.puntos_canjeables', 'b.puntos_campamento', 'b.faltas_injustificadas');
+    }
+
+    private function encabezados(string $tipo): array
+    {
+        return match ($tipo) {
+            'donadores' => ['nombre' => 'Donador', 'email' => 'Correo', 'telefono' => 'Teléfono', 'tipo' => 'Tipo', 'fecha' => 'Fecha de registro'],
+            'beneficiarios' => ['nombre' => 'Beneficiario', 'tipo' => 'Tipo', 'direccion' => 'Dirección', 'telefono' => 'Teléfono', 'estado' => 'Estado', 'fecha' => 'Fecha de registro'],
+            'campanas' => ['nombre' => 'Campaña', 'tipo_meta' => 'Tipo de meta', 'fecha_inicio' => 'Inicio', 'fecha_cierre' => 'Cierre', 'estado' => 'Estado', 'meta_cantidad' => 'Meta'],
+            'donaciones' => ['fecha_recepcion' => 'Fecha', 'producto' => 'Producto', 'cantidad' => 'Cantidad', 'unidad' => 'Unidad', 'estado' => 'Estado', 'donador' => 'Donador', 'campana' => 'Campaña'],
+            'inventario' => ['producto' => 'Producto', 'unidad' => 'Unidad', 'recibida' => 'Recibida', 'entregada' => 'Entregada', 'disponible' => 'Disponible'],
+            'voluntarios' => ['nombre' => 'Voluntario', 'zona' => 'Zona', 'fecha_ingreso' => 'Fecha de ingreso', 'bolsa_1' => 'Bolsa 1', 'bolsa_2' => 'Bolsa 2', 'faltas' => 'Faltas'],
+        };
+    }
+
+    private function resumen(string $tipo, \Illuminate\Support\Collection $filas): array
+    {
+        $indicadores = [['etiqueta' => 'Total de registros', 'valor' => number_format($filas->count())]];
+
+        if ($tipo === 'donaciones') {
+            $indicadores[] = [
+                'etiqueta' => 'Cantidad recibida',
+                'valor' => number_format((float) $filas->sum('cantidad'), 2),
+            ];
+            $indicadores[] = [
+                'etiqueta' => 'Donaciones verificadas',
+                'valor' => number_format($filas->where('estado', 'verificada')->count()),
+            ];
+        } elseif ($tipo === 'inventario') {
+            $indicadores[] = ['etiqueta' => 'Total recibido', 'valor' => number_format((float) $filas->sum('recibida'), 2)];
+            $indicadores[] = ['etiqueta' => 'Total entregado', 'valor' => number_format((float) $filas->sum('entregada'), 2)];
+        } elseif ($tipo === 'voluntarios') {
+            $indicadores[] = ['etiqueta' => 'Puntos Bolsa 1', 'valor' => number_format((int) $filas->sum('bolsa_1'))];
+            $indicadores[] = ['etiqueta' => 'Puntos Bolsa 2', 'valor' => number_format((int) $filas->sum('bolsa_2'))];
+        } elseif ($tipo === 'donadores') {
+            $indicadores[] = ['etiqueta' => 'Personas', 'valor' => number_format($filas->where('tipo', 'persona')->count())];
+            $indicadores[] = ['etiqueta' => 'Organizaciones y grupos', 'valor' => number_format($filas->whereIn('tipo', ['organizacion', 'grupo'])->count())];
+        } elseif ($tipo === 'beneficiarios') {
+            $indicadores[] = ['etiqueta' => 'Personas físicas', 'valor' => number_format($filas->where('tipo', 'fisica')->count())];
+            $indicadores[] = ['etiqueta' => 'Personas morales', 'valor' => number_format($filas->where('tipo', 'moral')->count())];
+        } else {
+            $indicadores[] = ['etiqueta' => 'Campañas activas', 'valor' => number_format($filas->where('estado', 'activa')->count())];
+        }
+
+        return $indicadores;
     }
 }

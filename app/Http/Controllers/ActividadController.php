@@ -42,9 +42,20 @@ class ActividadController extends Controller
             'fechaCalendario' => $fechaCalendario,
             'actividades' => DB::table('actividades as a')
                 ->leftJoin('usuarios as u', 'u.id_usuario', '=', 'a.id_responsable')
+                ->leftJoinSub(
+                    DB::table('actividad_inscripciones')
+                        ->where('estado', 'inscrito')
+                        ->select('id_actividad')
+                        ->selectRaw('COUNT(*) as inscritos')
+                        ->groupBy('id_actividad'),
+                    'i',
+                    'i.id_actividad',
+                    '=',
+                    'a.id_actividad'
+                )
                 ->whereBetween('a.fecha_inicio', [$inicio, $fin])
                 ->orderBy('a.fecha_inicio')
-                ->get(['a.*', 'u.nombre as responsable_nombre', 'u.apellido as responsable_apellido']),
+                ->get(['a.*', 'u.nombre as responsable_nombre', 'u.apellido as responsable_apellido', DB::raw('COALESCE(i.inscritos, 0) as inscritos')]),
             'totalActividades' => DB::table('actividades')->count(),
             'actividadesSemana' => DB::table('actividades')
                 ->whereBetween('fecha_inicio', [$inicioSemana, $finSemana])

@@ -125,12 +125,13 @@
         </div>
         <div style="overflow-x:auto;">
           <table id="tabla-reconocimientos">
-            <thead><tr><th>ID</th><th>Folio</th><th>Tipo</th><th>Receptor</th><th>Descripción</th><th>Campaña</th><th>Emitido por</th><th>Fecha</th><th>PDF</th></tr></thead>
+            <thead><tr><th>ID</th><th>Folio</th><th>Nivel</th><th>Tipo</th><th>Receptor</th><th>Descripción</th><th>Campaña</th><th>Emitido por</th><th>Fecha</th><th>PDF</th></tr></thead>
             <tbody>
               @forelse ($reconocimientos as $reconocimiento)
                 <tr data-tipo="{{ $reconocimiento->tipo }}">
                   <td>#RC{{ $reconocimiento->id_reconocimiento }}</td>
                   <td><strong>{{ $reconocimiento->folio ?: '—' }}</strong></td>
+                  <td>{{ $reconocimiento->nivel ?: 'Voluntariado' }}</td>
                   <td><span class="badge badge-blue">{{ str_replace('_', ' ', ucfirst($reconocimiento->tipo)) }}</span></td>
                   <td>{{ $reconocimiento->receptor }}</td>
                   <td>{{ $reconocimiento->descripcion ?: '—' }}</td>
@@ -146,7 +147,7 @@
                   </td>
                 </tr>
               @empty
-                <tr><td colspan="9" style="text-align:center;color:var(--muted);padding:20px;">No hay reconocimientos emitidos.</td></tr>
+                <tr><td colspan="10" style="text-align:center;color:var(--muted);padding:20px;">No hay reconocimientos emitidos.</td></tr>
               @endforelse
             </tbody>
           </table>
@@ -158,7 +159,12 @@
       @if ($verVoluntarios)
       <section id="panel-voluntarios" data-panel="voluntarios" role="tabpanel" hidden>
         <div class="card">
-          <div class="card-header"><h3>Bolsa de puntos de voluntarios</h3></div>
+          <div class="card-header">
+            <h3>Bolsa de puntos de voluntarios</h3>
+            @can('permiso', ['gamificacion', 'crear'])
+              <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('modal-reconocer-voluntario').style.display='flex'">Reconocer</button>
+            @endcan
+          </div>
           <div style="overflow-x:auto;">
             <table>
               <thead><tr><th>Voluntario</th><th>Zona</th><th>Bolsa 1</th><th>Bolsa 2</th><th>Faltas</th><th>Estado</th></tr></thead>
@@ -442,8 +448,33 @@
                   </select>
                 </div>
                 <div class="form-group"><label for="diploma-descripcion">Descripción *</label><textarea id="diploma-descripcion" name="descripcion" maxlength="255" required rows="3"></textarea></div>
-                <div class="form-group"><label for="diploma-otorgado">Otorgado por</label><input id="diploma-otorgado" name="otorgado_por" maxlength="150" value="{{ config('iskali.institucion.firma_nombre') }}"></div>
+                <div class="form-group"><label for="diploma-otorgado">Otorgado por</label><input id="diploma-otorgado" name="otorgado_por" maxlength="150" value="{{ config('iskali.institucion.firmas.0.nombre') }}"></div>
                 <div style="display:flex;justify-content:flex-end;gap:10px;"><button type="button" class="btn btn-secondary" onclick="document.getElementById('modal-diploma').style.display='none'">Cancelar</button><button type="submit" class="btn btn-primary">Emitir diploma</button></div>
+              </form>
+            </div>
+          </div>
+        </div>
+        @endcan
+
+        @can('permiso', ['gamificacion', 'crear'])
+        <div id="modal-reconocer-voluntario" class="modal" style="display:none;position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;">
+          <div onclick="document.getElementById('modal-reconocer-voluntario').style.display='none'" style="position:absolute;inset:0;background:rgba(10,30,28,.45);"></div>
+          <div class="modal-content" style="position:relative;width:min(620px,calc(100% - 28px));max-height:90vh;overflow:auto;">
+            <div class="modal-header"><h3>Reconocer voluntariado</h3><button type="button" class="modal-close" onclick="document.getElementById('modal-reconocer-voluntario').style.display='none'">×</button></div>
+            <div class="modal-body">
+              <form method="POST" action="{{ route('reconocimientos.voluntarios.store') }}">
+                @csrf
+                <div class="form-group">
+                  <label for="reconocimiento-voluntario">Voluntario *</label>
+                  <select id="reconocimiento-voluntario" name="id_voluntario" class="form-control" required>
+                    @foreach ($bolsas as $voluntario)
+                      <option value="{{ $voluntario->id_voluntario }}">{{ trim($voluntario->nombre.' '.$voluntario->apellido) }}</option>
+                    @endforeach
+                  </select>
+                </div>
+                <div class="form-group"><label for="reconocimiento-voluntario-descripcion">Descripción *</label><textarea id="reconocimiento-voluntario-descripcion" name="descripcion" maxlength="255" required rows="3"></textarea></div>
+                <div class="form-group"><label for="reconocimiento-voluntario-otorgado">Otorgado por</label><input id="reconocimiento-voluntario-otorgado" name="otorgado_por" maxlength="150" value="{{ config('iskali.institucion.firmas.0.nombre') }}"></div>
+                <div style="display:flex;justify-content:flex-end;gap:10px;"><button type="button" class="btn btn-secondary" onclick="document.getElementById('modal-reconocer-voluntario').style.display='none'">Cancelar</button><button type="submit" class="btn btn-primary">Reconocer</button></div>
               </form>
             </div>
           </div>

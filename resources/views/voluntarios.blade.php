@@ -19,6 +19,13 @@
             @endcan
           </div>
         </div>
+        <form method="POST" action="{{ route('voluntarios.asistencia.pin') }}" class="form-pin-asistencia">
+          @csrf
+          <input type="hidden" name="id_actividad" id="actividad-pin">
+          <label for="pin-asistencia">Registrar por PIN</label>
+          <input id="pin-asistencia" name="pin" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" minlength="6" autocomplete="one-time-code" placeholder="000 000" required autofocus>
+          <button class="btn btn-primary" type="submit">Registrar asistencia</button>
+        </form>
         <div style="overflow-x:auto;">
           <table id="tabla-voluntarios">
             <thead><tr><th>ID</th><th>Nombre</th><th>Teléfono</th><th>Zona asignada</th><th>Disponibilidad</th><th>Fecha ingreso</th><th>Nacimiento</th><th>Activo</th><th></th></tr></thead>
@@ -153,6 +160,7 @@ async function peticionJson(url, options = {}) {
 }
 
 async function cargarVoluntariosActividad(idActividad) {
+  document.getElementById('actividad-pin').value = idActividad;
   const tbody = document.querySelector('#tabla-asistencia tbody');
   if (!idActividad) {
     tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#999;">Selecciona una actividad para ver los voluntarios</td></tr>';
@@ -169,7 +177,7 @@ async function cargarVoluntariosActividad(idActividad) {
     data.asistencia.forEach(asistencia => {
       const fila = document.createElement('tr');
       const estado = asistencia.presente ? '<span class="badge badge-green">Presente</span>' : '<span class="badge badge-gray">Ausente</span>';
-      const metodo = asistencia.metodo === 'qr' ? '<span class="badge badge-blue">QR</span>' : asistencia.metodo === 'manual' ? '<span class="badge badge-amber">Manual</span>' : '—';
+      const metodo = asistencia.metodo === 'qr' ? '<span class="badge badge-blue">QR</span>' : asistencia.metodo === 'pin' ? '<span class="badge badge-amber">PIN</span>' : asistencia.metodo === 'manual' ? '<span class="badge badge-amber">Manual</span>' : '—';
       const accion = asistencia.presente ? '—' : `<button class="btn btn-secondary btn-sm" type="button" onclick="registrarAsistenciaManual(${asistencia.id_voluntario}, ${idActividad})">Registrar</button>`;
       fila.innerHTML = `<td>${asistencia.id_asistencia ?? '—'}</td><td>${textoSeguro(asistencia.nombre_voluntario)}</td><td>${textoSeguro(asistencia.zona_asignada)}</td><td>${estado}</td><td>${metodo}</td><td>${accion}</td>`;
       tbody.appendChild(fila);
@@ -178,6 +186,8 @@ async function cargarVoluntariosActividad(idActividad) {
     tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#b42318;">${textoSeguro(error.message)}</td></tr>`;
   }
 }
+
+document.getElementById('actividad-pin').value = document.getElementById('selector-actividad').value;
 
 async function registrarAsistenciaManual(idVoluntario, idActividad) {
   const body = new URLSearchParams({id_voluntario: idVoluntario, id_actividad: idActividad});

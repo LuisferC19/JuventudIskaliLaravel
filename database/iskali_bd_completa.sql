@@ -1028,3 +1028,179 @@ INSERT INTO movimientos_puntos (id_voluntario, tipo, puntos_canjeables, puntos_c
 INSERT INTO reconocimientos (id_donador, id_campana, tipo, descripcion, folio, id_usuario_emisor, otorgado_por) VALUES
  (1,1,'diploma','Diploma de agradecimiento por tu donacion de alimentos','ISK-2026-0003',3,'Directiva Juventud Iskali'),
  (2,2,'diploma','Diploma de agradecimiento por tu apoyo con ropa','ISK-2026-0004',3,'Directiva Juventud Iskali');
+
+ USE iskali;
+ALTER TABLE reconocimientos
+  ADD COLUMN nivel VARCHAR(20) NULL AFTER tipo,
+  ADD COLUMN total_aportaciones INT UNSIGNED NOT NULL DEFAULT 0 AFTER nivel,
+  ADD COLUMN total_beneficiarios INT UNSIGNED NOT NULL DEFAULT 0 AFTER total_aportaciones,
+  ADD COLUMN periodo VARCHAR(20) NULL AFTER total_beneficiarios;
+
+UPDATE reconocimientos
+   SET folio = CONCAT('ISK-DON-', SUBSTRING(folio, 5, 4), '-', LPAD(CAST(SUBSTRING(folio, 10) AS UNSIGNED), 5, '0'))
+ WHERE folio REGEXP '^ISK-[0-9]{4}-[0-9]{4}$';
+
+INSERT IGNORE INTO reconocimientos (id_donador, id_campana, tipo, descripcion, folio, id_usuario_emisor, otorgado_por) VALUES
+ (1,1,'diploma','Diploma de agradecimiento por tu donacion de alimentos','ISK-DON-2026-00003',3,'Directiva Juventud Iskali'),
+ (2,2,'diploma','Diploma de agradecimiento por tu apoyo con ropa','ISK-DON-2026-00004',3,'Directiva Juventud Iskali');
+
+UPDATE reconocimientos r
+  JOIN donadores d ON d.id_donador = r.id_donador
+  LEFT JOIN niveles_gamificacion n ON n.id_nivel = d.id_nivel
+   SET r.nivel = COALESCE(n.nombre, 'Bronce'),
+       r.periodo = YEAR(r.fecha_emision),
+       r.total_aportaciones = (SELECT COUNT(*) FROM donaciones x WHERE x.id_donador = r.id_donador AND x.estado = 'verificada'),
+       r.total_beneficiarios = (SELECT COUNT(DISTINCT e.id_beneficiario) FROM entregas e JOIN donaciones x ON x.id_donacion = e.id_donacion WHERE x.id_donador = r.id_donador AND e.estado = 'completada')
+ WHERE r.nivel IS NULL;
+
+ USE iskali;
+SET NAMES utf8mb4;
+
+-- ===== INSCRIPCIONES A ACTIVIDADES =====
+CREATE TABLE actividad_inscripciones (
+  id_inscripcion INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  id_actividad INT UNSIGNED NOT NULL,
+  id_voluntario INT UNSIGNED NOT NULL,
+  estado VARCHAR(15) NOT NULL DEFAULT 'inscrito' COMMENT 'inscrito | cancelado',
+  fecha_inscripcion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_insc_act_vol (id_actividad, id_voluntario),
+  INDEX idx_insc_vol (id_voluntario, estado),
+  CONSTRAINT fk_insc_actividad FOREIGN KEY (id_actividad) REFERENCES actividades(id_actividad) ON DELETE CASCADE,
+  CONSTRAINT fk_insc_voluntario FOREIGN KEY (id_voluntario) REFERENCES voluntarios(id_voluntario) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- ===== PIN DE 6 DIGITOS Y VIGENCIA DEL QR (RF017B) =====
+ALTER TABLE asistencia_voluntarios
+  ADD COLUMN pin CHAR(6) NULL AFTER token_qr,
+  ADD COLUMN token_expira_en DATETIME NULL AFTER pin,
+  ADD UNIQUE KEY uq_asis_pin (id_actividad, pin);
+
+-- ===== DATOS DE EJEMPLO =====
+INSERT INTO actividad_inscripciones (id_actividad, id_voluntario, estado) VALUES
+ (1, 1, 'inscrito'),
+ (2, 1, 'inscrito');
+
+ USE iskali;
+SET NAMES utf8mb4;
+
+-- ===== SITIO WEB PUBLICO (CMS, RF009) =====
+CREATE TABLE cms_ajustes (
+  clave VARCHAR(60) NOT NULL PRIMARY KEY,
+  valor TEXT NULL,
+  grupo VARCHAR(30) NOT NULL DEFAULT 'general',
+  updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE cms_banners (
+  id_banner INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  titulo VARCHAR(150) NOT NULL,
+  texto VARCHAR(300) NULL,
+  imagen VARCHAR(255) NULL COMMENT 'ruta en disco public o img/archivo.ext de public/',
+  alt VARCHAR(150) NULL,
+  boton_texto VARCHAR(40) NULL,
+  boton_url VARCHAR(255) NULL,
+  orden SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  activo TINYINT(1) NOT NULL DEFAULT 1,
+  visible_desde DATE NULL,
+  visible_hasta DATE NULL,
+  id_usuario INT UNSIGNED NULL,
+  created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_banners_activo (activo, orden),
+  CONSTRAINT fk_banner_usuario FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE cms_publicaciones (
+  id_publicacion INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  titulo VARCHAR(150) NOT NULL,
+  descripcion TEXT NULL,
+  imagen VARCHAR(255) NOT NULL,
+  alt VARCHAR(150) NULL,
+  categoria VARCHAR(20) NOT NULL DEFAULT 'social' COMMENT 'social | ambiental',
+  fecha_jornada DATE NULL,
+  sin_menores_confirmado TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'RN-PRIV-01: sin rostros de menores o con carta de tutores',
+  destacado TINYINT(1) NOT NULL DEFAULT 0,
+  activo TINYINT(1) NOT NULL DEFAULT 1,
+  id_usuario INT UNSIGNED NULL,
+  created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_pub_activo (activo, fecha_jornada),
+  CONSTRAINT fk_pub_usuario FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE puntos_acopio (
+  id_punto INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  sede VARCHAR(20) NOT NULL COMMENT 'san_martin | tlaxcala',
+  nombre VARCHAR(120) NOT NULL,
+  direccion VARCHAR(255) NOT NULL,
+  referencia VARCHAR(255) NULL,
+  telefono VARCHAR(20) NULL,
+  horario VARCHAR(255) NULL,
+  insumos_prioritarios TEXT NULL,
+  maps_url VARCHAR(255) NULL,
+  orden SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  activo TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_acopio_sede (sede, activo)
+) ENGINE=InnoDB;
+
+CREATE TABLE cms_aliados (
+  id_aliado INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(120) NOT NULL,
+  logo VARCHAR(255) NOT NULL,
+  url VARCHAR(255) NULL,
+  tipo VARCHAR(20) NOT NULL DEFAULT 'aliado' COMMENT 'aliado | academico | benefactor',
+  nivel VARCHAR(20) NULL COMMENT 'Bronce | Plata | Oro | Diamante',
+  orden SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  activo TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_aliados_activo (activo, orden)
+) ENGINE=InnoDB;
+
+-- ===== DATOS INICIALES Y DE EJEMPLO =====
+INSERT INTO cms_ajustes (clave, valor, grupo) VALUES
+ ('sitio_titulo','Colectivo Juventud Iskali','general'),
+ ('sitio_descripcion','Jovenes que acompanan sin invadir ni juzgar, cuidan el medio ambiente y llevan apoyo en especie a familias de San Martin Texmelucan y Tlaxcala.','general'),
+ ('hero_titulo','Nadie puede hacerlo todo, pero todos podemos hacer algo.','portada'),
+ ('hero_texto','Somos jovenes que acompanan sin invadir ni juzgar, cuidan el medio ambiente y llevan apoyo en especie a familias de San Martin Texmelucan y Tlaxcala.','portada'),
+ ('nosotros_titulo','Un colectivo que actua con el corazon','nosotros'),
+ ('nosotros_texto','Desde 2021 acompanamos a quienes mas lo necesitan con respeto y dignidad. Creemos en escuchar sin juzgar y actuar con responsabilidad.','nosotros'),
+ ('eje_servicio','Accion directa para comunidades vulnerables: despensas, kits escolares, ropa.','nosotros'),
+ ('eje_ambiente','Reforestaciones, limpieza de calles, reciclaje y huertos.','nosotros'),
+ ('eje_inclusion','Talleres de LSM y braille, y apoyo a grupos vulnerados.','nosotros'),
+ ('eje_liderazgo','Formacion juvenil, autoestima y autocuidado del voluntario.','nosotros'),
+ ('contacto_whatsapp','','contacto'),
+ ('contacto_correo','','contacto'),
+ ('contacto_horario','Lunes a viernes de 9:00 a 18:00 h','contacto'),
+ ('red_facebook','','contacto'),
+ ('red_instagram','https://www.instagram.com/juventud_iskali','contacto'),
+ ('red_tiktok','','contacto'),
+ ('aviso_privacidad','Aviso de privacidad por redactar. Define aqui como el colectivo trata los datos personales conforme a la LFPDPPP.','legal');
+
+INSERT INTO cms_banners (titulo, texto, imagen, alt, boton_texto, boton_url, orden, id_usuario) VALUES
+ ('Nadie puede hacerlo todo, pero todos podemos hacer algo','Unete como voluntario y acompana a familias de San Martin Texmelucan y Tlaxcala.','img/actividades_2025.png','Jornada comunitaria 2025','Quiero ser voluntario','/registro',1,3),
+ ('Dona en especie, cerca de ti','Alimentos, ropa, medicamentos y utiles. Sin dinero ni datos bancarios.','img/actividades_2024.png','Entrega de apoyos 2024','Donde donar','#donar',2,3);
+
+INSERT INTO cms_publicaciones (titulo, descripcion, imagen, alt, categoria, fecha_jornada, sin_menores_confirmado, destacado, id_usuario) VALUES
+ ('Reforestacion comunitaria','Jornada de reforestacion con voluntarios de San Martin Texmelucan.','img/actividades_2025.png','Voluntarios plantando arboles','ambiental','2025-10-12',1,1,3),
+ ('Entrega de despensas','Entrega de despensas a familias de Tlaxcala.','img/actividades_2024.png','Entrega de despensas','social','2024-12-14',1,0,3);
+
+INSERT INTO puntos_acopio (sede, nombre, direccion, referencia, telefono, horario, insumos_prioritarios, orden) VALUES
+ ('san_martin','Punto de acopio San Martin Texmelucan','Direccion por completar','Referencia por completar',NULL,'Horario por confirmar','Arroz, frijol, aceite, leche en polvo',1),
+ ('tlaxcala','Punto de acopio Tlaxcala','Direccion por completar','Referencia por completar',NULL,'Horario por confirmar','Ropa limpia, utiles escolares',2);
+
+INSERT INTO cms_aliados (nombre, logo, tipo, orden) VALUES
+ ('Creativa Colectiva','img/Colaborador1_CreativaColectiva.jpeg','aliado',1),
+ ('Alebrijes','img/Colaborador2_Alebrijes.jpeg','aliado',2),
+ ('De Regil','img/Colaborador3_deRegil.jpeg','aliado',3),
+ ('Brilliant English','img/Colaborador4_brillantEnglish.jpeg','aliado',4),
+ ('DIVM','img/Colaborador5_DIVM.jpeg','aliado',5),
+ ('Fit Body','img/Colaborador6_fitBody.jpeg','aliado',6),
+ ('Pizzas Nico','img/Colaborador7_PizzasNico.jpeg','aliado',7),
+ ('Venta D Productos','img/Colaborador8_VentaDProductos.jpeg','aliado',8),
+ ('Juventud 2000','img/Colaborador9_juventud2000.jpeg','aliado',9),
+ ('Papeleria Nery','img/Colaborador10_papeleriaNery.jpeg','aliado',10);
+
+ USE iskali;
