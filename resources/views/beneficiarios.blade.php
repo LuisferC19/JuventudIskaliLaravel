@@ -58,48 +58,8 @@
           </div>
         </div>
 
-<<<<<<< HEAD
-        <div class="card" style="flex:1;min-width:150px;padding:20px;text-align:center;">
-          <div style="font-size:32px;font-weight:700;color:#4caf50;">{{ $beneficiariosActivos }}</div>
-          <div style="font-size:13px;color:var(--muted);margin-top:4px;">Beneficiarios activos</div>
-        </div>
-
-        <div class="card" style="flex:1;min-width:150px;padding:20px;text-align:center;">
-          <div style="font-size:32px;font-weight:700;color:#f44336;">{{ $beneficiariosInactivos }}</div>
-          <div style="font-size:13px;color:var(--muted);margin-top:4px;">Beneficiarios inactivos</div>
-        </div>
-
-        <div class="card" style="flex:1;min-width:150px;padding:20px;text-align:center;">
-          <div style="font-size:32px;font-weight:700;color:#3f51b5;">{{ $beneficiariosFisicos }}</div>
-          <div style="font-size:13px;color:var(--muted);margin-top:4px;">Personas físicas</div>
-        </div>
-
-        <div class="card" style="flex:1;min-width:150px;padding:20px;text-align:center;">
-          <div style="font-size:32px;font-weight:700;color:#ff9800;">{{ $beneficiariosMorales }}</div>
-          <div style="font-size:13px;color:var(--muted);margin-top:4px;">Personas morales</div>
-        </div>
-
-      </div>
-
-      <!-- Tabla de beneficiarios -->
-      <div class="card">
-        <div class="card-header">
-          <h3>Beneficiarios</h3>
-          <div class="toolbar">
-            <input type="text" class="search-input" placeholder="Buscar beneficiario..." oninput="filtrarTabla(this,'tabla-beneficiarios')">
-                          @can('permiso', ['beneficiarios', 'crear'])
-                            <a href="{{ route('beneficiarios.create') }}" class="btn btn-primary btn-registrar">+ Registrar</a>
-                          @endcan
-                      </div>
-        </div>
-
-        
-        <div style="overflow-x:auto;">
-          <table id="tabla-beneficiarios" style="width:100%;border-collapse:collapse;">
-=======
         <div class="reference-table-wrap">
           <table id="tabla-beneficiarios" class="reference-table beneficiaries-table">
->>>>>>> ce4867acfa3d99426a7cac45d4931f02c97c398a
             <thead>
               <tr>
                 <th scope="col">Beneficiario</th>
@@ -144,13 +104,13 @@
                 <td class="reference-actions">
                   <div class="reference-action-group">
                   @can('permiso', ['beneficiarios', 'editar'])
-                    <a class="btn btn-secondary btn-sm btn-editar" href="{{ route('beneficiarios.edit', data_get($beneficiario, 'id_beneficiario')) }}">Editar</a>
+                    <a class="btn btn-secondary btn-sm" href="{{ route('beneficiarios.edit', data_get($beneficiario, 'id_beneficiario')) }}">Editar</a>
                   @endcan
                   @can('permiso', ['beneficiarios', 'eliminar'])
                     <form method="POST" action="{{ route('beneficiarios.destroy', data_get($beneficiario, 'id_beneficiario')) }}" onsubmit="return confirm('¿Eliminar este beneficiario?');">
                       @csrf
                       @method('DELETE')
-                      <button class="btn btn-secondary btn-sm btn-eliminar" type="submit">Eliminar</button>
+                      <button class="btn btn-secondary btn-sm" type="submit">Eliminar</button>
                     </form>
                   @endcan
                   </div>

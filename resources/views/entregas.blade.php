@@ -17,7 +17,7 @@
         <h3>Entregas</h3>
         <div class="toolbar module-toolbar">
           <input type="text" class="search-input" placeholder="Buscar entrega..." oninput="filtrarTabla(this,'tabla-entregas')">
-          @if (usuarioPuede('entregas', 'crear'))<a class="btn btn-primary btn-registrar" href="{{ route('entregas.create') }}">+ Nueva entrega</a>@endif
+          @if (usuarioPuede('entregas', 'crear'))<a class="btn btn-primary" href="{{ route('entregas.create') }}">+ Nueva entrega</a>@endif
         </div>
       </div>
       <div class="module-table-wrap">
@@ -33,17 +33,11 @@
               <td>{{ $entrega->fecha_entrega }}</td>
               <td>{{ trim($entrega->responsable) }}</td>
               <td><span class="badge {{ $entrega->estado === 'completada' ? 'badge-green' : ($entrega->estado === 'cancelada' ? 'badge-red' : ($entrega->estado === 'en_proceso' ? 'badge-blue' : 'badge-amber')) }}">{{ ucfirst(str_replace('_', ' ', $entrega->estado)) }}</span></td>
-<<<<<<< HEAD
-              <td style="white-space:nowrap;">
-                <a class="btn btn-secondary btn-sm btn-ver" href="{{ url('/entregas/'.$entrega->id_entrega) }}">Ver</a>
-                <a class="btn btn-secondary btn-sm btn-comprobante" href="{{ route('entregas.comprobante', $entrega->id_entrega) }}">Comprobante</a>
-=======
               <td class="module-actions">
                 <a class="btn btn-secondary btn-sm" href="{{ url('/entregas/'.$entrega->id_entrega) }}">Ver</a>
                 <a class="btn btn-secondary btn-sm" href="{{ route('entregas.comprobante', $entrega->id_entrega) }}">Comprobante</a>
->>>>>>> ce4867acfa3d99426a7cac45d4931f02c97c398a
                 @if (in_array($entrega->estado, ['programada', 'en_proceso'], true) && usuarioPuede('entregas', 'editar'))
-                  <a class="btn btn-secondary btn-sm btn-editar" href="{{ route('entregas.edit', $entrega->id_entrega) }}">Editar</a>
+                  <a class="btn btn-secondary btn-sm" href="{{ route('entregas.edit', $entrega->id_entrega) }}">Editar</a>
                 @endif
                 @if (usuarioPuede('entregas', 'editar'))
                   @php
@@ -53,13 +47,13 @@
                     <form method="POST" action="{{ route('entregas.cambiarEstado', $entrega->id_entrega) }}" style="display:inline;">
                       @csrf
                       <input type="hidden" name="estado" value="{{ $estadoSiguiente }}">
-                      <button class="btn btn-primary btn-sm {{ $estadoSiguiente === 'completada' ? 'btn-completar' : ($estadoSiguiente === 'cancelada' ? 'btn-cancelar' : 'btn-editar') }}" type="submit">{{ ucfirst(str_replace('_', ' ', $estadoSiguiente)) }}</button>
+                      <button class="btn btn-primary btn-sm" type="submit">{{ ucfirst(str_replace('_', ' ', $estadoSiguiente)) }}</button>
                     </form>
                   @endforeach
                 @endif
                 @if (in_array($entrega->estado, ['programada', 'en_proceso'], true) && usuarioPuede('entregas', 'eliminar'))
                   <form method="POST" action="{{ route('entregas.destroy', $entrega->id_entrega) }}" style="display:inline;" onsubmit="return confirm('¿Eliminar esta entrega?')">
-                    @csrf @method('DELETE')<button class="btn btn-secondary btn-sm btn-eliminar" type="submit">Eliminar</button>
+                    @csrf @method('DELETE')<button class="btn btn-secondary btn-sm" type="submit">Eliminar</button>
                   </form>
                 @endif
               </td>
