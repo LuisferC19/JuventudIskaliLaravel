@@ -2,17 +2,19 @@
 
 namespace App\Services;
 
-use App\Models\AsistenciaVoluntario;
 use App\Models\ActividadInscripcion;
+use App\Models\AsistenciaVoluntario;
 use App\Models\Voluntario;
+use DomainException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use DomainException;
 use LogicException;
 
 class VoluntarioWorkflowService
 {
+    private const ACTIVE_ACTIVITY_STATES = ['planeada', 'programada', 'en_curso', 'en_proceso'];
+
     public function inscribir(int $idVoluntario, int $idActividad): void
     {
         DB::transaction(function () use ($idVoluntario, $idActividad): void {
@@ -27,7 +29,7 @@ class VoluntarioWorkflowService
             $inicio = Carbon::parse($actividad->fecha_inicio);
             $enCurso = $inicio->lessThanOrEqualTo(now())
                 && (! $actividad->fecha_fin || Carbon::parse($actividad->fecha_fin)->greaterThanOrEqualTo(now()));
-            if (! in_array($actividad->estado, ['planeada', 'en_curso'], true)
+            if (! in_array($actividad->estado, self::ACTIVE_ACTIVITY_STATES, true)
                 || ($inicio->isPast() && ! $enCurso)) {
                 throw new DomainException('La actividad no está disponible para inscripciones.');
             }
@@ -80,7 +82,21 @@ class VoluntarioWorkflowService
                 throw new DomainException('No tienes una inscripción activa en esta actividad.');
             }
 
+            $asistencia = AsistenciaVoluntario::query()
+                ->where('id_actividad', $idActividad)
+                ->where('id_voluntario', $idVoluntario)
+                ->lockForUpdate()
+                ->first();
+            if ($asistencia?->presente) {
+                throw new DomainException('No puedes cancelar la inscripción porque tu asistencia ya está registrada.');
+            }
+
             $inscripcion->update(['estado' => 'cancelado']);
+            $asistencia?->forceFill([
+                'token_qr' => null,
+                'pin' => null,
+                'token_expira_en' => null,
+            ])->save();
         });
     }
 
@@ -211,7 +227,7 @@ class VoluntarioWorkflowService
     {
         return DB::transaction(function () use ($idActividad): array {
             $actividad = DB::table('actividades')->where('id_actividad', $idActividad)->first();
-            abort_unless($actividad && in_array($actividad->estado, ['planeada', 'en_curso'], true), 404);
+            abort_unless($actividad && in_array($actividad->estado, self::ACTIVE_ACTIVITY_STATES, true), 404);
 
             $voluntarios = Voluntario::query()
                 ->where('activo', true)
@@ -269,7 +285,7 @@ class VoluntarioWorkflowService
 
             $actividadActiva = DB::table('actividades')
                 ->where('id_actividad', $asistencia->id_actividad)
-                ->whereIn('estado', ['planeada', 'en_curso'])
+                ->whereIn('estado', self::ACTIVE_ACTIVITY_STATES)
                 ->exists();
             $voluntarioActivo = DB::table('voluntarios')
                 ->where('id_voluntario', $asistencia->id_voluntario)
@@ -307,7 +323,7 @@ class VoluntarioWorkflowService
             ->exists();
         $actividadActiva = DB::table('actividades')
             ->where('id_actividad', $idActividad)
-            ->whereIn('estado', ['planeada', 'en_curso'])
+            ->whereIn('estado', self::ACTIVE_ACTIVITY_STATES)
             ->exists();
 
         abort_unless($voluntarioActivo && $actividadActiva, 422, 'El voluntario o la actividad no están disponibles.');
@@ -364,7 +380,7 @@ class VoluntarioWorkflowService
 
             $actividadActiva = DB::table('actividades')
                 ->where('id_actividad', $idActividad)
-                ->whereIn('estado', ['planeada', 'en_curso'])
+                ->whereIn('estado', self::ACTIVE_ACTIVITY_STATES)
                 ->exists();
             $voluntarioActivo = DB::table('voluntarios')
                 ->where('id_voluntario', $asistencia->id_voluntario)

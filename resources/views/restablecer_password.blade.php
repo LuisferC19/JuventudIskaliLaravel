@@ -9,7 +9,10 @@
   </div>
 
   @if ($errors->any())
-    <div class="error-message" role="alert">{{ $errors->first() }}</div>
+    <div class="error-message" role="alert">
+      <span class="error-icon" aria-hidden="true">!</span>
+      <div class="error-text"><strong>Revisa tu contraseña</strong><span>{{ $errors->first() }}</span></div>
+    </div>
   @endif
 
   <form method="POST" action="{{ route('recuperar_password.update', ['token' => $token]) }}">

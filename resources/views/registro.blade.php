@@ -19,7 +19,10 @@
   
   
   @if (session('success'))
-    <div class="success-message" role="status">{{ session('success') }}</div>
+    <div class="success-message" role="status">
+      <span class="success-icon" aria-hidden="true">✓</span>
+      <div class="notice-text">{{ session('success') }}</div>
+    </div>
   @endif
 
   <form method="POST" action="{{ route('registro.store') }}" id="registerForm">
@@ -89,13 +92,23 @@
   </div>
 </div>
 
+<div id="passwordMismatchNotice" class="success-message password-mismatch" role="alert" style="display:none;">
+  <span class="error-icon" aria-hidden="true">!</span>
+  <div class="error-text">
+    <strong>Las contraseñas no coinciden</strong>
+    <span>Revisa ambos campos antes de continuar.</span>
+  </div>
+</div>
+
 <script>
 document.getElementById('registerForm')?.addEventListener('submit', function(e) {
   const pwd = document.getElementById('password').value;
   const confirm = document.getElementById('password_confirm').value;
   if (pwd !== confirm) {
     e.preventDefault();
-    alert('Las contraseñas no coinciden. Por favor verifica.');
+    const notice = document.getElementById('passwordMismatchNotice');
+    notice.style.display = 'flex';
+    notice.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 });
 </script>

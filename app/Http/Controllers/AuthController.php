@@ -6,6 +6,7 @@ use App\Http\Requests\RestablecerContrasenaRequest;
 use App\Mail\RecuperacionPasswordMail;
 use App\Models\HistorialAcceso;
 use App\Models\Usuario;
+use App\Services\CmsService;
 use App\Services\NotificacionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,20 +16,36 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Throwable;
 
 class AuthController extends Controller
 {
-    public function index(): Response|RedirectResponse
+    private const LOGIN_MAX_ATTEMPTS = 5;
+
+    private const LOGIN_DECAY_SECONDS = 900;
+
+    public function index(CmsService $cms): Response|RedirectResponse
     {
         if (Auth::check()) {
             return redirect()->route('dashboard');
         }
 
+        try {
+            $contactoWhatsapp = trim((string) $cms->ajuste('contacto_whatsapp', '2481602590'));
+            $contactoCorreo = trim((string) $cms->ajuste('contacto_correo', 'Fernandocort7@gmail.com'));
+        } catch (Throwable) {
+            $contactoWhatsapp = '2481602590';
+            $contactoCorreo = 'Fernandocort7@gmail.com';
+        }
+
         return response()
-            ->view('login')
+            ->view('login', [
+                'contactoWhatsapp' => $contactoWhatsapp !== '' ? $contactoWhatsapp : '2481602590',
+                'contactoCorreo' => $contactoCorreo !== '' ? $contactoCorreo : 'Fernandocort7@gmail.com',
+            ])
             ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
             ->header('Pragma', 'no-cache')
             ->header('Expires', '0');
@@ -43,17 +60,46 @@ class AuthController extends Controller
 
         $email = mb_strtolower(trim($credenciales['email']));
         $usuario = Usuario::where('email', $email)->first();
+        $rateLimitKey = $this->loginRateLimitKey($request, $email);
 
-        if (! $usuario) {
+        if ($usuario?->estaBloqueado()) {
             return back()
-                ->withErrors(['email' => 'Credenciales incorrectas.'])
+                ->withErrors([
+                    'email' => 'Tu cuenta está bloqueada temporalmente por seguridad. Coordinación puede ayudarte a recuperar el acceso.',
+                    'cuenta_bloqueada' => true,
+                ])
                 ->onlyInput('email');
         }
 
-        if ($usuario->estaBloqueado()) {
+        if (RateLimiter::tooManyAttempts($rateLimitKey, self::LOGIN_MAX_ATTEMPTS)) {
+            $segundosRestantes = RateLimiter::availableIn($rateLimitKey);
+            $espera = $segundosRestantes >= 60
+                ? ceil($segundosRestantes / 60).' minutos'
+                : $segundosRestantes.' segundos';
+
             return back()
-                ->withErrors(['email' => 'No fue posible iniciar sesión. Si tu cuenta está bloqueada, contacta al administrador.'])
+                ->withErrors([
+                    'email' => "Por seguridad, pausamos temporalmente los intentos desde este dispositivo. Inténtalo de nuevo en {$espera}.",
+                    'intentos_restantes' => 0,
+                    'intentos_maximos' => self::LOGIN_MAX_ATTEMPTS,
+                    'acceso_limitado' => true,
+                ])
                 ->onlyInput('email');
+        }
+
+        if (! $usuario) {
+            RateLimiter::hit($rateLimitKey, self::LOGIN_DECAY_SECONDS);
+            $intentosRestantes = RateLimiter::remaining($rateLimitKey, self::LOGIN_MAX_ATTEMPTS);
+            $mensaje = $intentosRestantes === 0
+                ? 'Por seguridad, pausamos temporalmente los intentos desde este dispositivo. Espera 15 minutos o contacta a Coordinación.'
+                : '¡Hola! Las credenciales ingresadas no coinciden con nuestros registros. Por favor, verifica que tu correo y contraseña estén escritos correctamente.';
+
+            return $this->loginFallido(
+                $intentosRestantes,
+                $mensaje,
+                false,
+                $intentosRestantes === 0
+            );
         }
 
         $hashContrasena = (string) $usuario->contrasena_hash;
@@ -69,6 +115,7 @@ class AuthController extends Controller
 
         if (! $autenticado) {
             $usuario->increment('intentos_fallidos');
+            RateLimiter::hit($rateLimitKey, self::LOGIN_DECAY_SECONDS);
             if ($usuario->intentos_fallidos >= 5) {
                 $usuario->update([
                     'estatus' => Usuario::ESTATUS_BLOQUEADO,
@@ -88,12 +135,20 @@ class AuthController extends Controller
                 'exitoso' => false,
             ]);
 
-            $intentosRestantes = max(0, 5 - $usuario->intentos_fallidos);
+            $intentosRestantes = min(
+                max(0, self::LOGIN_MAX_ATTEMPTS - $usuario->intentos_fallidos),
+                RateLimiter::remaining($rateLimitKey, self::LOGIN_MAX_ATTEMPTS)
+            );
             $mensaje = $intentosRestantes === 0
-                ? 'Cuenta bloqueada por demasiados intentos fallidos. Contacta al administrador.'
-                : "Credenciales incorrectas. Te quedan {$intentosRestantes} intento(s).";
+                ? 'Se alcanzó el límite de intentos. Tu cuenta quedó bloqueada temporalmente por seguridad. Coordinación puede ayudarte a recuperar el acceso.'
+                : '¡Hola! Las credenciales ingresadas no coinciden con nuestros registros. Por favor, verifica que tu correo y contraseña estén escritos correctamente.';
 
-            return back()->withErrors(['email' => $mensaje])->onlyInput('email');
+            return $this->loginFallido(
+                $intentosRestantes,
+                $mensaje,
+                $usuario->estaBloqueado(),
+                false
+            );
         }
 
         if ($usuario->estaPendiente()) {
@@ -112,6 +167,7 @@ class AuthController extends Controller
             $usuario->contrasena_hash = Hash::make($credenciales['password']);
         }
         Auth::login($usuario);
+        RateLimiter::clear($rateLimitKey);
         $usuario->intentos_fallidos = 0;
         $usuario->ultimo_acceso = now();
         $usuario->save();
@@ -141,6 +197,38 @@ class AuthController extends Controller
         }
 
         return redirect()->intended(route('dashboard'));
+    }
+
+    private function loginFallido(
+        int $intentosRestantes,
+        string $mensaje,
+        bool $cuentaBloqueada,
+        bool $accesoLimitado = false
+    ): RedirectResponse
+    {
+        if ($intentosRestantes > 0) {
+            $mensaje .= " Te quedan {$intentosRestantes} de ".self::LOGIN_MAX_ATTEMPTS.' intentos antes de pausar temporalmente el acceso.';
+        }
+
+        $errores = [
+            'email' => $mensaje,
+            'intentos_restantes' => $intentosRestantes,
+            'intentos_maximos' => self::LOGIN_MAX_ATTEMPTS,
+        ];
+
+        if ($cuentaBloqueada) {
+            $errores['cuenta_bloqueada'] = true;
+        }
+        if ($accesoLimitado) {
+            $errores['acceso_limitado'] = true;
+        }
+
+        return back()->withErrors($errores)->onlyInput('email');
+    }
+
+    private function loginRateLimitKey(Request $request, string $email): string
+    {
+        return 'login-attempts:'.hash('sha256', $email.'|'.$request->ip());
     }
 
     public function logout(Request $request): RedirectResponse

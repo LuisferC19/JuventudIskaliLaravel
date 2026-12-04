@@ -89,7 +89,17 @@ class AuthLoginTest extends TestCase
                 'password' => 'incorrect-password',
             ])
             ->assertRedirect(route('login'))
-            ->assertSessionHasErrors('email');
+            ->assertSessionHasErrors([
+                'email',
+                'intentos_restantes',
+            ])
+            ->assertSessionHasErrors(['intentos_restantes' => 4]);
+
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSeeText('¡Hola! Las credenciales ingresadas no coinciden con nuestros registros.')
+            ->assertSeeText('Te quedan 4 de 5 intentos')
+            ->assertSeeText('¿Necesitas ayuda para ingresar?');
 
         $this->assertSame(1, $usuario->fresh()->intentos_fallidos);
         $this->assertDatabaseHas('historial_accesos', [
@@ -97,6 +107,57 @@ class AuthLoginTest extends TestCase
             'tipo_accion' => 'fallo_login',
             'exitoso' => false,
         ]);
+    }
+
+    public function test_unknown_login_is_rate_limited_and_shows_support_after_five_attempts(): void
+    {
+        for ($intento = 0; $intento < 5; $intento++) {
+            $this->from(route('login'))
+                ->post(route('login.authenticate'), [
+                    'email' => 'unknown@example.test',
+                    'password' => 'incorrect-password',
+                ]);
+        }
+
+        $this->assertGuest();
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSeeText('Acceso pausado por seguridad')
+            ->assertSeeText('Intentos agotados')
+            ->assertSeeText('¿Necesitas ayuda para ingresar? Contacta a Coordinación')
+            ->assertSeeText('Fernandocort7@gmail.com')
+            ->assertSeeText('2481602590');
+
+        $this->from(route('login'))
+            ->post(route('login.authenticate'), [
+                'email' => 'unknown@example.test',
+                'password' => 'incorrect-password',
+            ])
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors('acceso_limitado');
+    }
+
+    public function test_successful_login_clears_the_rate_limiter_for_that_email_and_ip(): void
+    {
+        $usuario = $this->crearUsuario(password_hash('correct-password', PASSWORD_BCRYPT));
+
+        $this->post(route('login.authenticate'), [
+            'email' => $usuario->email,
+            'password' => 'incorrect-password',
+        ]);
+        $this->post(route('login.authenticate'), [
+            'email' => $usuario->email,
+            'password' => 'correct-password',
+        ])->assertRedirect(route('dashboard'));
+
+        $this->post(route('logout'));
+        $this->from(route('login'))
+            ->post(route('login.authenticate'), [
+                'email' => $usuario->email,
+                'password' => 'incorrect-password',
+            ])
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors(['intentos_restantes' => 4]);
     }
 
     public function test_pending_account_with_correct_password_is_not_logged_in(): void
@@ -138,7 +199,17 @@ class AuthLoginTest extends TestCase
                 'password' => 'correct-password',
             ])
             ->assertRedirect(route('login'))
-            ->assertSessionHasErrors(['email' => 'No fue posible iniciar sesión. Si tu cuenta está bloqueada, contacta al administrador.']);
+            ->assertSessionHasErrors([
+                'email',
+                'cuenta_bloqueada',
+            ]);
+
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSeeText('Cuenta bloqueada')
+            ->assertSeeText('¿Necesitas ayuda para ingresar? Contacta a Coordinación')
+            ->assertSeeText('Fernandocort7@gmail.com')
+            ->assertSeeText('2481602590');
 
         $this->assertGuest();
         $this->assertSame(5, $usuario->fresh()->intentos_fallidos);

@@ -15,10 +15,16 @@
   </div>
 
   @if (session('success'))
-    <div class="success-message" role="status">{{ session('success') }}</div>
+    <div class="success-message" role="status">
+      <span class="success-icon" aria-hidden="true">✓</span>
+      <div class="notice-text">{{ session('success') }}</div>
+    </div>
   @endif
   @error('token')
-    <div class="error-message" role="alert">{{ $message }}</div>
+    <div class="error-message" role="alert">
+      <span class="error-icon" aria-hidden="true">!</span>
+      <div class="error-text"><strong>No pudimos continuar</strong><span>{{ $message }}</span></div>
+    </div>
   @enderror
 
   <form id="recoverForm" method="POST" action="{{ route('recuperar_password.store') }}">

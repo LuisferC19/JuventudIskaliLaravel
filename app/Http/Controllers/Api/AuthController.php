@@ -76,7 +76,7 @@ class AuthController extends Controller
             ], 403);
         }
 
-        if (! in_array($usuario->rol?->slug, ['voluntario', 'coordinador'], true)) {
+        if (! $this->tieneAccesoMovil($usuario)) {
             return response()->json([
                 'message' => 'Este perfil no tiene acceso a la aplicación móvil.',
             ], 403);
@@ -102,8 +102,18 @@ class AuthController extends Controller
 
     public function me(Request $request): JsonResponse
     {
+        $usuario = $request->user()->loadMissing('rol');
+
+        if (! $this->tieneAccesoMovil($usuario) || ! $usuario->estaActivo()) {
+            $usuario->currentAccessToken()?->delete();
+
+            return response()->json([
+                'message' => 'La cuenta ya no tiene acceso a la aplicación móvil.',
+            ], 401);
+        }
+
         return response()->json([
-            'user' => $this->usuarioParaApp($request->user()->loadMissing('rol')),
+            'user' => $this->usuarioParaApp($usuario),
         ]);
     }
 
@@ -120,7 +130,7 @@ class AuthController extends Controller
     {
         $role = match ($usuario->rol?->slug) {
             'voluntario' => 'volunteer',
-            'coordinador' => 'coordination',
+            'coordinador', 'directiva' => 'coordination',
             default => throw ValidationException::withMessages([
                 'email' => 'Este perfil no tiene acceso a la aplicación móvil.',
             ]),
@@ -133,6 +143,13 @@ class AuthController extends Controller
             'role' => $role,
             'sede' => $usuario->sede,
         ];
+    }
+
+    private function tieneAccesoMovil(Usuario $usuario): bool
+    {
+        return $usuario->rol?->activo
+            && in_array($usuario->rol->slug, ['voluntario', 'coordinador', 'directiva'], true)
+            && in_array($usuario->rol->plataforma_acceso, ['WEB_APP', 'APP_WEB'], true);
     }
 
     private function registrarAccesoFallido(Request $request, ?Usuario $usuario): void

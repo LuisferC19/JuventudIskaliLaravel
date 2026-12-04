@@ -27,8 +27,8 @@ class MobileApiTest extends TestCase
         $this->crearEsquema();
 
         DB::table('roles')->insert([
-            ['id_rol' => 1, 'nombre' => 'Coordinador', 'slug' => 'coordinador', 'activo' => true],
-            ['id_rol' => 2, 'nombre' => 'Voluntario', 'slug' => 'voluntario', 'activo' => true],
+            ['id_rol' => 1, 'nombre' => 'Coordinador', 'slug' => 'coordinador', 'activo' => true, 'plataforma_acceso' => 'WEB_APP'],
+            ['id_rol' => 2, 'nombre' => 'Voluntario', 'slug' => 'voluntario', 'activo' => true, 'plataforma_acceso' => 'APP_WEB'],
         ]);
 
         $this->coordinador = $this->crearUsuario(1, 'coordinadora@example.test', 'tlaxcala');
@@ -183,6 +183,7 @@ class MobileApiTest extends TestCase
             $table->increments('id_rol');
             $table->string('nombre');
             $table->string('slug')->unique();
+            $table->string('plataforma_acceso');
             $table->boolean('activo')->default(true);
         });
         Schema::create('permisos', function ($table): void {

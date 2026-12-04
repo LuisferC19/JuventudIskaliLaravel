@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beneficiarios | Juventud Iskali</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+          },
+          colors: {
+            iskali: {
+              sidebar: '#0E1713',
+              sidebarActive: '#153829',
+              sidebarBorder: '#248259',
+              green: '#146C43',
+              greenHover: '#0F5132',
+              cream: '#F4F5F0',
+              inputBeige: '#F2EFE9',
+              fisicaBg: '#F4FBF9',
+              moralBg: '#FDF9F0',
+              moralTitle: '#9A6700',
+              tableHeader: '#F2F1EC',
+              blueAction: '#2563EB',
+              redAction: '#DC2626',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F4F5F0;
+      color: #1F2937;
+    }
+
+    /* Animaciones sutiles y rápidas desactivables (.no-motion) */
+    .iskali-fade {
+      animation: fadeSlideUp 0.22s ease-out both;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    body.no-motion *, body.no-motion *::before, body.no-motion *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    /* Inputs y selects fieles a tus capturas de formulario */
+    .iskali-pill-input {
+      background-color: #FFFFFF;
+      border: 1px solid #D1D5DB;
+      border-radius: 9999px;
+      padding: 0.42rem 0.95rem;
+      font-size: 0.8125rem;
+      color: #374151;
+    }
+    .iskali-pill-input:focus {
+      outline: none;
+      border-color: #146C43;
+      box-shadow: 0 0 0 3px rgba(20, 108, 67, 0.12);
+    }
+
+    .iskali-filter-select {
+      background-color: #F3F4F6;
+      border: 1px solid #D1D5DB;
+      border-radius: 0.65rem;
+      padding: 0.42rem 0.85rem;
+      font-size: 0.8125rem;
+      color: #1F2937;
+      font-weight: 500;
+    }
+    .iskali-filter-select:focus {
+      outline: none;
+      background-color: #FFFFFF;
+      border-color: #146C43;
+    }
+
+    /* Campos interiores del formulario (fondo beige cálido de tus capturas) */
+    .form-field-beige {
+      background-color: #F2EFE9;
+      border: 1px solid #E2DDD3;
+      border-radius: 0.6rem;
+      padding: 0.55rem 0.85rem;
+      font-size: 0.8125rem;
+      color: #1F2937;
+      width: 100%;
+    }
+    .form-field-beige::placeholder {
+      color: #9CA3AF;
+    }
+    .form-field-beige:focus {
+      outline: none;
+      background-color: #FFFFFF;
+      border-color: #146C43;
+      box-shadow: 0 0 0 3px rgba(20, 108, 67, 0.12);
+    }
+
+    .form-select-white {
+      background-color: #FFFFFF;
+      border: 1px solid #D1D5DB;
+      border-radius: 0.6rem;
+      padding: 0.55rem 0.85rem;
+      font-size: 0.8125rem;
+      color: #111827;
+      width: 100%;
+    }
+    .form-select-white:focus {
+      outline: none;
+      border-color: #146C43;
+      box-shadow: 0 0 0 3px rgba(20, 108, 67, 0.12);
+    }
+  </style>
+</head>
+<body class="antialiased overflow-x-hidden">
+
+  <div class="min-h-screen flex">
+
+    <!-- Overlay móvil -->
+    <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 z-30 hidden lg:hidden"></div>
+
+    <!-- SIDEBAR OSCURO COMPLETO -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-60 bg-iskali-sidebar text-slate-300 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div>
+        <div class="px-5 pt-5 pb-4">
+          <div class="flex items-center justify-between">
+            <div class="w-11 h-11 rounded-full bg-white flex items-center justify-center shadow-sm overflow-hidden border-2 border-emerald-500/40">
+              <span class="text-lg" role="img" aria-label="Iski">🐨</span>
+            </div>
+            <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+          <h2 class="text-white font-bold text-[15px] mt-3 tracking-tight">Juventud Iskali</h2>
+          <p class="text-[10px] uppercase tracking-widest text-slate-400 font-semibold mt-0.5">SISTEMA INTEGRAL</p>
+        </div>
+
+        <nav class="px-3 space-y-4 text-[13px] overflow-y-auto max-h-[calc(100vh-215px)]">
+          <div>
+            <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">PRINCIPAL</p>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white">
+              <span class="text-base">📊</span><span>Dashboard</span>
+            </a>
+          </div>
+
+          <div>
+            <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">GESTIÓN</p>
+            <div class="space-y-0.5">
+              <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white">
+                <span class="text-base">📢</span><span>Campañas</span>
+              </a>
+              <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white">
+                <span class="text-base">🤝</span><span>Donadores</span>
+              </a>
+              <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white">
+                <span class="text-base">🎁</span><span>Donaciones</span>
+              </a>
+              <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-lg bg-iskali-sidebarActive text-emerald-300 font-semibold border-l-[3px] border-iskali-sidebarBorder">
+                <span class="text-base">📋</span><span>Beneficiarios</span>
+              </a>
+              <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white">
+                <span class="text-base">📦</span><span>Entregas</span>
+              </a>
+              <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white">
+                <span class="text-base">👥</span><span>Usuarios</span>
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">CONTROL</p>
+            <div class="space-y-0.5">
+              <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white">
+                <span class="text-base">🏪</span><span>Inventario</span>
+              </a>
+              <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white">
+                <span class="text-base">🙋</span><span>Voluntarios</span>
+              </a>
+              <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white">
+                <span class="text-base">💾</span><span>Respaldos</span>
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">SITIO WEB</p>
+            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white">
+              <span class="text-base">🌐</span><span>Sitio web</span>
+            </a>
+          </div>
+
+          <div>
+            <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">EXTRAS</p>
+            <div class="space-y-0.5">
+              <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white">
+                <span class="text-base">🏆</span><span>Gamificación</span>
+              </a>
+              <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white">
+                <span class="text-base">📅</span><span>Planning</span>
+              </a>
+              <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white">
+                <span class="text-base">📄</span><span>Reportes</span>
+              </a>
+              <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white">
+                <span class="text-base">🔔</span><span>Notificaciones</span>
+              </a>
+              <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white">
+                <span class="text-base">🛡️</span><span>Historial accesos</span>
+              </a>
+            </div>
+          </div>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-white/10">
+        <div class="flex items-center gap-2.5 mb-3">
+          <div class="w-8 h-8 rounded-full bg-iskali-green text-white font-bold text-xs flex items-center justify-center shrink-0">
+            SU
+          </div>
+          <div class="min-w-0">
+            <p class="text-white text-xs font-semibold truncate">Sistemas Uno</p>
+            <p class="text-[11px] text-slate-400 truncate">SuperAdmin / Sistemas</p>
+          </div>
+        </div>
+        <button type="button" class="w-full py-2 px-3 bg-white hover:bg-slate-100 text-slate-900 rounded-xl text-xs font-semibold shadow-sm">
+          Cerrar sesión
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- TOPBAR SUPERIOR BLANCA -->
+      <header class="bg-white border-b border-slate-200/80 px-5 sm:px-7 py-3 flex items-center justify-between sticky top-0 z-20">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg border border-slate-200 text-slate-600">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <h1 id="topbarTitle" class="text-[16px] font-semibold text-slate-800">Padrón de beneficiarios</h1>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Toggle opcional para desactivar animaciones -->
+          <button
+            type="button"
+            id="btnMotionToggle"
+            onclick="toggleMotion()"
+            title="Activar o desactivar animaciones de interfaz"
+            class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200/70 text-slate-600 text-[11px] font-medium border border-slate-200/80"
+          >
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-iskali-green"></i>
+            <span id="motionLabel">Animaciones: ON</span>
+          </button>
+
+          <a href="#" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200/70 text-slate-700 text-xs font-semibold border border-slate-200/80">
+            <span>🗓️</span><span>Inicio</span>
+          </a>
+
+          <span class="hidden md:inline text-xs text-slate-400 font-medium">jue. 03 dic. 2026</span>
+
+          <button type="button" class="relative p-2 rounded-full bg-slate-100 hover:bg-slate-200/70 border border-slate-200/80 text-slate-700" title="Notificaciones">
+            <i data-lucide="bell" class="w-4 h-4 text-amber-500 fill-amber-400"></i>
+            <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center">3</span>
+          </button>
+
+          <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-700 text-xs font-semibold border border-slate-200/80">
+            <span class="w-2 h-2 rounded-full bg-red-500"></span><span>Salir</span>
+          </button>
+
+          <div class="w-8 h-8 rounded-full bg-iskali-green text-white text-xs font-bold flex items-center justify-center">
+            SU
+          </div>
+        </div>
+      </header>
+
+      <!-- =========================================================
+           VISTA 1: LISTADO PADRÓN Y REGISTRO (Con los 5 KPIs reales)
+           ========================================================= -->
+      <main id="vistaListado" class="p-4 sm:p-6 space-y-5 max-w-[1440px] w-full mx-auto iskali-fade">
+
+        <!-- 5 Tarjetas KPI (Totales, Activos, Inactivos, Personas físicas, Personas morales) -->
+        <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] border-l-[3.5px] border-l-iskali-green">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Beneficiarios totales</p>
+            <p id="kpiTotales" class="text-2xl font-bold text-slate-900 mt-1">9</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] border-l-[3.5px] border-l-emerald-500">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Beneficiarios activos</p>
+            <p id="kpiActivos" class="text-2xl font-bold text-slate-900 mt-1">6</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] border-l-[3.5px] border-l-rose-500">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Beneficiarios inactivos</p>
+            <p id="kpiInactivos" class="text-2xl font-bold text-slate-900 mt-1">3</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] border-l-[3.5px] border-l-sky-600">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Personas físicas</p>
+            <p id="kpiFisicas" class="text-2xl font-bold text-slate-900 mt-1">6</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] border-l-[3.5px] border-l-amber-500 col-span-2 sm:col-span-1">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Personas morales</p>
+            <p id="kpiMorales" class="text-2xl font-bold text-slate-900 mt-1">3</p>
+          </div>
+        </section>
+
+        <!-- Tarjeta Blanca Principal -->
+        <section class="bg-white rounded-2xl border border-slate-200/90 shadow-[0_1px_3px_rgba(0,0,0,0.04)] p-5 sm:p-6">
+
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+            <div>
+              <h2 class="text-[19px] font-bold text-slate-900 tracking-tight">Padrón y registro</h2>
+              <p class="text-[13px] text-slate-500 mt-0.5">Consulta los expedientes y filtra beneficiarios sin recargar la página.</p>
+            </div>
+            <button
+              type="button"
+              onclick="mostrarFormulario()"
+              class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-iskali-green hover:bg-iskali-greenHover text-white text-[13px] font-semibold shadow-sm self-start"
+            >
+              <span>+</span>
+              <span>Registrar beneficiario</span>
+            </button>
+          </div>
+
+          <!-- Barra de Filtros Multicriterio -->
+          <div class="mt-4 space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
+              <div class="lg:col-span-4">
+                <input
+                  type="text"
+                  id="filtroTexto"
+                  oninput="filtrarBeneficiarios()"
+                  placeholder="Nombre, CURP, RFC o clave BEN-..."
+                  class="iskali-pill-input w-full"
+                />
+              </div>
+
+              <div class="lg:col-span-2">
+                <select id="filtroTipo" onchange="filtrarBeneficiarios()" class="iskali-filter-select w-full">
+                  <option value="">Todos los tipos</option>
+                  <option value="fisica">Persona Física</option>
+                  <option value="moral">Persona Moral</option>
+                </select>
+              </div>
+
+              <div class="lg:col-span-2">
+                <select id="filtroComunidad" onchange="filtrarBeneficiarios()" class="iskali-filter-select w-full">
+                  <option value="">Todas las comunidades</option>
+                  <option value="Santa Rosa de Viterbo">Santa Rosa de Viterbo</option>
+                  <option value="Centro">Centro</option>
+                </select>
+              </div>
+
+              <div class="lg:col-span-2">
+                <input
+                  type="text"
+                  id="filtroDireccion"
+                  oninput="filtrarBeneficiarios()"
+                  placeholder="Dirección o colonia"
+                  class="iskali-pill-input w-full"
+                />
+              </div>
+
+              <div class="lg:col-span-2">
+                <select id="filtroEstado" onchange="filtrarBeneficiarios()" class="iskali-filter-select w-full">
+                  <option value="">Todos los estatus</option>
+                  <option value="Activo">Activo</option>
+                  <option value="Inactivo">Inactivo</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <p id="textoMostrando" class="text-[13px] text-slate-500">Mostrando 1–9 de 9 beneficiarios</p>
+              <button type="button" onclick="limpiarFiltros()" class="text-[13px] font-semibold text-iskali-blueAction hover:underline">
+                Limpiar filtros
+              </button>
+            </div>
+          </div>
+
+          <!-- Tabla Principal (Uniendo clave BEN-, CURP/RFC, edad/tipo, comunidad, contacto y Expediente) -->
+          <div class="overflow-x-auto border-t border-slate-200 mt-2.5">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-iskali-tableHeader border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-4">CLAVE / BENEFICIARIO</th>
+                  <th class="py-3 px-4">CURP / RFC</th>
+                  <th class="py-3 px-4">TIPO / EDAD</th>
+                  <th class="py-3 px-4">COMUNIDAD</th>
+                  <th class="py-3 px-4">CONTACTO</th>
+                  <th class="py-3 px-4">ESTATUS</th>
+                  <th class="py-3 px-4">ALTA</th>
+                  <th class="py-3 px-4 text-right">ACCIONES</th>
+                </tr>
+              </thead>
+              <tbody id="tablaBody" class="divide-y divide-slate-200/80 text-[13px]"></tbody>
+            </table>
+          </div>
+
+          <div class="pt-3.5 mt-1 border-t border-slate-100 flex items-center justify-between text-[12px] text-slate-500">
+            <span>Página 1 de 1</span>
+            <div class="flex items-center gap-3 font-medium text-slate-400">
+              <button type="button" disabled class="cursor-not-allowed">Anterior</button>
+              <button type="button" disabled class="cursor-not-allowed">Siguiente</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- =========================================================
+           VISTA 2: FORMULARIO NUEVO / EDITAR BENEFICIARIO
+           (Replica 100% los campos y colores de tus 2 capturas)
+           ========================================================= -->
+      <main id="vistaFormulario" class="hidden p-4 sm:p-6 max-w-4xl w-full mx-auto iskali-fade">
+        <!-- Breadcrumb idéntico a captura 3 -->
+        <nav class="text-xs text-slate-500 mb-3 flex items-center gap-1.5">
+          <button type="button" onclick="ocultarFormulario()" class="hover:text-iskali-green font-medium">Beneficiarios</button>
+          <span>›</span>
+          <span id="breadcrumbForm" class="text-slate-700 font-semibold">Nuevo Beneficiario</span>
+        </nav>
+
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-[0_1px_3px_rgba(0,0,0,0.04)] p-6 sm:p-8">
+          <h2 id="formTituloCard" class="text-[18px] font-bold text-slate-900 pb-4 mb-5 border-b border-slate-100">
+            Nuevo Beneficiario
+          </h2>
+
+          <div id="alertaFormulario" class="hidden mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium"></div>
+
+          <form id="formBeneficiario" onsubmit="guardarBeneficiario(event)" class="space-y-5">
+            <input type="hidden" id="editId" value="" />
+
+            <!-- Selector Tipo de Beneficiario -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Tipo de Beneficiario <span class="text-red-500">*</span>
+              </label>
+              <select id="campoTipo" onchange="alternarBloqueTipo()" class="form-select-white font-medium">
+                <option value="fisica">Persona Física (individuo / familia)</option>
+                <option value="moral">Persona Moral (albergue, escuela, organización)</option>
+              </select>
+            </div>
+
+            <!-- BLOQUE PERSONA FÍSICA (Fondo menta suave #F4FBF9 de tu captura 2) -->
+            <div id="bloqueFisica" class="rounded-xl bg-iskali-fisicaBg border border-emerald-200/70 p-5 space-y-4">
+              <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-700">DATOS PERSONALES</h3>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">
+                    Nombre <span class="text-red-500">*</span>
+                  </label>
+                  <input type="text" id="campoNombre" placeholder="Nombre(s)" class="form-field-beige" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">
+                    Apellido <span class="text-red-500">*</span>
+                  </label>
+                  <input type="text" id="campoApellido" placeholder="Apellido(s)" class="form-field-beige" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Edad</label>
+                  <input type="number" id="campoEdad" min="0" max="120" placeholder="Ej: 34" class="form-field-beige" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Fecha de Nacimiento</label>
+                  <input type="date" id="campoFechaNac" onchange="calcularEdadDesdeFecha()" class="form-field-beige" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">CURP</label>
+                <input
+                  type="text"
+                  id="campoCurp"
+                  maxlength="18"
+                  placeholder="HEGJ830428HMNRRL05"
+                  class="form-field-beige uppercase font-mono"
+                />
+              </div>
+            </div>
+
+            <!-- BLOQUE PERSONA MORAL (Fondo crema cálido #FDF9F0 de tu captura 3) -->
+            <div id="bloqueMoral" class="hidden rounded-xl bg-iskali-moralBg border border-amber-200/80 p-5 space-y-4">
+              <h3 class="text-[11px] font-bold uppercase tracking-wider text-iskali-moralTitle">DATOS DE LA ORGANIZACIÓN</h3>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">
+                  Razón Social / Nombre de la organización <span class="text-red-500">*</span>
+                </label>
+                <input type="text" id="campoRazonSocial" placeholder="Ej: Albergue Esperanza A.C." class="form-field-beige" />
+              </div>
+
+              <div class="sm:w-1/2">
+                <label class="block text-xs font-medium text-slate-700 mb-1">RFC</label>
+                <input
+                  type="text"
+                  id="campoRfc"
+                  maxlength="12"
+                  placeholder="RFC (12 CARACTERES)"
+                  class="form-field-beige uppercase font-mono"
+                />
+              </div>
+            </div>
+
+            <!-- BLOQUE UBICACIÓN Y CONTACTO (Común a ambos formularios) -->
+            <div class="rounded-xl bg-white border border-slate-200 p-5 space-y-4">
+              <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-600">UBICACIÓN Y CONTACTO</h3>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">
+                  Comunidad <span class="text-red-500">*</span>
+                </label>
+                <select id="campoComunidad" required class="form-select-white">
+                  <option value="">— Selecciona una comunidad —</option>
+                  <option value="Santa Rosa de Viterbo">Santa Rosa de Viterbo (San Martín Texmelucan)</option>
+                  <option value="Centro">Centro (Tlaxcala)</option>
+                  <option value="San Cristóbal Tepatlaxco">San Cristóbal Tepatlaxco (SMT)</option>
+                  <option value="Ocotlán">Ocotlán (Tlaxcala)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Dirección</label>
+                <input type="text" id="campoDireccion" placeholder="Calle, número, colonia" class="form-field-beige" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Teléfono</label>
+                  <input type="tel" id="campoTelefono" maxlength="10" placeholder="222 123 4567" class="form-field-beige" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">
+                    Estado del beneficiario <span class="text-red-500">*</span>
+                  </label>
+                  <select id="campoEstado" required class="form-select-white">
+                    <option value="Activo">Activo</option>
+                    <option value="Inactivo">Inactivo</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Botones inferiores idénticos a las capturas -->
+            <div class="pt-2 flex items-center justify-end gap-3">
+              <button
+                type="button"
+                onclick="ocultarFormulario()"
+                class="px-5 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                id="btnSubmitForm"
+                class="px-6 py-2.5 rounded-lg bg-iskali-green hover:bg-iskali-greenHover text-white text-xs font-semibold shadow-sm"
+              >
+                Registrar beneficiario
+              </button>
+            </div>
+          </form>
+        </div>
+      </main>
+
+    </div>
+  </div>
+
+  <!-- MODAL DE EXPEDIENTE (Historial de apoyos recibidos - Punto 2.4 aprobado) -->
+  <div id="modalExpediente" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-xl border border-slate-200 overflow-hidden iskali-fade">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-iskali-cream">
+        <div>
+          <span id="expClave" class="text-[11px] font-mono font-bold text-iskali-green">BEN-000001</span>
+          <h3 id="expNombre" class="text-base font-bold text-slate-900">Expediente del Beneficiario</h3>
+        </div>
+        <button onclick="cerrarExpediente()" class="text-slate-400 hover:text-slate-700 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4 text-[13px]">
+        <div id="expFicha" class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 text-xs"></div>
+
+        <div>
+          <h4 class="font-bold text-slate-800 text-xs uppercase tracking-wider mb-2">Historial de entregas recibidas</h4>
+          <div id="expHistorial"></div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" id="btnEditarDesdeExp" class="px-4 py-1.5 rounded-full border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">
+            Editar datos
+          </button>
+          <button type="button" onclick="cerrarExpediente()" class="px-4 py-1.5 rounded-full bg-iskali-green text-white text-xs font-semibold">
+            Cerrar expediente
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Datos iniciales reales combinando tus 2 capturas de listado
+    let beneficiarios = [
+      { id: 9, clave: 'BEN-000009', tipo: 'moral', nombre: 'Albergue San Jose A.C.', apellido: '', edad: null, fechaNac: '', curpRfc: '—', comunidad: 'Santa Rosa de Viterbo', direccion: 'Av. Reforma #120, Col. Centro', telefono: '2481444445', estado: 'Activo', registradoPor: 'Tesorera Prueba', alta: '16/11/2026', entregas: [{ fecha: '20/11/2026', apoyo: '5 Despensas Básicas', responsable: 'Coord. SMT' }] },
+      { id: 8, clave: 'BEN-000008', tipo: 'fisica', nombre: 'Jose', apellido: 'Mora Diaz', edad: 48, fechaNac: '1978-04-22', curpRfc: 'MODJ780422HTLRZS07', comunidad: 'Centro', direccion: 'Calle Juárez #45', telefono: '2461444444', estado: 'Inactivo', registradoPor: 'Tesorera Prueba', alta: '16/11/2026', entregas: [] },
+      { id: 7, clave: 'BEN-000007', tipo: 'fisica', nombre: 'Ana', apellido: 'Flores Vega', edad: 63, fechaNac: '1963-08-30', curpRfc: 'FOVA610830MPLLGN03', comunidad: 'Santa Rosa de Viterbo', direccion: 'Privada Hidalgo #12', telefono: '2481444443', estado: 'Inactivo', registradoPor: 'Tesorera Prueba', alta: '16/11/2026', entregas: [] },
+      { id: 6, clave: 'BEN-000006', tipo: 'fisica', nombre: 'Pedro', apellido: 'Cruz Mendoza', edad: 29, fechaNac: '1997-02-14', curpRfc: 'CUMP970214HTLRND06', comunidad: 'Centro', direccion: 'Calle 5 de Mayo #88', telefono: '2461444442', estado: 'Inactivo', registradoPor: 'Tesorera Prueba', alta: '17/11/2026', entregas: [] },
+      { id: 5, clave: 'BEN-000005', tipo: 'fisica', nombre: 'Lucia', apellido: 'Ramirez Soto', edad: 41, fechaNac: '1985-11-05', curpRfc: 'RASL831105MPLMTC02', comunidad: 'Santa Rosa de Viterbo', direccion: 'Calle Morelos #34', telefono: '2481444441', estado: 'Activo', registradoPor: 'Tesorera Prueba', alta: '17/11/2026', entregas: [{ fecha: '25/11/2026', apoyo: '1 Kit Invernal + Despensa', responsable: 'Daniela Camilo' }] },
+      { id: 4, clave: 'BEN-000004', tipo: 'moral', nombre: 'Comedor Comunitario Tlaxcala A.C.', apellido: '', edad: null, fechaNac: '', curpRfc: '—', comunidad: 'Centro', direccion: 'Blvd. Revolución #510', telefono: '2461222222', estado: 'Activo', registradoPor: 'Tesorera Prueba', alta: '17/11/2026', entregas: [{ fecha: '28/11/2026', apoyo: '20 kg Insumos Perecederos', responsable: 'Coord. TLX' }] },
+      { id: 3, clave: 'BEN-000003', tipo: 'moral', nombre: 'Casa Hogar Esperanza A.C.', apellido: '', edad: null, fechaNac: '', curpRfc: '—', comunidad: 'Santa Rosa de Viterbo', direccion: 'Camino Real #19', telefono: '2481222222', estado: 'Activo', registradoPor: 'Tesorera Prueba', alta: '17/11/2026', entregas: [] },
+      { id: 2, clave: 'BEN-000002', tipo: 'fisica', nombre: 'Juan', apellido: 'Garcia Hernandez', edad: 52, fechaNac: '1974-03-15', curpRfc: 'GAHJ740315HTLRRN09', comunidad: 'Centro', direccion: 'Calle Independencia #72', telefono: '2461111111', estado: 'Activo', registradoPor: 'Tesorera Prueba', alta: '17/11/2026', entregas: [] },
+      { id: 1, clave: 'BEN-000001', tipo: 'fisica', nombre: 'Maria', apellido: 'Lopez Perez', edad: 34, fechaNac: '1992-07-20', curpRfc: 'LOPM850720MPLPRR05', comunidad: 'Santa Rosa de Viterbo', direccion: 'Calle Zaragoza #14', telefono: '2481111111', estado: 'Activo', registradoPor: 'Tesorera Prueba', alta: '17/11/2026', entregas: [{ fecha: '01/12/2026', apoyo: '1 Despensa Familiar', responsable: 'Luis Fernando' }] }
+    ];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      filtrarBeneficiarios();
+    });
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('sidebarOverlay').classList.toggle('hidden');
+    }
+
+    function toggleMotion() {
+      const isOff = document.body.classList.toggle('no-motion');
+      document.getElementById('motionLabel').textContent = isOff ? 'Animaciones: OFF' : 'Animaciones: ON';
+    }
+
+    function nombreCompleto(b) {
+      return b.tipo === 'moral' ? b.nombre : `${b.nombre} ${b.apellido}`.trim();
+    }
+
+    function actualizarKPIs() {
+      document.getElementById('kpiTotales').textContent = beneficiarios.length;
+      document.getElementById('kpiActivos').textContent = beneficiarios.filter(b => b.estado === 'Activo').length;
+      document.getElementById('kpiInactivos').textContent = beneficiarios.filter(b => b.estado === 'Inactivo').length;
+      document.getElementById('kpiFisicas').textContent = beneficiarios.filter(b => b.tipo === 'fisica').length;
+      document.getElementById('kpiMorales').textContent = beneficiarios.filter(b => b.tipo === 'moral').length;
+    }
+
+    function filtrarBeneficiarios() {
+      const txt = document.getElementById('filtroTexto').value.trim().toLowerCase();
+      const tipo = document.getElementById('filtroTipo').value;
+      const com = document.getElementById('filtroComunidad').value;
+      const dir = document.getElementById('filtroDireccion').value.trim().toLowerCase();
+      const est = document.getElementById('filtroEstado').value;
+
+      const filtrados = beneficiarios.filter(b => {
+        const full = nombreCompleto(b).toLowerCase();
+        const matchTxt = full.includes(txt) || b.curpRfc.toLowerCase().includes(txt) || b.clave.toLowerCase().includes(txt);
+        const matchTipo = !tipo || b.tipo === tipo;
+        const matchCom = !com || b.comunidad === com;
+        const matchDir = !dir || (b.direccion && b.direccion.toLowerCase().includes(dir));
+        const matchEst = !est || b.estado === est;
+        return matchTxt && matchTipo && matchCom && matchDir && matchEst;
+      });
+
+      document.getElementById('textoMostrando').textContent =
+        filtrados.length === 0
+          ? 'Mostrando 0 beneficiarios'
+          : `Mostrando 1–${filtrados.length} de ${filtrados.length} beneficiarios`;
+
+      const tbody = document.getElementById('tablaBody');
+      if (filtrados.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">No se encontraron beneficiarios con los criterios seleccionados.</td></tr>`;
+        actualizarKPIs();
+        return;
+      }
+
+      tbody.innerHTML = filtrados.map(b => `
+        <tr class="hover:bg-slate-50/70">
+          <td class="py-3 px-4">
+            <p class="font-semibold text-slate-800 leading-snug">${nombreCompleto(b)}</p>
+            <p class="text-[11px] font-mono text-slate-400 mt-0.5">${b.clave}</p>
+          </td>
+          <td class="py-3 px-4 font-mono text-[12px] text-slate-600">${b.curpRfc}</td>
+          <td class="py-3 px-4">
+            <span class="text-slate-700 capitalize">${b.tipo === 'fisica' ? 'Física' : 'Moral'}</span>
+            <span class="block text-[11px] text-slate-400">${b.edad !== null ? b.edad + ' años' : 'Organización'}</span>
+          </td>
+          <td class="py-3 px-4">
+            <p class="text-slate-800 leading-snug">${b.comunidad}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5 truncate max-w-[180px]">${b.direccion || 'Sin dirección'}</p>
+          </td>
+          <td class="py-3 px-4 text-slate-700">${b.telefono || '—'}</td>
+          <td class="py-3 px-4">
+            ${b.estado === 'Activo'
+              ? '<span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100/80 text-emerald-800 border border-emerald-200/70">Activo</span>'
+              : '<span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100/80 text-rose-700 border border-rose-200/70">Inactivo</span>'
+            }
+          </td>
+          <td class="py-3 px-4 text-slate-600">${b.alta}</td>
+          <td class="py-3 px-4 text-right whitespace-nowrap space-x-2 text-[12.5px] font-semibold">
+            <button type="button" onclick="verExpediente(${b.id})" class="text-iskali-blueAction hover:underline">Expediente</button>
+            <button type="button" onclick="editarBeneficiario(${b.id})" class="text-iskali-blueAction hover:underline">Editar</button>
+            <button type="button" onclick="eliminarBeneficiario(${b.id})" class="text-iskali-redAction hover:underline">Eliminar</button>
+          </td>
+        </tr>
+      `).join('');
+
+      actualizarKPIs();
+    }
+
+    function limpiarFiltros() {
+      document.getElementById('filtroTexto').value = '';
+      document.getElementById('filtroTipo').value = '';
+      document.getElementById('filtroComunidad').value = '';
+      document.getElementById('filtroDireccion').value = '';
+      document.getElementById('filtroEstado').value = '';
+      filtrarBeneficiarios();
+    }
+
+    /* Alternar entre Vista Listado y Vista Formulario (Fiel a tus capturas) */
+    function mostrarFormulario(modoEdicion = false) {
+      document.getElementById('vistaListado').classList.add('hidden');
+      document.getElementById('vistaFormulario').classList.remove('hidden');
+      document.getElementById('alertaFormulario').classList.add('hidden');
+
+      if (!modoEdicion) {
+        document.getElementById('formBeneficiario').reset();
+        document.getElementById('editId').value = '';
+        document.getElementById('topbarTitle').textContent = 'Nuevo beneficiario';
+        document.getElementById('breadcrumbForm').textContent = 'Nuevo Beneficiario';
+        document.getElementById('formTituloCard').textContent = 'Nuevo Beneficiario';
+        document.getElementById('btnSubmitForm').textContent = 'Registrar beneficiario';
+        alternarBloqueTipo();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function ocultarFormulario() {
+      document.getElementById('vistaFormulario').classList.add('hidden');
+      document.getElementById('vistaListado').classList.remove('hidden');
+      document.getElementById('topbarTitle').textContent = 'Padrón de beneficiarios';
+    }
+
+    function alternarBloqueTipo() {
+      const tipo = document.getElementById('campoTipo').value;
+      const bFisica = document.getElementById('bloqueFisica');
+      const bMoral = document.getElementById('bloqueMoral');
+      if (tipo === 'fisica') {
+        bFisica.classList.remove('hidden');
+        bMoral.classList.add('hidden');
+      } else {
+        bFisica.classList.add('hidden');
+        bMoral.classList.remove('hidden');
+      }
+    }
+
+    function calcularEdadDesdeFecha() {
+      const val = document.getElementById('campoFechaNac').value;
+      if (!val) return;
+      const nac = new Date(val);
+      const hoy = new Date('2026-12-03');
+      let edad = hoy.getFullYear() - nac.getFullYear();
+      const m = hoy.getMonth() - nac.getMonth();
+      if (m < 0 || (m === 0 && hoy.getDate() < nac.getDate())) edad--;
+      if (edad >= 0) document.getElementById('campoEdad').value = edad;
+    }
+
+    function guardarBeneficiario(e) {
+      e.preventDefault();
+      const alerta = document.getElementById('alertaFormulario');
+      const editId = document.getElementById('editId').value;
+      const tipo = document.getElementById('campoTipo').value;
+      const comunidad = document.getElementById('campoComunidad').value;
+      const direccion = document.getElementById('campoDireccion').value.trim();
+      const telefono = document.getElementById('campoTelefono').value.trim();
+      const estado = document.getElementById('campoEstado').value;
+
+      let nombre = '';
+      let apellido = '';
+      let edad = null;
+      let fechaNac = '';
+      let curpRfc = '—';
+
+      if (tipo === 'fisica') {
+        nombre = document.getElementById('campoNombre').value.trim();
+        apellido = document.getElementById('campoApellido').value.trim();
+        const edadRaw = document.getElementById('campoEdad').value;
+        edad = edadRaw !== '' ? parseInt(edadRaw, 10) : null;
+        fechaNac = document.getElementById('campoFechaNac').value;
+        const curpInput = document.getElementById('campoCurp').value.trim().toUpperCase();
+        curpRfc = curpInput || '—';
+
+        if (!nombre || !apellido) {
+          alerta.textContent = 'Para Persona Física, los campos Nombre y Apellido son obligatorios.';
+          alerta.classList.remove('hidden');
+          return;
+        }
+        if (curpRfc !== '—' && curpRfc.length !== 18) {
+          alerta.textContent = 'La CURP debe contener exactamente 18 caracteres.';
+          alerta.classList.remove('hidden');
+          return;
+        }
+      } else {
+        nombre = document.getElementById('campoRazonSocial').value.trim();
+        const rfcInput = document.getElementById('campoRfc').value.trim().toUpperCase();
+        curpRfc = rfcInput || '—';
+
+        if (!nombre) {
+          alerta.textContent = 'La Razón Social / Nombre de la organización es obligatoria.';
+          alerta.classList.remove('hidden');
+          return;
+        }
+        if (curpRfc !== '—' && curpRfc.length !== 12) {
+          alerta.textContent = 'El RFC de Persona Moral debe tener exactamente 12 caracteres.';
+          alerta.classList.remove('hidden');
+          return;
+        }
+      }
+
+      // Validación anti-duplicados por CURP o RFC (RF002)
+      if (curpRfc !== '—') {
+        const duplicado = beneficiarios.find(b => b.curpRfc === curpRfc && String(b.id) !== String(editId));
+        if (duplicado) {
+          alerta.textContent = `Registro duplicado: El identificador ${curpRfc} ya está registrado con ${nombreCompleto(duplicado)} (${duplicado.clave}).`;
+          alerta.classList.remove('hidden');
+          return;
+        }
+      }
+
+      if (editId) {
+        const idx = beneficiarios.findIndex(b => String(b.id) === String(editId));
+        if (idx !== -1) {
+          beneficiarios[idx] = {
+            ...beneficiarios[idx],
+            tipo, nombre, apellido, edad, fechaNac, curpRfc, comunidad, direccion, telefono, estado
+          };
+        }
+      } else {
+        const nuevoId = beneficiarios.length ? Math.max(...beneficiarios.map(b => b.id)) + 1 : 1;
+        beneficiarios.unshift({
+          id: nuevoId,
+          clave: `BEN-${String(nuevoId).padStart(6, '0')}`,
+          tipo, nombre, apellido, edad, fechaNac, curpRfc, comunidad, direccion, telefono, estado,
+          registradoPor: 'Sistemas Uno',
+          alta: '03/12/2026',
+          entregas: []
+        });
+      }
+
+      ocultarFormulario();
+      filtrarBeneficiarios();
+    }
+
+    function editarBeneficiario(id) {
+      const b = beneficiarios.find(item => item.id === id);
+      if (!b) return;
+      mostrarFormulario(true);
+      document.getElementById('editId').value = b.id;
+      document.getElementById('topbarTitle').textContent = `Editar beneficiario ${b.clave}`;
+      document.getElementById('breadcrumbForm').textContent = `Editar ${b.clave}`;
+      document.getElementById('formTituloCard').textContent = `Editar Beneficiario (${b.clave})`;
+      document.getElementById('btnSubmitForm').textContent = 'Actualizar beneficiario';
+
+      document.getElementById('campoTipo').value = b.tipo;
+      alternarBloqueTipo();
+
+      if (b.tipo === 'fisica') {
+        document.getElementById('campoNombre').value = b.nombre;
+        document.getElementById('campoApellido').value = b.apellido;
+        document.getElementById('campoEdad').value = b.edad ?? '';
+        document.getElementById('campoFechaNac').value = b.fechaNac || '';
+        document.getElementById('campoCurp').value = b.curpRfc === '—' ? '' : b.curpRfc;
+      } else {
+        document.getElementById('campoRazonSocial').value = b.nombre;
+        document.getElementById('campoRfc').value = b.curpRfc === '—' ? '' : b.curpRfc;
+      }
+
+      document.getElementById('campoComunidad').value = b.comunidad;
+      document.getElementById('campoDireccion').value = b.direccion || '';
+      document.getElementById('campoTelefono').value = b.telefono || '';
+      document.getElementById('campoEstado').value = b.estado;
+    }
+
+    function eliminarBeneficiario(id) {
+      beneficiarios = beneficiarios.filter(b => b.id !== id);
+      filtrarBeneficiarios();
+    }
+
+    function verExpediente(id) {
+      const b = beneficiarios.find(item => item.id === id);
+      if (!b) return;
+      document.getElementById('expClave').textContent = `${b.clave} • Registrado por: ${b.registradoPor}`;
+      document.getElementById('expNombre').textContent = nombreCompleto(b);
+      document.getElementById('expFicha').innerHTML = `
+        <div><span class="text-slate-400 block">${b.tipo === 'fisica' ? 'CURP' : 'RFC'}</span><strong class="font-mono text-slate-800">${b.curpRfc}</strong></div>
+        <div><span class="text-slate-400 block">Comunidad</span><strong class="text-slate-800">${b.comunidad}</strong></div>
+        <div><span class="text-slate-400 block">Teléfono / Estado</span><strong class="text-slate-800">${b.telefono || '—'} (${b.estado})</strong></div>
+        <div class="col-span-2 sm:col-span-3"><span class="text-slate-400 block">Dirección</span><strong class="text-slate-800">${b.direccion || 'No especificada'}</strong></div>
+      `;
+
+      const hist = document.getElementById('expHistorial');
+      if (!b.entregas || b.entregas.length === 0) {
+        hist.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center border border-dashed border-slate-200 rounded-xl">Aún no se han registrado entregas de apoyo para este expediente.</p>`;
+      } else {
+        hist.innerHTML = `
+          <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
+            <thead class="bg-iskali-tableHeader text-slate-500 uppercase">
+              <tr><th class="py-2 px-3">Fecha</th><th class="py-2 px-3">Apoyo entregado</th><th class="py-2 px-3">Responsable</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${b.entregas.map(e => `<tr><td class="py-2 px-3 font-mono">${e.fecha}</td><td class="py-2 px-3 font-medium">${e.apoyo}</td><td class="py-2 px-3 text-slate-500">${e.responsable}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+
+      document.getElementById('btnEditarDesdeExp').onclick = () => {
+        cerrarExpediente();
+        editarBeneficiario(b.id);
+      };
+
+      document.getElementById('modalExpediente').classList.remove('hidden');
+      document.getElementById('modalExpediente').classList.add('flex');
+    }
+
+    function cerrarExpediente() {
+      document.getElementById('modalExpediente').classList.add('hidden');
+      document.getElementById('modalExpediente').classList.remove('flex');
+    }
+  </script>
+</body>
+</html>

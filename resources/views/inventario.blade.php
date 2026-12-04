@@ -4,7 +4,7 @@
 @section('content')
 <div class="main module-page inventario-page">
   @include('partials.topbar')
-  <div class="content">
+  <div class="content inventory-page">
     @if (session('success'))
       <div class="alert alert-success" role="alert">{{ session('success') }}</div>
     @endif
@@ -43,7 +43,6 @@
         </div>
       </div>
     @else
-<<<<<<< HEAD
       @php
         $tiposBienTotal = $inventario->count();
         $recibidoTotal = (float) $inventario->sum('cantidad_total_recibida');
@@ -94,24 +93,15 @@
         </article>
       </div>
 
-      <div class="card">
-        <div class="card-header">
-=======
       <div class="card module-table-card">
         <div class="card-header module-table-header">
->>>>>>> 32c94d1dd29bf0e8e0ab3b21affb388bf2691249
           <h3>Inventario por tipo de bien</h3>
           <div class="toolbar">
-            <a class="btn btn-secondary btn-sm" href="{{ route('inventario.movimientos') }}">Ver historial</a>
+            <a class="btn btn-secondary btn-sm btn-ver" href="{{ route('inventario.movimientos') }}">Ver historial</a>
           </div>
         </div>
-<<<<<<< HEAD
-        <div class="inventory-table-scroll">
-        <table class="inventory-table">
-=======
-        <div class="module-table-wrap">
-        <table class="module-table module-table-inventario">
->>>>>>> 32c94d1dd29bf0e8e0ab3b21affb388bf2691249
+        <div class="inventory-table-scroll module-table-wrap">
+        <table class="inventory-table module-table module-table-inventario">
           <thead>
             <tr>
               <th>Tipo de bien</th>
@@ -137,11 +127,7 @@
                 <td>{{ $bien->actualizado_por ?: '—' }}</td>
               </tr>
             @empty
-<<<<<<< HEAD
-              <tr><td colspan="8" style="text-align:center;color:var(--muted);">No hay tipos de bien registrados.</td></tr>
-=======
               <tr><td colspan="7" class="module-empty">No hay tipos de bien registrados.</td></tr>
->>>>>>> 32c94d1dd29bf0e8e0ab3b21affb388bf2691249
             @endforelse
           </tbody>
         </table>
@@ -151,7 +137,7 @@
       <div class="card module-table-card">
         <div class="card-header module-table-header">
           <h3>Movimientos recientes</h3>
-          <a class="btn btn-secondary btn-sm" href="{{ route('inventario.movimientos') }}">Ver todos</a>
+          <a class="btn btn-secondary btn-sm btn-ver" href="{{ route('inventario.movimientos') }}">Ver todos</a>
         </div>
         <div class="module-table-wrap module-movements-table">
           @include('partials.inventario_movimientos')
@@ -159,20 +145,14 @@
       </div>
 
       @if (usuarioPuede('inventario', 'editar'))
-<<<<<<< HEAD
-        <div class="card">
-          <div class="card-header">
+        <div class="card module-table-card">
+          <div class="card-header module-table-header">
             <div class="inventory-adjustment-heading">
               <h3>Ajuste manual</h3>
               <p>Actualiza las cantidades y registra el motivo para dejar constancia del cambio.</p>
             </div>
           </div>
-          <form class="inventory-adjustment-form" method="POST" action="{{ route('inventario.ajustar') }}" style="padding:16px;">
-=======
-        <div class="card module-table-card">
-          <div class="card-header module-table-header"><h3>Ajuste manual</h3></div>
-          <form method="POST" action="{{ route('inventario.ajustar') }}" class="module-adjustment-form">
->>>>>>> 32c94d1dd29bf0e8e0ab3b21affb388bf2691249
+          <form class="inventory-adjustment-form module-adjustment-form" method="POST" action="{{ route('inventario.ajustar') }}" style="padding:16px;">
             @csrf
             <div class="form-grid">
               <div class="form-group">
@@ -198,7 +178,7 @@
                 <textarea id="ajuste-motivo" name="motivo" rows="3" required>{{ old('motivo') }}</textarea>
               </div>
             </div>
-            <button type="submit" class="btn btn-primary">Registrar ajuste</button>
+            <button type="submit" class="btn btn-primary btn-registrar">Registrar ajuste</button>
           </form>
         </div>
       @endif
