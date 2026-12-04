@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Quicksand:wght@400;500;600;700&display=swap');
+
 :root {
   /* Paleta fusionada: Iskali Original + Juvenil Vibrante */
   --teal:       #0AAFA0;
@@ -912,4 +914,77 @@ footer {
   .timeline-strip { flex-direction: column; gap: 1.5rem; }
   .timeline-strip::before { display: none; }
   .hero-stats { flex-direction: row; gap: 1.5rem; }
+}
+
+body {
+  font-size: 13px;
+}
+
+.nav-links a,
+.nav-cta,
+.nav-login,
+.btn-hero-primary,
+.btn-hero-secondary,
+.como-btn,
+.qr-btn,
+.cta-btn-main,
+.footer-col ul li a {
+  font-size: 13px;
+}
+
+.section-title,
+.redes-title,
+.cta-title {
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.value-title,
+.proj-name,
+.como-title,
+.donor-type-title,
+.footer-col h4,
+.qr-title {
+  font-size: 16px;
+}
+
+.hero-sub,
+.section-meta,
+.qr-text,
+.section-sub,
+.value-desc,
+.proj-desc,
+.como-desc,
+.cta-sub,
+.footer-contact,
+.footer-tagline,
+.footer-bottom p,
+.trust-item {
+  font-size: 13px;
+}
+
+.section-label,
+.stat-lbl,
+.footer-meta,
+.tl-2025-badge,
+.qr-label,
+.qr-badge {
+  font-size: 11px;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+}
+
+.colab-name {
+  font-size: 13px;
+}
+
+.mascot-card,
+.value-card,
+.proj-card,
+.como-card,
+.donor-type-card,
+.red-card,
+.colab-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }

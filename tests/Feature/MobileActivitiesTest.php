@@ -47,6 +47,7 @@ class MobileActivitiesTest extends TestCase
         Schema::create('voluntarios', function ($table): void {
             $table->increments('id_voluntario');
             $table->unsignedInteger('id_usuario')->unique();
+            $table->string('zona_asignada')->default('ambas');
             $table->boolean('activo')->default(true);
         });
         Schema::create('actividades', function ($table): void {
@@ -79,6 +80,12 @@ class MobileActivitiesTest extends TestCase
             $table->string('pin', 6)->nullable();
             $table->dateTime('token_expira_en')->nullable();
             $table->string('observaciones')->nullable();
+        });
+        Schema::create('bolsa_voluntario', function ($table): void {
+            $table->increments('id_bolsa');
+            $table->unsignedInteger('id_voluntario')->unique();
+            $table->unsignedInteger('puntos_canjeables')->default(0);
+            $table->unsignedInteger('puntos_campamento')->default(0);
         });
 
         DB::table('roles')->insert([
@@ -168,6 +175,60 @@ class MobileActivitiesTest extends TestCase
             ->assertJsonPath('activities.0.registered', true)
             ->assertJsonPath('activities.0.attendanceRegistered', false)
             ->assertJsonPath('activities.0.credentialAvailable', false);
+    }
+
+    public function test_activity_list_includes_an_activity_underway_even_if_its_state_is_still_planned(): void
+    {
+        DB::table('actividades')->insert([
+            'id_actividad' => 1,
+            'titulo' => 'Jornada en curso',
+            'fecha_inicio' => '2026-12-03 09:00:00',
+            'fecha_fin' => '2026-12-03 14:00:00',
+            'zona' => 'san_martin',
+            'estado' => 'planeada',
+            'puntos' => 10,
+        ]);
+
+        $this->authenticateVolunteer()->getJson('/api/mobile/activities')
+            ->assertOk()
+            ->assertJsonCount(1, 'activities')
+            ->assertJsonPath('activities.0.id', 1);
+    }
+
+    public function test_home_returns_real_volunteer_points_attendance_and_profile(): void
+    {
+        DB::table('voluntarios')
+            ->where('id_voluntario', 1)
+            ->update(['zona_asignada' => 'san_martin']);
+        DB::table('bolsa_voluntario')->insert([
+            'id_voluntario' => 1,
+            'puntos_canjeables' => 45,
+            'puntos_campamento' => 120,
+        ]);
+        DB::table('actividades')->insert([
+            'id_actividad' => 1,
+            'titulo' => 'Actividad asistida',
+            'fecha_inicio' => '2026-12-01 09:00:00',
+            'fecha_fin' => '2026-12-01 12:30:00',
+            'zona' => 'san_martin',
+            'estado' => 'completada',
+            'puntos' => 10,
+        ]);
+        DB::table('asistencia_voluntarios')->insert([
+            'id_voluntario' => 1,
+            'id_actividad' => 1,
+            'presente' => true,
+        ]);
+
+        $this->authenticateVolunteer()->getJson('/api/mobile/home')
+            ->assertOk()
+            ->assertJsonPath('home.name', 'Ana Iskali')
+            ->assertJsonPath('home.email', 'ana@example.test')
+            ->assertJsonPath('home.location', 'San Martín Texmelucan')
+            ->assertJsonPath('home.points', 45)
+            ->assertJsonPath('home.campPoints', 120)
+            ->assertJsonPath('home.eventsAttended', 1)
+            ->assertJsonPath('home.socialHours', 3.5);
     }
 
     public function test_volunteer_can_register_and_cancel_a_programada_activity(): void

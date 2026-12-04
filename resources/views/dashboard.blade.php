@@ -139,32 +139,31 @@
       <div class="dashboard-chart-row dashboard-chart-row-main">
 
         <!-- Barras: donaciones por mes -->
-        <div class="card" style="padding:1rem;">
-          <div class="card-header" style="margin-bottom:12px;">
-            <h3 style="font-size:15px;font-weight:600;margin:0;">
+        <div class="card dashboard-chart-card">
+          <div class="card-header dashboard-chart-header">
+            <h3 class="dashboard-chart-title">
               Artículos recibidos por mes
               @if ($demoMensual)<span class="badge badge-amber">DEMO</span>@endif
             </h3>
-            <span style="font-size:12px;color:var(--muted);">Año {{ now()->year }}</span>
+            <span class="dashboard-chart-meta">Año {{ now()->year }}</span>
           </div>
-          <div style="height:240px;position:relative;">
+          <div class="dashboard-chart-plot">
             <canvas id="chartBarMeses"></canvas>
           </div>
         </div>
 
         <!-- Pastel: estado de donaciones -->
-        <div class="card" style="padding:1rem;">
-          <div class="card-header" style="margin-bottom:12px;">
-            <h3 style="font-size:15px;font-weight:600;margin:0;">
+        <div class="card dashboard-chart-card">
+          <div class="card-header dashboard-chart-header">
+            <h3 class="dashboard-chart-title">
               Estado de donaciones
               @if ($demoEstados)<span class="badge badge-amber">DEMO</span>@endif
             </h3>
           </div>
-          <div style="height:185px;display:flex;align-items:center;justify-content:center;">
+          <div class="dashboard-chart-plot">
             <canvas id="chartPieEstados"></canvas>
           </div>
-          <div id="leyenda-estados" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;
-               justify-content:center;font-size:11px;color:var(--muted);"></div>
+          <div id="leyenda-estados" class="dashboard-chart-legend"></div>
         </div>
 
       </div>
@@ -173,23 +172,27 @@
       <div class="dashboard-chart-row dashboard-chart-row-four">
 
         <!-- Productos más donados -->
-        <div class="card" style="padding:1rem;">
-          <h3 style="font-size:14px;font-weight:600;margin:0 0 14px;">
-            Productos más donados
-            @if ($demoProductos)<span class="badge badge-amber">DEMO</span>@endif
-          </h3>
-          <div style="height:175px;display:flex;align-items:center;justify-content:center;">
+        <div class="card dashboard-chart-card">
+          <div class="card-header dashboard-chart-header">
+            <h3 class="dashboard-chart-title">
+              Productos más donados
+              @if ($demoProductos)<span class="badge badge-amber">DEMO</span>@endif
+            </h3>
+          </div>
+          <div class="dashboard-chart-plot">
             <canvas id="chartProductos"></canvas>
           </div>
         </div>
 
         <!-- Donut: beneficiarios por estado -->
-        <div class="card" style="padding:1rem;">
-          <h3 style="font-size:14px;font-weight:600;margin:0 0 14px;">
-            Beneficiarios
-            @if ($demoBeneficiarios)<span class="badge badge-amber">DEMO</span>@endif
-          </h3>
-          <div style="height:175px;display:flex;align-items:center;justify-content:center;">
+        <div class="card dashboard-chart-card">
+          <div class="card-header dashboard-chart-header">
+            <h3 class="dashboard-chart-title">
+              Beneficiarios
+              @if ($demoBeneficiarios)<span class="badge badge-amber">DEMO</span>@endif
+            </h3>
+          </div>
+          <div class="dashboard-chart-plot">
             <canvas id="chartDonutBenef"></canvas>
           </div>
         </div>
@@ -211,6 +214,7 @@
           @endforeach
           @if ($demoCampanas)<span class="badge badge-amber">DEMO</span>@endif
         </div>
+        </div>
 
         <!-- Actividad reciente -->
         <div class="card" style="padding:1rem;">
@@ -231,31 +235,31 @@
       <div class="dashboard-chart-row dashboard-chart-row-two">
 
         <!-- Barras horiz: tipos de donador -->
-        <div class="card" style="padding:1rem;">
-          <div class="card-header" style="margin-bottom:12px;">
-            <h3 style="font-size:15px;font-weight:600;margin:0;">
+        <div class="card dashboard-chart-card">
+          <div class="card-header dashboard-chart-header">
+            <h3 class="dashboard-chart-title">
               <img src="{{ asset('iconos/patrocinador.png') }}" alt=""
                    style="width:16px;height:16px;vertical-align:middle;margin-right:6px;">
               Tipos de donador
               @if ($demoDonadores)<span class="badge badge-amber">DEMO</span>@endif
             </h3>
           </div>
-          <div style="height:200px;position:relative;">
+          <div class="dashboard-chart-plot">
             <canvas id="chartDonadorTipo"></canvas>
           </div>
         </div>
 
         <!-- Barras horiz: usuarios por rol -->
-        <div class="card" style="padding:1rem;">
-          <div class="card-header" style="margin-bottom:12px;">
-            <h3 style="font-size:15px;font-weight:600;margin:0;">
+        <div class="card dashboard-chart-card">
+          <div class="card-header dashboard-chart-header">
+            <h3 class="dashboard-chart-title">
               <img src="{{ asset('iconos/Usuarios.png') }}" alt=""
                    style="width:16px;height:16px;vertical-align:middle;margin-right:6px;">
               Usuarios por rol
               @if ($demoRoles)<span class="badge badge-amber">DEMO</span>@endif
             </h3>
           </div>
-          <div style="height:200px;position:relative;">
+          <div class="dashboard-chart-plot">
             <canvas id="chartRolUsuarios"></canvas>
           </div>
         </div>
@@ -270,20 +274,69 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
 (function () {
+  const initializeCharts = function () {
 
-  /* ── Colores globales ── */
-  const gridColor = 'rgba(28,28,26,0.08)';
-  const textColor = '#6B6B67';
-  const colVerde  = '#1A7A5E';
-  const colAmber  = '#C68B0A';
-  const colBlue   = '#3B6FD4';
-  const colRed    = '#C0392B';
-  const colPurple = '#993556';
-  const colGray   = '#6B6B67';
+  const chartColors = {
+    green: '#287B65',
+    blue: '#6788C1',
+    amber: '#C99A3B',
+    plum: '#9B7695',
+    coral: '#C87868',
+    neutral: '#8A9690',
+    text: '#65736D',
+    grid: 'rgba(51,76,67,.12)',
+  };
+  const chartPalette = [
+    chartColors.green,
+    chartColors.blue,
+    chartColors.amber,
+    chartColors.plum,
+    chartColors.coral,
+    chartColors.neutral,
+  ];
 
-  Chart.defaults.color       = textColor;
-  Chart.defaults.font.family = "'DM Sans', sans-serif";
-  Chart.defaults.font.size   = 12;
+  Chart.defaults.color = chartColors.text;
+  Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+  Chart.defaults.font.size = 11;
+  Chart.defaults.font.weight = '500';
+  Chart.defaults.layout.padding = { top: 8, right: 12, bottom: 8, left: 12 };
+  Chart.defaults.scale.grid.color = chartColors.grid;
+  Chart.defaults.scale.border.display = false;
+  Chart.defaults.scale.ticks.padding = 8;
+  Chart.defaults.plugins.legend.labels.usePointStyle = true;
+  Chart.defaults.plugins.legend.labels.pointStyle = 'circle';
+  Chart.defaults.plugins.legend.labels.boxWidth = 8;
+  Chart.defaults.plugins.legend.labels.boxHeight = 8;
+  Chart.defaults.plugins.legend.labels.padding = 12;
+  Chart.defaults.plugins.tooltip.padding = 10;
+  Chart.defaults.plugins.tooltip.titleFont = { family: "'Plus Jakarta Sans', sans-serif", size: 11, weight: '700' };
+  Chart.defaults.plugins.tooltip.bodyFont = { family: "'Plus Jakarta Sans', sans-serif", size: 11, weight: '500' };
+
+  function wrapAxisLabel(value, maxLength) {
+    const text = String(value).trim();
+    if (!text) return [''];
+
+    const lines = [];
+    let line = '';
+    text.replace(/\s*\/\s*/g, ' / ').split(/\s+/).forEach(word => {
+      if (word.length > maxLength) {
+        if (line) lines.push(line);
+        line = '';
+        for (let index = 0; index < word.length; index += maxLength) {
+          lines.push(word.slice(index, index + maxLength));
+        }
+      } else if (!line) {
+        line = word;
+      } else if ((line + ' ' + word).length <= maxLength) {
+        line += ' ' + word;
+      } else {
+        lines.push(line);
+        line = word;
+      }
+    });
+    if (line) lines.push(line);
+    return lines;
+  }
 
   /* ══════════════════════════════════════════════════
      1. BARRAS — Donaciones por mes
@@ -296,7 +349,7 @@
         {
           label: 'Artículos',
           data:  @json($articulosPorMes),
-          backgroundColor: colAmber + 'aa',
+          backgroundColor: chartColors.amber,
           borderRadius: 5,
           borderSkipped: false,
         }
@@ -306,12 +359,12 @@
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
-        legend: { position: 'top', labels: { boxWidth: 12, padding: 14 } },
+        legend: { position: 'top' },
         tooltip: { mode: 'index', intersect: false }
       },
       scales: {
-        x: { grid: { color: gridColor }, ticks: { color: textColor } },
-        y: { grid: { color: gridColor }, ticks: { color: textColor }, beginAtZero: true }
+        x: { beginAtZero: true, grid: { drawTicks: false } },
+        y: { beginAtZero: true, grid: { drawTicks: false } }
       }
     }
   });
@@ -321,7 +374,7 @@
   ══════════════════════════════════════════════════ */
   const labEstados = ["Verificada","Recibida","Pendiente","Rechazada"];
   const datEstados = @json($estadosDonacion);
-  const colsEstados = [colVerde, colAmber, colBlue, colRed];
+  const colsEstados = [chartColors.green, chartColors.amber, chartColors.blue, chartColors.coral];
 
   new Chart(document.getElementById('chartPieEstados'), {
     type: 'pie',
@@ -363,7 +416,7 @@
       datasets: [{
         label: 'Artículos',
         data: @json($productosData),
-        backgroundColor: colVerde + 'cc',
+        backgroundColor: chartColors.green,
         borderRadius: 5,
         borderSkipped: false,
       }]
@@ -377,8 +430,16 @@
         tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.x}` } }
       },
       scales: {
-        x: { grid: { color: gridColor }, ticks: { color: textColor }, beginAtZero: true },
-        y: { grid: { display: false }, ticks: { color: textColor } }
+        x: { beginAtZero: true, grid: { drawTicks: false } },
+        y: {
+          grid: { display: false },
+          ticks: {
+            autoSkip: false,
+            callback(value) {
+              return wrapAxisLabel(this.getLabelForValue(value), 14);
+            },
+          },
+        }
       }
     }
   });
@@ -392,7 +453,7 @@
       labels: ['Activo', 'En espera', 'Inactivo'],
       datasets: [{
         data: @json($estadosBeneficiario),
-        backgroundColor: [colVerde, colAmber, colGray],
+        backgroundColor: [chartColors.green, chartColors.amber, chartColors.neutral],
         borderWidth: 2,
         borderColor: '#FFFFFF'
       }]
@@ -402,7 +463,7 @@
       maintainAspectRatio: false,
       cutout: '62%',
       plugins: {
-        legend: { position: 'bottom', labels: { boxWidth: 10, padding: 8 } }
+        legend: { position: 'bottom' }
       }
     }
   });
@@ -417,7 +478,7 @@
       datasets: [{
         label: 'Donadores',
         data:  @json($tiposDonador),
-        backgroundColor: [colGray, colVerde, colBlue, colPurple],
+        backgroundColor: [chartColors.neutral, chartColors.green, chartColors.blue, chartColors.plum],
         borderRadius: 5,
         borderSkipped: false,
       }]
@@ -426,14 +487,27 @@
       indexAxis: 'y',
       responsive: true,
       maintainAspectRatio: false,
+      layout: { padding: { left: 20, right: 12, top: 8, bottom: 8 } },
       plugins: {
         legend: { display: false },
         tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.x} donador(es)` } }
       },
       scales: {
-        x: { grid: { color: gridColor }, ticks: { color: textColor }, beginAtZero: true,
-             ticks: { precision: 0, color: textColor } },
-        y: { grid: { display: false }, ticks: { color: textColor } }
+        x: {
+          beginAtZero: true,
+          grid: { drawTicks: false },
+          ticks: { precision: 0, maxTicksLimit: 5 },
+        },
+        y: {
+          grid: { display: false },
+          ticks: {
+            autoSkip: false,
+            padding: 10,
+            callback(value) {
+              return wrapAxisLabel(this.getLabelForValue(value), 13);
+            },
+          },
+        }
       }
     }
   });
@@ -444,9 +518,12 @@
   const rolLabels = @json($rolesLabels);
   const rolData   = @json($rolesData);
 
-  // Paleta de colores según posición
-  const rolColors = [colVerde, colBlue, colAmber, colPurple, colRed, colGray,
-                     '#26c6da','#ef6c00','#8d6e63','#546e7a'];
+  const rolColors = rolLabels.map((_, index) => chartPalette[index % chartPalette.length]);
+  const rolePlot = document.querySelector('#chartRolUsuarios').parentElement;
+  const maxRoleLabelLines = rolLabels.reduce((maxLines, label) => {
+    return Math.max(maxLines, wrapAxisLabel(label, 16).length);
+  }, 1);
+  rolePlot.style.height = `${Math.max(220, rolLabels.length * (maxRoleLabelLines * 14 + 8) + 48)}px`;
 
   new Chart(document.getElementById('chartRolUsuarios'), {
     type: 'bar',
@@ -464,18 +541,38 @@
       indexAxis: 'y',
       responsive: true,
       maintainAspectRatio: false,
+      layout: { padding: { left: 20, right: 12, top: 8, bottom: 8 } },
       plugins: {
         legend: { display: false },
         tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.x} usuario(s)` } }
       },
       scales: {
-        x: { grid: { color: gridColor },
-             ticks: { precision: 0, color: textColor }, beginAtZero: true },
-        y: { grid: { display: false }, ticks: { color: textColor } }
+        x: {
+          beginAtZero: true,
+          grid: { drawTicks: false },
+          ticks: { precision: 0, maxTicksLimit: 5 },
+        },
+        y: {
+          grid: { display: false },
+          ticks: {
+            autoSkip: false,
+            padding: 10,
+            callback(value) {
+              return wrapAxisLabel(this.getLabelForValue(value), 16);
+            },
+          },
+        }
       }
     }
   });
 
+  };
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(initializeCharts);
+  } else {
+    initializeCharts();
+  }
 })();
 </script>
 

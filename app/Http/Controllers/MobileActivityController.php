@@ -39,12 +39,9 @@ class MobileActivityController extends Controller
             ->whereIn('a.estado', self::AVAILABLE_STATES)
             ->where(function ($query): void {
                 $query->where('a.fecha_inicio', '>=', now())
-                    ->orWhere(function ($enCurso): void {
-                        $enCurso->whereIn('a.estado', ['en_curso', 'en_proceso'])
-                            ->where(function ($vigente): void {
-                                $vigente->whereNull('a.fecha_fin')
-                                    ->orWhere('a.fecha_fin', '>=', now());
-                            });
+                    ->orWhere(function ($actividadVigente): void {
+                        $actividadVigente->whereNull('a.fecha_fin')
+                            ->orWhere('a.fecha_fin', '>=', now());
                     });
             })
             ->orderBy('a.fecha_inicio')

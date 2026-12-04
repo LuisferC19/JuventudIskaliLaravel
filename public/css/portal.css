@@ -130,3 +130,31 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
   .mes-columna { font-size: .6rem; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+
+body.portal-body { font-size: 13px; }
+.portal-nav a,
+.portal-user,
+.portal-logout,
+.boton,
+.aviso,
+.portal-form,
+.fila-reglada,
+.fila-movimiento,
+.perfil-datos dd { font-size: 13px; }
+h1, h2, h3,
+.portal-section-heading h1,
+.portal-section-heading h2,
+.actividad-info h2 { font-size: 18px; }
+.portal-eyebrow,
+.filtros-portal label,
+.portal-form label,
+.perfil-datos dt,
+.fecha-bloque span { font-size: 11px; letter-spacing: .035em; text-transform: uppercase; }
+.portal-content,
+.tarjeta,
+.fila-reglada,
+.actividad-info,
+.portal-section-heading { min-width: 0; overflow-wrap: anywhere; }
+.portal-user { white-space: normal; }
+@media (max-width: 960px) { .portal-nav a { font-size: 13px; } }
+@media (max-width: 768px) { .portal-nav-mobile a { font-size: 11px; } }

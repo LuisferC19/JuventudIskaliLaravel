@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Syne:wght@400;600;700;800&display=swap');
+
 /* LOGIN STYLES */
 /* Variables for login page */
 :root {
@@ -622,3 +624,43 @@ body {
 }
 
 /* .btn-create-account ya existe en Login_Styles.css */
+
+body {
+  font-size: 13px;
+}
+
+.login-title {
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.login-subtitle,
+.register-note,
+.success-message,
+.error-text,
+.login-support,
+.login-link-note,
+.forgot-link,
+.login-divider,
+.login-footer a {
+  font-size: 13px;
+}
+
+.form-label {
+  font-size: 11px;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+}
+
+.form-input,
+.btn-login,
+.btn-create-account {
+  font-size: 13px;
+}
+
+.login-container,
+.error-message,
+.success-message,
+.login-support {
+  overflow-wrap: anywhere;
+}

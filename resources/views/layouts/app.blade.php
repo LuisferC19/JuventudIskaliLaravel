@@ -10,6 +10,9 @@
   @elseif (request()->routeIs('login', 'registro', 'recuperar_password', 'recuperar_password.reset'))
     @vite(['resources/css/Login_Styles.css'])
   @else
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/js/ModuleShell.js'])
   @endif
 </head>

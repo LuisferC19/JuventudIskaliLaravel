@@ -5,11 +5,6 @@ import './Validaciones.js';
 (function () {
   'use strict';
 
-  var fontLink = document.createElement('link');
-  fontLink.rel = 'stylesheet';
-  fontLink.href = 'https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap';
-  document.head.appendChild(fontLink);
-
   var pageTopbar = document.querySelector('.topbar');
   if (pageTopbar) {
     var menuButton = document.createElement('button');

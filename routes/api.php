@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\ActividadController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\MobileActivityController;
+use App\Http\Controllers\MobileHomeController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
@@ -17,6 +18,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::delete('/activities/{actividad}', [ActividadController::class, 'destroy']);
 
     Route::prefix('mobile')->group(function (): void {
+        Route::get('/home', [MobileHomeController::class, 'index']);
         Route::get('/activities', [MobileActivityController::class, 'index']);
         Route::post('/activities/{actividad}/signup', [MobileActivityController::class, 'inscribir']);
         Route::delete('/activities/{actividad}/signup', [MobileActivityController::class, 'cancelarInscripcion']);

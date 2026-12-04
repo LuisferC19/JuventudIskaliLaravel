@@ -3137,7 +3137,7 @@ body {
 .main .content .inventory-summary-value,
 .main .content > div[style*="flex-wrap:wrap"] > .card > div:first-child,
 .main .content > div[style*="gap:16px"][style*="flex-wrap:wrap"] > .card:first-child > div:first-child {
-  font-size: 43px !important;
+  font-size: 28px !important;
   font-weight: 800 !important;
 }
 
@@ -3973,4 +3973,449 @@ body {
     padding-right: 12px;
     padding-left: 12px;
   }
+}
+
+/* Escala tipográfica compartida para las vistas administrativas */
+:root {
+  --font-size-base: 13px;
+  --font-size-label: 11px;
+}
+
+body {
+  font-size: var(--font-size-base) !important;
+}
+
+.topbar *,
+.main .content *,
+.cms-page *,
+.modal * {
+  font-size: var(--font-size-base) !important;
+  line-height: 1.45 !important;
+}
+
+.topbar [style*="font-size"] {
+  font-size: var(--font-size-base) !important;
+}
+
+.topbar .topbar-title {
+  font-size: 18px !important;
+}
+
+.topbar .mobile-menu-toggle {
+  font-size: 18px !important;
+}
+
+.modal h1,
+.modal h2 {
+  font-size: 18px !important;
+  line-height: 1.35 !important;
+}
+
+.modal h3 {
+  font-size: 16px !important;
+  line-height: 1.4 !important;
+}
+
+.sidebar .nav-item,
+.sidebar-logo span,
+.sidebar-bottom .user-info span {
+  font-size: var(--font-size-base) !important;
+}
+
+.sidebar-logo span {
+  font-size: 16px !important;
+}
+
+.sidebar-bottom .user-avatar {
+  font-size: var(--font-size-label) !important;
+}
+
+.sidebar-bottom form .btn {
+  font-size: var(--font-size-base) !important;
+}
+
+.main .content .kpi-value {
+  font-size: 28px !important;
+}
+
+.main .content .inventory-summary-value {
+  font-size: 32px !important;
+}
+
+.main .content .reference-metric-copy strong {
+  font-size: 24px !important;
+}
+
+body,
+.main .content,
+.cms-page {
+  font-size: var(--font-size-base);
+}
+
+.main .content p,
+.cms-page p,
+.main .content table,
+.cms-page table,
+.main .content tbody td,
+.cms-page tbody td {
+  font-size: var(--font-size-base) !important;
+  line-height: 1.45;
+}
+
+.main .content thead th,
+.cms-page thead th {
+  font-size: var(--font-size-label) !important;
+  font-weight: 700;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+
+.main .content label,
+.cms-page label,
+.module-filter-form label,
+.kpi-label,
+.nav-label,
+.sidebar-logo small,
+.sidebar-bottom .user-info small {
+  font-size: var(--font-size-label) !important;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+}
+
+.field-error {
+  font-size: var(--font-size-label) !important;
+}
+
+.main .content input:not([type="checkbox"]):not([type="radio"]),
+.main .content select,
+.main .content textarea,
+.cms-page input:not([type="checkbox"]):not([type="radio"]),
+.cms-page select,
+.cms-page textarea,
+.main .content .form-control {
+  font-size: var(--font-size-base) !important;
+}
+
+.main .content .btn,
+.main .content .btn-registrar,
+.main .content .btn-ver,
+.main .content .btn-comprobante,
+.main .content .btn-editar,
+.main .content .btn-aprobar,
+.main .content .btn-completar,
+.main .content .btn-cancelar,
+.main .content .btn-eliminar,
+.sidebar .btn {
+  font-size: var(--font-size-base) !important;
+}
+
+.nav-item,
+.sidebar-logo span,
+.sidebar-bottom .user-info span,
+.topbar-button,
+.module-filter-tab {
+  font-size: var(--font-size-base);
+}
+
+.main .content h1,
+.main .content h2,
+.main .content .module-page-heading h1,
+.main .content .reference-list-top h2,
+.main .content .planning-page-title,
+.cms-page h1,
+.cms-page h2 {
+  font-size: 18px !important;
+  line-height: 1.35;
+}
+
+.main .content h3,
+.main .content .card-header h3,
+.main .content .inventory-page .card-header h3,
+.cms-page h3 {
+  font-size: 16px !important;
+  line-height: 1.4;
+}
+
+.main .content .badge,
+.main .content .reference-type-badge,
+.main .content .reference-status,
+.main .content .reference-metric-copy > span,
+.main .content .reference-metric-copy small,
+.main .content .module-filter-form label,
+.main .content .usuarios-table-footer,
+.main .content .activity-time,
+.main .content #leyenda-estados {
+  font-size: var(--font-size-label) !important;
+}
+
+.main .content .activity-text,
+.main .content .prog-label span {
+  font-size: var(--font-size-base) !important;
+}
+
+.main .content .card-header > span {
+  font-size: var(--font-size-label) !important;
+}
+
+.main .content .card,
+.cms-page .card {
+  min-width: 0;
+}
+
+.main .content .card-header h3,
+.cms-page .card-header h3 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.main .content tbody td,
+.cms-page tbody td {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.main .content .module-table-wrap,
+.main .content .inventory-table-scroll,
+.main .content .reference-table-wrap {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.dashboard-chart-row {
+  align-items: stretch;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.dashboard-chart-row-main {
+  grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
+}
+
+.dashboard-chart-row-four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.dashboard-chart-card {
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  min-height: 340px;
+  flex-direction: column;
+  padding: 18px !important;
+  border: 1px solid #e8eee9;
+  border-radius: 18px;
+  box-shadow: 0 10px 24px rgba(40, 70, 60, .06);
+}
+
+.dashboard-chart-header {
+  min-height: 0;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid #edf1ed;
+}
+
+.dashboard-chart-title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: #273b33;
+  font-size: 16px !important;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-chart-title .badge {
+  flex: 0 0 auto;
+}
+
+.dashboard-chart-meta {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.dashboard-chart-plot {
+  position: relative;
+  width: 100%;
+  height: 220px;
+  min-width: 0;
+}
+
+.dashboard-chart-plot canvas {
+  display: block;
+  max-width: 100%;
+}
+
+.dashboard-chart-legend {
+  display: flex;
+  min-height: 18px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 12px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.dashboard-chart-legend > span {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 5px !important;
+  white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+  .dashboard-chart-row-four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .dashboard-chart-row-main,
+  .dashboard-chart-row-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .dashboard-chart-row-four {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-chart-card {
+    min-height: 330px;
+    padding: 16px !important;
+  }
+
+  .dashboard-chart-plot {
+    height: 210px;
+  }
+}
+
+body {
+  font-size: 13px !important;
+}
+
+body .topbar *,
+body .main .content *,
+body .cms-page *,
+body .modal * {
+  font-family: 'Plus Jakarta Sans', Arial, sans-serif !important;
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+}
+
+body .topbar .topbar-title,
+body .main .content h1,
+body .main .content h2,
+body .cms-page h1,
+body .cms-page h2,
+body .modal h1,
+body .modal h2 {
+  font-size: 18px !important;
+  line-height: 1.35 !important;
+}
+
+body .main .content h3,
+body .cms-page h3,
+body .modal h3,
+body .main .content .dashboard-chart-title {
+  font-size: 16px !important;
+  line-height: 1.4 !important;
+}
+
+body .topbar [style*="font-size"] {
+  font-size: 13px !important;
+}
+
+body .main .content thead th,
+body .cms-page thead th,
+body .modal thead th {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+
+body .main .content label,
+body .cms-page label,
+body .modal label,
+body .main .content .kpi-label,
+body .main .content .inventory-summary-label,
+body .main .content .nav-label,
+body .sidebar .nav-label,
+body .sidebar-logo small,
+body .sidebar-bottom .user-info small,
+body .main .content .field-error,
+body .main .content .activity-time,
+body .main .content .badge,
+body .main .content .reference-type-badge,
+body .main .content .reference-status,
+body .main .content .reference-metric-copy > span,
+body .main .content .reference-metric-copy small {
+  font-size: 11px !important;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+}
+
+body .main .content input:not([type="checkbox"]):not([type="radio"]),
+body .main .content select,
+body .main .content textarea,
+body .cms-page input:not([type="checkbox"]):not([type="radio"]),
+body .cms-page select,
+body .cms-page textarea,
+body .modal input:not([type="checkbox"]):not([type="radio"]),
+body .modal select,
+body .modal textarea,
+body #modal-actividad input,
+body #modal-actividad select,
+body #modal-actividad textarea {
+  font-size: 13px !important;
+}
+
+body .main .content .btn,
+body .main .content button,
+body .main .content .btn-registrar,
+body .main .content .btn-ver,
+body .main .content .btn-comprobante,
+body .main .content .btn-editar,
+body .main .content .btn-aprobar,
+body .main .content .btn-completar,
+body .main .content .btn-cancelar,
+body .main .content .btn-eliminar,
+body .sidebar .btn,
+body .sidebar-bottom form .btn,
+body .modal .btn {
+  font-size: 13px !important;
+}
+
+body .sidebar .nav-item,
+body .sidebar-bottom .user-info span {
+  font-size: 13px !important;
+}
+
+body .sidebar-logo span {
+  font-size: 16px !important;
+}
+
+body .sidebar-bottom .user-avatar {
+  font-size: 11px !important;
+}
+
+body .main .content .kpi-value {
+  font-size: 28px !important;
+}
+
+body .main .content .inventory-summary-value {
+  font-size: 32px !important;
+}
+
+body .main .content .reference-metric-copy strong {
+  font-size: 24px !important;
 }
