@@ -33,15 +33,9 @@
               <td>{{ $entrega->fecha_entrega }}</td>
               <td>{{ trim($entrega->responsable) }}</td>
               <td><span class="badge {{ $entrega->estado === 'completada' ? 'badge-green' : ($entrega->estado === 'cancelada' ? 'badge-red' : ($entrega->estado === 'en_proceso' ? 'badge-blue' : 'badge-amber')) }}">{{ ucfirst(str_replace('_', ' ', $entrega->estado)) }}</span></td>
-<<<<<<< HEAD
-              <td style="white-space:nowrap;">
+              <td class="module-actions">
                 <a class="btn btn-secondary btn-sm btn-ver" href="{{ url('/entregas/'.$entrega->id_entrega) }}">Ver</a>
                 <a class="btn btn-secondary btn-sm btn-comprobante" href="{{ route('entregas.comprobante', $entrega->id_entrega) }}">Comprobante</a>
-=======
-              <td class="module-actions">
-                <a class="btn btn-secondary btn-sm" href="{{ url('/entregas/'.$entrega->id_entrega) }}">Ver</a>
-                <a class="btn btn-secondary btn-sm" href="{{ route('entregas.comprobante', $entrega->id_entrega) }}">Comprobante</a>
->>>>>>> ce4867acfa3d99426a7cac45d4931f02c97c398a
                 @if (in_array($entrega->estado, ['programada', 'en_proceso'], true) && usuarioPuede('entregas', 'editar'))
                   <a class="btn btn-secondary btn-sm btn-editar" href="{{ route('entregas.edit', $entrega->id_entrega) }}">Editar</a>
                 @endif

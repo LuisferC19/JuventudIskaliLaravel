@@ -761,7 +761,6 @@ button:hover {
   }
 }
 
-<<<<<<< HEAD
 /* Rediseño visual compartido: Usuarios, Inventario y Entregas */
 :root {
   --bg: #efeae2;
@@ -1839,7 +1838,11 @@ legend {
   }
 
   .search-input {
-=======
+    width: 100%;
+    min-width: 0;
+  }
+}
+
 /* DONADORES */
 .donadores-page {
   display: flex;
@@ -2035,13 +2038,11 @@ legend {
 }
 @media (max-width: 420px) {
   .donadores-toolbar .search-input {
->>>>>>> ce4867acfa3d99426a7cac45d4931f02c97c398a
     width: 100%;
     min-width: 0;
   }
 }
 
-<<<<<<< HEAD
 /* Vista de Inventario */
 .inventory-page {
   color: #1d2420;
@@ -3029,43 +3030,43 @@ body,
 }
 
 body {
-  font-size: 18px !important;
+  font-size: 17px !important;
   line-height: 1.5 !important;
 }
 
 .topbar * {
-  font-size: 17px !important;
+  font-size: 16px !important;
 }
 
 .topbar [style*="font-size"] {
-  font-size: 15px !important;
+  font-size: 14px !important;
 }
 
 .sidebar-logo span {
-  font-size: 20px !important;
+  font-size: 19px !important;
 }
 
 .sidebar-logo small,
 .sidebar-bottom .user-info small {
-  font-size: 16px !important;
+  font-size: 15px !important;
 }
 
 .sidebar-bottom .user-avatar {
-  font-size: 16px !important;
+  font-size: 15px !important;
 }
 
 .sidebar-bottom .user-info span {
-  font-size: 18px !important;
+  font-size: 17px !important;
 }
 
 .sidebar-bottom form .btn {
-  font-size: 17px !important;
+  font-size: 16px !important;
 }
 
 .main .content *,
 .cms-page *,
 .modal * {
-  font-size: 17px !important;
+  font-size: 16px !important;
 }
 
 .main .content p,
@@ -3076,17 +3077,17 @@ body {
 .modal p,
 .modal li,
 .modal td {
-  font-size: 18px !important;
+  font-size: 17px !important;
   line-height: 1.5 !important;
 }
 
 .cms-page p {
-  font-size: 17px !important;
+  font-size: 16px !important;
   line-height: 1.5 !important;
 }
 
 .main .content :is(.kpi-sub, .inventory-summary-note, .text-muted, .muted, [class*="subtitle"], [class*="description"], [class*="meta"]) {
-  font-size: 17px !important;
+  font-size: 16px !important;
 }
 
 .main .content td,
@@ -3098,13 +3099,13 @@ body {
 .main .content tbody td,
 .cms-page tbody td,
 .modal tbody td {
-  font-size: 18px !important;
+  font-size: 17px !important;
 }
 
 .main .content th,
 .cms-page th,
 .modal th {
-  font-size: 15px !important;
+  font-size: 14px !important;
   font-weight: 700 !important;
   text-transform: uppercase;
   letter-spacing: .08em;
@@ -3113,13 +3114,13 @@ body {
 .main .content thead th,
 .cms-page thead th,
 .modal thead th {
-  font-size: 15px !important;
+  font-size: 14px !important;
 }
 
 .main .content h1,
 .cms-page h1,
 .modal h1 {
-  font-size: 36px !important;
+  font-size: 35px !important;
   font-weight: 800 !important;
 }
 
@@ -3130,7 +3131,7 @@ body {
 .cms-page h3,
 .modal h2,
 .modal h3 {
-  font-size: 24px !important;
+  font-size: 23px !important;
   font-weight: 800 !important;
 }
 
@@ -3138,14 +3139,14 @@ body {
 .main .content .inventory-summary-value,
 .main .content > div[style*="flex-wrap:wrap"] > .card > div:first-child,
 .main .content > div[style*="gap:16px"][style*="flex-wrap:wrap"] > .card:first-child > div:first-child {
-  font-size: 44px !important;
+  font-size: 43px !important;
   font-weight: 800 !important;
 }
 
 .main .content .kpi-label,
 .main .content .inventory-summary-label,
 .main .content > div[style*="flex-wrap:wrap"] > .card > div:nth-child(2) {
-  font-size: 16px !important;
+  font-size: 15px !important;
 }
 
 .main .content button,
@@ -3163,14 +3164,14 @@ body {
 .modal input[type="button"],
 .modal input[type="submit"],
 .modal input[type="reset"] {
-  font-size: 17px !important;
+  font-size: 16px !important;
   font-weight: 700 !important;
 }
 
 .main .content .btn-registrar,
 .cms-page .btn-registrar,
 .modal .btn-registrar {
-  font-size: 18px !important;
+  font-size: 17px !important;
 }
 
 .main .content input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
@@ -3183,38 +3184,38 @@ body {
 .modal input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
 .modal select,
 .modal textarea {
-  font-size: 18px !important;
+  font-size: 17px !important;
   min-height: 46px;
 }
 
 .main .content label,
 .cms-page label,
 .modal label {
-  font-size: 17px !important;
+  font-size: 16px !important;
   font-weight: 700 !important;
 }
 
 #modal-actividad .form-group label {
-  font-size: 17px !important;
+  font-size: 16px !important;
 }
 
 #modal-actividad input,
 #modal-actividad select,
 #modal-actividad textarea {
-  font-size: 18px !important;
+  font-size: 17px !important;
 }
 
 .sidebar .nav-item {
-  font-size: 19px !important;
+  font-size: 18px !important;
 }
 
 .sidebar .nav-label {
-  font-size: 14px !important;
+  font-size: 13px !important;
 }
 
 @media (max-width: 767px) {
   body {
-    font-size: 17px !important;
+    font-size: 16px !important;
   }
 
   .main .content p,
@@ -3226,20 +3227,22 @@ body {
   .modal p,
   .modal li,
   .modal td {
-    font-size: 17px !important;
+    font-size: 16px !important;
   }
 
   .main .content tbody td,
   .cms-page tbody td,
   .modal tbody td {
-    font-size: 17px !important;
+    font-size: 16px !important;
   }
 
   .main .content h1,
   .cms-page h1,
   .modal h1 {
-    font-size: 30px !important;
-=======
+    font-size: 29px !important;
+  }
+}
+
 /* TABLAS Y RESÚMENES DE MÓDULOS */
 .module-page {
   display: flex;
@@ -3971,6 +3974,5 @@ body {
   .reference-table-wrap {
     padding-right: 12px;
     padding-left: 12px;
->>>>>>> ce4867acfa3d99426a7cac45d4931f02c97c398a
   }
 }

@@ -43,7 +43,6 @@
         </div>
       </div>
     @else
-<<<<<<< HEAD
       @php
         $tiposBienTotal = $inventario->count();
         $recibidoTotal = (float) $inventario->sum('cantidad_total_recibida');
@@ -96,22 +95,13 @@
 
       <div class="card">
         <div class="card-header">
-=======
-      <div class="card module-table-card">
-        <div class="card-header module-table-header">
->>>>>>> ce4867acfa3d99426a7cac45d4931f02c97c398a
           <h3>Inventario por tipo de bien</h3>
           <div class="toolbar">
             <a class="btn btn-secondary btn-sm btn-ver" href="{{ route('inventario.movimientos') }}">Ver historial</a>
           </div>
         </div>
-<<<<<<< HEAD
         <div class="inventory-table-scroll">
         <table class="inventory-table">
-=======
-        <div class="module-table-wrap">
-        <table class="module-table module-table-inventario">
->>>>>>> ce4867acfa3d99426a7cac45d4931f02c97c398a
           <thead>
             <tr>
               <th>Tipo de bien</th>
@@ -161,11 +151,7 @@
                 <td>{{ $bien->actualizado_por ?: '—' }}</td>
               </tr>
             @empty
-<<<<<<< HEAD
               <tr><td colspan="8" style="text-align:center;color:var(--muted);">No hay tipos de bien registrados.</td></tr>
-=======
-              <tr><td colspan="7" class="module-empty">No hay tipos de bien registrados.</td></tr>
->>>>>>> ce4867acfa3d99426a7cac45d4931f02c97c398a
             @endforelse
           </tbody>
         </table>
@@ -183,7 +169,6 @@
       </div>
 
       @if (usuarioPuede('inventario', 'editar'))
-<<<<<<< HEAD
         <div class="card">
           <div class="card-header">
             <div class="inventory-adjustment-heading">
@@ -192,11 +177,6 @@
             </div>
           </div>
           <form class="inventory-adjustment-form" method="POST" action="{{ route('inventario.ajustar') }}" style="padding:16px;">
-=======
-        <div class="card module-table-card">
-          <div class="card-header module-table-header"><h3>Ajuste manual</h3></div>
-          <form method="POST" action="{{ route('inventario.ajustar') }}" class="module-adjustment-form">
->>>>>>> ce4867acfa3d99426a7cac45d4931f02c97c398a
             @csrf
             <div class="form-grid">
               <div class="form-group">
