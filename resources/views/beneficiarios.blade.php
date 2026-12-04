@@ -104,13 +104,13 @@
                 <td class="reference-actions">
                   <div class="reference-action-group">
                   @can('permiso', ['beneficiarios', 'editar'])
-                    <a class="btn btn-secondary btn-sm btn-editar" href="{{ route('beneficiarios.edit', data_get($beneficiario, 'id_beneficiario')) }}">Editar</a>
+                    <a class="btn btn-secondary btn-sm" href="{{ route('beneficiarios.edit', data_get($beneficiario, 'id_beneficiario')) }}">Editar</a>
                   @endcan
                   @can('permiso', ['beneficiarios', 'eliminar'])
                     <form method="POST" action="{{ route('beneficiarios.destroy', data_get($beneficiario, 'id_beneficiario')) }}" onsubmit="return confirm('¿Eliminar este beneficiario?');">
                       @csrf
                       @method('DELETE')
-                      <button class="btn btn-secondary btn-sm btn-eliminar" type="submit">Eliminar</button>
+                      <button class="btn btn-secondary btn-sm" type="submit">Eliminar</button>
                     </form>
                   @endcan
                   </div>

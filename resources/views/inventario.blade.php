@@ -4,7 +4,7 @@
 @section('content')
 <div class="main module-page inventario-page">
   @include('partials.topbar')
-  <div class="content inventory-page">
+  <div class="content">
     @if (session('success'))
       <div class="alert alert-success" role="alert">{{ session('success') }}</div>
     @endif
@@ -43,6 +43,7 @@
         </div>
       </div>
     @else
+<<<<<<< HEAD
       @php
         $tiposBienTotal = $inventario->count();
         $recibidoTotal = (float) $inventario->sum('cantidad_total_recibida');
@@ -95,13 +96,22 @@
 
       <div class="card">
         <div class="card-header">
+=======
+      <div class="card module-table-card">
+        <div class="card-header module-table-header">
+>>>>>>> 32c94d1dd29bf0e8e0ab3b21affb388bf2691249
           <h3>Inventario por tipo de bien</h3>
           <div class="toolbar">
-            <a class="btn btn-secondary btn-sm btn-ver" href="{{ route('inventario.movimientos') }}">Ver historial</a>
+            <a class="btn btn-secondary btn-sm" href="{{ route('inventario.movimientos') }}">Ver historial</a>
           </div>
         </div>
+<<<<<<< HEAD
         <div class="inventory-table-scroll">
         <table class="inventory-table">
+=======
+        <div class="module-table-wrap">
+        <table class="module-table module-table-inventario">
+>>>>>>> 32c94d1dd29bf0e8e0ab3b21affb388bf2691249
           <thead>
             <tr>
               <th>Tipo de bien</th>
@@ -109,49 +119,29 @@
               <th>Recibido</th>
               <th>Entregado</th>
               <th>Disponible</th>
-              <th>Estado</th>
               <th>Última actualización</th>
               <th>Actualizado por</th>
             </tr>
           </thead>
           <tbody>
             @forelse ($inventario as $bien)
-              @php
-                $recibidoBien = (float) $bien->cantidad_total_recibida;
-                $disponibleBien = (float) $bien->cantidad_disponible;
-                $porcentajeDisponible = $recibidoBien > 0
-                  ? min(100, max(0, ($disponibleBien / $recibidoBien) * 100))
-                  : 0;
-                $estadoDisponible = $disponibleBien <= 0
-                  ? 'agotado'
-                  : ($porcentajeDisponible < 75 ? 'medio' : 'disponible');
-              @endphp
               <tr>
-                <td>
-                  <span class="inventory-item-name">
-                    <span class="inventory-item-icon" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
-                    </span>
-                    <strong>{{ $bien->tipo_bien }}</strong>
-                  </span>
-                </td>
+                <td>{{ $bien->tipo_bien }}</td>
                 <td>{{ $bien->unidad_medida }}</td>
                 <td>{{ number_format((float) $bien->cantidad_total_recibida, 2) }}</td>
                 <td>{{ number_format((float) $bien->cantidad_total_entregada, 2) }}</td>
-                <td>
-                  <div class="inventory-available">
-                    <strong class="inventory-available-value">{{ number_format($disponibleBien, 2) }}</strong>
-                    <span class="inventory-progress-track" role="progressbar" aria-label="Existencias de {{ $bien->tipo_bien }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ number_format($porcentajeDisponible, 0) }}">
-                      <span class="inventory-progress-fill" style="width: {{ number_format($porcentajeDisponible, 2, '.', '') }}%;"></span>
-                    </span>
-                  </div>
+                <td style="{{ (float) $bien->cantidad_disponible === 0.0 ? 'color:var(--danger);font-weight:700;' : 'font-weight:600;' }}">
+                  {{ number_format((float) $bien->cantidad_disponible, 2) }}
                 </td>
-                <td><span class="inventory-status inventory-status--{{ $estadoDisponible }}">{{ $estadoDisponible === 'agotado' ? 'Agotado' : ($estadoDisponible === 'medio' ? 'Stock medio' : 'Disponible') }}</span></td>
                 <td>{{ $bien->ultima_actualizacion ?? '—' }}</td>
                 <td>{{ $bien->actualizado_por ?: '—' }}</td>
               </tr>
             @empty
+<<<<<<< HEAD
               <tr><td colspan="8" style="text-align:center;color:var(--muted);">No hay tipos de bien registrados.</td></tr>
+=======
+              <tr><td colspan="7" class="module-empty">No hay tipos de bien registrados.</td></tr>
+>>>>>>> 32c94d1dd29bf0e8e0ab3b21affb388bf2691249
             @endforelse
           </tbody>
         </table>
@@ -161,7 +151,7 @@
       <div class="card module-table-card">
         <div class="card-header module-table-header">
           <h3>Movimientos recientes</h3>
-          <a class="btn btn-secondary btn-sm btn-ver" href="{{ route('inventario.movimientos') }}">Ver todos</a>
+          <a class="btn btn-secondary btn-sm" href="{{ route('inventario.movimientos') }}">Ver todos</a>
         </div>
         <div class="module-table-wrap module-movements-table">
           @include('partials.inventario_movimientos')
@@ -169,6 +159,7 @@
       </div>
 
       @if (usuarioPuede('inventario', 'editar'))
+<<<<<<< HEAD
         <div class="card">
           <div class="card-header">
             <div class="inventory-adjustment-heading">
@@ -177,6 +168,11 @@
             </div>
           </div>
           <form class="inventory-adjustment-form" method="POST" action="{{ route('inventario.ajustar') }}" style="padding:16px;">
+=======
+        <div class="card module-table-card">
+          <div class="card-header module-table-header"><h3>Ajuste manual</h3></div>
+          <form method="POST" action="{{ route('inventario.ajustar') }}" class="module-adjustment-form">
+>>>>>>> 32c94d1dd29bf0e8e0ab3b21affb388bf2691249
             @csrf
             <div class="form-grid">
               <div class="form-group">
@@ -202,7 +198,7 @@
                 <textarea id="ajuste-motivo" name="motivo" rows="3" required>{{ old('motivo') }}</textarea>
               </div>
             </div>
-            <button type="submit" class="btn btn-primary btn-registrar">Registrar ajuste</button>
+            <button type="submit" class="btn btn-primary">Registrar ajuste</button>
           </form>
         </div>
       @endif

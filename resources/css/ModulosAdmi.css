@@ -1,6 +1,4 @@
 /* MODULOS ADMINISTRACIÓN STYLES */
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-
 /* Variables de color y temas */
 :root {
   --accent:  #1A7A5E;
@@ -761,6 +759,7 @@ button:hover {
   }
 }
 
+<<<<<<< HEAD
 /* Rediseño visual compartido: Usuarios, Inventario y Entregas */
 :root {
   --bg: #efeae2;
@@ -1843,6 +1842,8 @@ legend {
   }
 }
 
+=======
+>>>>>>> 32c94d1dd29bf0e8e0ab3b21affb388bf2691249
 /* DONADORES */
 .donadores-page {
   display: flex;
@@ -2043,6 +2044,7 @@ legend {
   }
 }
 
+<<<<<<< HEAD
 /* Vista de Inventario */
 .inventory-page {
   color: #1d2420;
@@ -3243,6 +3245,8 @@ body {
   }
 }
 
+=======
+>>>>>>> 32c94d1dd29bf0e8e0ab3b21affb388bf2691249
 /* TABLAS Y RESÚMENES DE MÓDULOS */
 .module-page {
   display: flex;
