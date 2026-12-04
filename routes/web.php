@@ -12,10 +12,19 @@ use App\Http\Controllers\EntregaController;
 use App\Http\Controllers\GamificacionController;
 use App\Http\Controllers\InventarioController;
 use App\Http\Controllers\NotificacionController;
+use App\Http\Controllers\PortalDonadorController;
+use App\Http\Controllers\PortalVoluntarioController;
+use App\Http\Controllers\ReconocimientoController;
 use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\RespaldoController;
 use App\Http\Controllers\UsuarioController;
+use App\Http\Controllers\VerificarDiplomaController;
 use App\Http\Controllers\VoluntarioController;
+use App\Http\Controllers\Cms\BannerController;
+use App\Http\Controllers\Cms\PublicacionController;
+use App\Http\Controllers\Cms\PuntoAcopioController;
+use App\Http\Controllers\Cms\AliadoController;
+use App\Http\Controllers\Cms\AjusteController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'landing')->name('landing');
@@ -25,9 +34,14 @@ Route::post('/login', [AuthController::class, 'authenticate'])->name('login.auth
 Route::get('/registro', [AuthController::class, 'registro'])->name('registro');
 Route::post('/registro', [AuthController::class, 'crearCuenta'])->name('registro.store');
 Route::get('/recuperar-password', [AuthController::class, 'recuperarPassword'])->name('recuperar_password');
-Route::post('/recuperar-password', [AuthController::class, 'solicitarRecuperacion'])->name('recuperar_password.store');
+Route::post('/recuperar-password', [AuthController::class, 'solicitarRecuperacion'])
+    ->middleware('throttle:5,1')
+    ->name('recuperar_password.store');
 Route::get('/recuperar-password/{token}', [AuthController::class, 'formularioRestablecer'])->name('recuperar_password.reset');
 Route::post('/recuperar-password/{token}', [AuthController::class, 'restablecerContrasena'])->name('recuperar_password.update');
+Route::get('/verificar/{folio}', VerificarDiplomaController::class)
+    ->middleware('throttle:30,1')
+    ->name('verificar.diploma');
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -39,7 +53,23 @@ Route::middleware('auth')->group(function () {
     Route::post('/notificaciones/leer-todas', [NotificacionController::class, 'marcarTodasLeidas'])->middleware('permiso:notificaciones,editar')->name('notificaciones.leer-todas');
     Route::get('/reportes', [ReporteController::class, 'index'])->middleware('permiso:reportes,ver')->name('reportes.index');
     Route::get('/reportes/generar', [ReporteController::class, 'generar'])->middleware('permiso:reportes,ver')->name('reportes.generar');
+    Route::get('/portal/donador', [PortalDonadorController::class, 'index'])->middleware('permiso:donations.view_own')->name('portal.donador');
+    Route::get('/portal/voluntario', [PortalVoluntarioController::class, 'index'])->middleware('permiso:points.view')->name('portal.voluntario');
+    Route::get('/portal/voluntario/actividades', [PortalVoluntarioController::class, 'actividades'])->middleware('permiso:events.subscribe')->name('portal.actividades');
+    Route::post('/portal/voluntario/actividades/{actividad}/inscribir', [PortalVoluntarioController::class, 'inscribir'])->middleware('permiso:events.subscribe')->name('portal.inscribir');
+    Route::delete('/portal/voluntario/actividades/{actividad}/inscripcion', [PortalVoluntarioController::class, 'cancelarInscripcion'])->middleware('permiso:events.subscribe')->name('portal.desinscribir');
+    Route::get('/portal/voluntario/credencial/{actividad}', [PortalVoluntarioController::class, 'credencial'])->middleware('permiso:qr.generate')->name('portal.credencial');
+    Route::get('/portal/voluntario/tarjeta-cumpleanos', [PortalVoluntarioController::class, 'tarjeta'])->middleware('permiso:points.view')->name('portal.tarjeta');
+    Route::get('/portal/voluntario/premios', [PortalVoluntarioController::class, 'premios'])->middleware('permiso:points.redeem')->name('portal.premios');
+    Route::post('/portal/voluntario/premios/{premio}/canjear', [PortalVoluntarioController::class, 'canjear'])->middleware('permiso:points.redeem')->name('portal.canjear');
+    Route::get('/portal/voluntario/puntos', [PortalVoluntarioController::class, 'puntos'])->middleware('permiso:points.view')->name('portal.puntos');
+    Route::get('/portal/voluntario/campamentos', [PortalVoluntarioController::class, 'campamentos'])->middleware('permiso:points.view')->name('portal.campamentos');
+    Route::get('/portal/voluntario/perfil', [PortalVoluntarioController::class, 'perfil'])->middleware('permiso:points.view')->name('portal.perfil');
+    Route::put('/portal/voluntario/perfil', [PortalVoluntarioController::class, 'actualizarPerfil'])->middleware('permiso:points.view')->name('portal.perfil.update');
+    Route::post('/portal/voluntario/perfil/contrasena', [PortalVoluntarioController::class, 'actualizarContrasena'])->middleware('permiso:points.view')->name('portal.perfil.password');
+    Route::get('/donaciones/{donacion}/constancia', [DonacionController::class, 'constancia'])->name('donaciones.constancia');
     Route::get('/respaldos', [RespaldoController::class, 'index'])->middleware('permiso:respaldos,ver')->name('respaldos.index');
+    Route::get('/respaldos/{respaldo}/descargar', [RespaldoController::class, 'descargar'])->middleware('permiso:respaldos,ver')->name('respaldos.descargar');
     Route::post('/respaldos/generar', [RespaldoController::class, 'generar'])->middleware('permiso:respaldos,crear')->name('respaldos.generar');
     Route::post('/respaldos/importar', [RespaldoController::class, 'importar'])->middleware('permiso:respaldos,editar')->name('respaldos.importar');
     Route::get('/planning/calendario', [ActividadController::class, 'calendario'])->middleware('permiso:planning,ver')->name('planning.calendario');
@@ -49,6 +79,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/voluntarios/create', [VoluntarioController::class, 'create'])->middleware('permiso:voluntarios,crear')->name('voluntarios.create');
     Route::post('/voluntarios', [VoluntarioController::class, 'store'])->middleware('permiso:voluntarios,crear')->name('voluntarios.store');
     Route::get('/voluntarios/{voluntario}/edit', [VoluntarioController::class, 'edit'])->middleware('permiso:voluntarios,editar')->name('voluntarios.edit');
+    Route::get('/voluntarios/{voluntario}/tarjeta-cumpleanos', [VoluntarioController::class, 'tarjeta'])->middleware('permiso:voluntarios,ver')->name('voluntarios.tarjeta');
     Route::put('/voluntarios/{voluntario}', [VoluntarioController::class, 'update'])->middleware('permiso:voluntarios,editar')->name('voluntarios.update');
     Route::delete('/voluntarios/{voluntario}', [VoluntarioController::class, 'destroy'])->middleware('permiso:voluntarios,eliminar')->name('voluntarios.destroy');
     Route::post('/voluntarios/asignaciones', [VoluntarioController::class, 'storeAsignacion'])->middleware('permiso:voluntarios,crear')->name('voluntarios.asignaciones.store');
@@ -56,16 +87,24 @@ Route::middleware('auth')->group(function () {
     Route::delete('/voluntarios/asignaciones/{asignacion}', [VoluntarioController::class, 'destroyAsignacion'])->middleware('permiso:voluntarios,eliminar')->name('voluntarios.asignaciones.destroy');
     Route::get('/voluntarios/actividades/{actividad}/asistencia', [VoluntarioController::class, 'asistencia'])->middleware('permiso:voluntarios,ver')->name('voluntarios.asistencia');
     Route::post('/voluntarios/asistencia', [VoluntarioController::class, 'registrarAsistencia'])->middleware('permiso:voluntarios,crear')->name('voluntarios.asistencia.registrar');
+    Route::post('/voluntarios/asistencia/pin', [VoluntarioController::class, 'registrarAsistenciaPin'])->middleware('permiso:voluntarios,crear')->name('voluntarios.asistencia.pin');
     Route::post('/voluntarios/qr', [VoluntarioController::class, 'generarQr'])->middleware('permiso:voluntarios,crear')->name('voluntarios.qr.generar');
     Route::post('/voluntarios/actividades/{actividad}/qr', [VoluntarioController::class, 'generarQrActividad'])->middleware('permiso:voluntarios,crear')->name('voluntarios.actividades.qr.generar');
     Route::post('/voluntarios/qr/validar', [VoluntarioController::class, 'validarQr'])->middleware('permiso:voluntarios,editar')->name('voluntarios.qr.validar');
     Route::get('/gamificacion', [GamificacionController::class, 'index'])->middleware('permiso:gamificacion,ver')->name('gamificacion.index');
+    Route::post('/reconocimientos', [ReconocimientoController::class, 'store'])->middleware('permiso:reconocimientos,crear')->name('reconocimientos.store');
+    Route::post('/reconocimientos/voluntarios', [ReconocimientoController::class, 'storeVoluntario'])->middleware('permiso:gamificacion,crear')->name('reconocimientos.voluntarios.store');
+    Route::get('/reconocimientos/{reconocimiento}/pdf', [ReconocimientoController::class, 'descargar'])->middleware('permiso:reconocimientos,ver')->name('reconocimientos.pdf');
     Route::post('/gamificacion/premios', [GamificacionController::class, 'storePremio'])->middleware('permiso:gamificacion,crear')->name('gamificacion.premios.store');
     Route::put('/gamificacion/premios/{premio}', [GamificacionController::class, 'updatePremio'])->middleware('permiso:gamificacion,editar')->name('gamificacion.premios.update');
     Route::delete('/gamificacion/premios/{premio}', [GamificacionController::class, 'destroyPremio'])->middleware('permiso:gamificacion,eliminar')->name('gamificacion.premios.destroy');
     Route::post('/gamificacion/canjes', [GamificacionController::class, 'storeCanje'])->middleware('permiso:gamificacion,crear')->name('gamificacion.canjes.store');
-    Route::patch('/gamificacion/canjes/{canje}/entregar', [GamificacionController::class, 'entregarCanje'])->middleware('permiso:gamificacion,editar')->name('gamificacion.canjes.entregar');
+    Route::patch('/gamificacion/canjes/{canje}/entregar', [GamificacionController::class, 'entregarCanje'])->middleware('permiso:rewards.deliver')->name('gamificacion.canjes.entregar');
     Route::patch('/gamificacion/canjes/{canje}/cancelar', [GamificacionController::class, 'cancelarCanje'])->middleware('permiso:gamificacion,editar')->name('gamificacion.canjes.cancelar');
+    Route::post('/gamificacion/campamentos', [GamificacionController::class, 'storeCampamento'])->middleware('permiso:camps.manage')->name('gamificacion.campamentos.store');
+    Route::put('/gamificacion/campamentos/{campamento}', [GamificacionController::class, 'updateCampamento'])->middleware('permiso:camps.manage')->name('gamificacion.campamentos.update');
+    Route::post('/gamificacion/penalizaciones', [GamificacionController::class, 'storePenalizacion'])->middleware('permiso:penalties.manage')->name('gamificacion.penalizaciones.store');
+    Route::patch('/gamificacion/penalizaciones/{penalizacion}/anular', [GamificacionController::class, 'anularPenalizacion'])->middleware('permiso:penalties.manage')->name('gamificacion.penalizaciones.anular');
 
     Route::resource('usuarios', UsuarioController::class)->parameters(['usuarios' => 'usuario'])->except('show');
     Route::post('usuarios/{usuario}/desbloquear', [UsuarioController::class, 'desbloquear'])->middleware('permiso:users.block')->name('usuarios.desbloquear');
@@ -78,10 +117,44 @@ Route::middleware('auth')->group(function () {
     Route::resource('campanas', CampanaController::class)->parameters(['campanas' => 'campana'])->except('show');
     Route::post('campanas/{campana}/cambiar-estado', [CampanaController::class, 'cambiarEstado'])->middleware('permiso:campanas,editar')->name('campanas.cambiarEstado');
     Route::resource('entregas', EntregaController::class)->parameters(['entregas' => 'entrega']);
+    Route::get('entregas/{entrega}/comprobante', [EntregaController::class, 'comprobante'])->middleware('permiso:entregas,ver')->name('entregas.comprobante');
     Route::post('entregas/{entrega}/cambiar-estado', [EntregaController::class, 'cambiarEstado'])->middleware('permiso:entregas,editar')->name('entregas.cambiarEstado');
     Route::get('inventario', [InventarioController::class, 'index'])->middleware('permiso:inventario,ver')->name('inventario.index');
     Route::get('inventario/movimientos', [InventarioController::class, 'movimientos'])->middleware('permiso:inventario,ver')->name('inventario.movimientos');
     Route::post('inventario/ajustar', [InventarioController::class, 'ajustar'])->middleware('permiso:inventario,editar')->name('inventario.ajustar');
     Route::post('inventario/revertir-ajuste', [InventarioController::class, 'revertirUltimoAjuste'])->middleware('permiso:inventario,editar')->name('inventario.revertirAjuste');
+
+    Route::prefix('cms')->name('cms.')->group(function () {
+        Route::get('banners', [BannerController::class, 'index'])->middleware('permiso:cms,ver')->name('banners.index');
+        Route::post('banners', [BannerController::class, 'store'])->middleware('permiso:cms,crear')->name('banners.store');
+        Route::put('banners/{banner}', [BannerController::class, 'update'])->middleware('permiso:cms,editar')->name('banners.update');
+        Route::delete('banners/{banner}', [BannerController::class, 'destroy'])->middleware('permiso:cms,eliminar')->name('banners.destroy');
+        Route::patch('banners/{banner}/toggle', [BannerController::class, 'toggle'])->middleware('permiso:cms,editar')->name('banners.toggle');
+        Route::patch('banners/{banner}/mover/{direccion}', [BannerController::class, 'mover'])->middleware('permiso:cms,editar')->name('banners.mover');
+
+        Route::get('publicaciones', [PublicacionController::class, 'index'])->middleware('permiso:cms,ver')->name('publicaciones.index');
+        Route::post('publicaciones', [PublicacionController::class, 'store'])->middleware('permiso:cms,crear')->name('publicaciones.store');
+        Route::put('publicaciones/{publicacion}', [PublicacionController::class, 'update'])->middleware('permiso:cms,editar')->name('publicaciones.update');
+        Route::delete('publicaciones/{publicacion}', [PublicacionController::class, 'destroy'])->middleware('permiso:cms,eliminar')->name('publicaciones.destroy');
+        Route::patch('publicaciones/{publicacion}/toggle', [PublicacionController::class, 'toggle'])->middleware('permiso:cms,editar')->name('publicaciones.toggle');
+        Route::patch('publicaciones/{publicacion}/destacar', [PublicacionController::class, 'destacar'])->middleware('permiso:cms,editar')->name('publicaciones.destacar');
+
+        Route::get('puntos', [PuntoAcopioController::class, 'index'])->middleware('permiso:cms,ver')->name('puntos.index');
+        Route::post('puntos', [PuntoAcopioController::class, 'store'])->middleware('permiso:cms,crear')->name('puntos.store');
+        Route::put('puntos/{punto}', [PuntoAcopioController::class, 'update'])->middleware('permiso:cms,editar')->name('puntos.update');
+        Route::delete('puntos/{punto}', [PuntoAcopioController::class, 'destroy'])->middleware('permiso:cms,eliminar')->name('puntos.destroy');
+        Route::patch('puntos/{punto}/toggle', [PuntoAcopioController::class, 'toggle'])->middleware('permiso:cms,editar')->name('puntos.toggle');
+
+        Route::get('aliados', [AliadoController::class, 'index'])->middleware('permiso:cms,ver')->name('aliados.index');
+        Route::post('aliados', [AliadoController::class, 'store'])->middleware('permiso:cms,crear')->name('aliados.store');
+        Route::put('aliados/{aliado}', [AliadoController::class, 'update'])->middleware('permiso:cms,editar')->name('aliados.update');
+        Route::delete('aliados/{aliado}', [AliadoController::class, 'destroy'])->middleware('permiso:cms,eliminar')->name('aliados.destroy');
+        Route::patch('aliados/{aliado}/toggle', [AliadoController::class, 'toggle'])->middleware('permiso:cms,editar')->name('aliados.toggle');
+        Route::patch('aliados/{aliado}/mover/{direccion}', [AliadoController::class, 'mover'])->middleware('permiso:cms,editar')->name('aliados.mover');
+
+        Route::get('ajustes', [AjusteController::class, 'index'])->middleware('permiso:cms,ver')->name('ajustes.index');
+        Route::put('ajustes', [AjusteController::class, 'update'])->middleware('permiso:cms,editar')->name('ajustes.update');
+
+    });
 
 });

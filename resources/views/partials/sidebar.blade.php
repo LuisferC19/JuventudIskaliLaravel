@@ -13,6 +13,9 @@
       'voluntarios' => ['Voluntarios', 'Voluntarios.png'],
       'respaldos' => ['Respaldos', 'respaldo_base_datos.png'],
     ],
+    'Sitio web' => [
+      'cms' => ['Sitio web', 'planificacion.png'],
+    ],
     'Extras' => [
       'gamificacion' => ['Gamificación', 'gamificacion_trofeo.png'],
       'planning' => ['Planning', 'planificacion.png'],
@@ -55,7 +58,7 @@
         <div class="nav-label">{{ $seccion }}</div>
         @foreach ($modulosVisibles as $modulo => [$etiqueta, $icono])
           @can('permiso', [$modulo, 'ver'])
-            <a class="nav-item {{ request()->routeIs($modulo.'.*') ? 'active' : '' }}" href="{{ route($modulo.'.index') }}">
+            <a class="nav-item {{ request()->routeIs($modulo.'.*') ? 'active' : '' }}" href="{{ $modulo === 'cms' ? route('cms.banners.index') : route($modulo.'.index') }}">
               <img src="{{ asset('iconos/'.$icono) }}" alt="{{ $etiqueta }}" style="width:20px;height:20px;">
               {{ $etiqueta }}
             </a>

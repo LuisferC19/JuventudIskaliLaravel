@@ -5,6 +5,8 @@
 /public/storage
 _referencia_php/
 /storage/*.key
+/storage/fonts/*
+!/storage/fonts/.gitignore
 /storage/pail
 /vendor
 .env

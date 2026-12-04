@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\DonacionRequest;
 use App\Models\Donacion;
 use App\Services\DonacionWorkflowService;
+use App\Services\PermisosUsuario;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -98,6 +100,50 @@ class DonacionController extends Controller
         abort_unless($detalle, 404);
 
         return view('donaciones_detalle', ['donacion' => $detalle]);
+    }
+
+    public function constancia(Request $request, int $donacion, PermisosUsuario $permisos)
+    {
+        $usuario = $request->user();
+        $registro = DB::table('donaciones as d')
+            ->leftJoin('donadores as dn', 'dn.id_donador', '=', 'd.id_donador')
+            ->leftJoin('donadores_fisicos as df', 'df.id_donador', '=', 'dn.id_donador')
+            ->leftJoin('donadores_morales as dm', 'dm.id_donador', '=', 'dn.id_donador')
+            ->leftJoin('donadores_grupos as dg', 'dg.id_donador', '=', 'dn.id_donador')
+            ->leftJoin('donaciones_especie as de', 'de.id_donacion', '=', 'd.id_donacion')
+            ->leftJoin('tipos_bien as tb', 'tb.id_tipo_bien', '=', 'de.id_tipo_bien')
+            ->leftJoin('campanas as c', 'c.id_campana', '=', 'd.id_campana')
+            ->leftJoin('usuarios as u', 'u.id_usuario', '=', 'd.id_usuario_registrador')
+            ->where('d.id_donacion', $donacion)
+            ->first([
+                'd.id_donacion', 'd.id_donador', 'd.fecha_recepcion', 'd.estado',
+                'dn.tipo_donante', 'df.nombre', 'df.apellido', 'dm.razon_social', 'dg.nombre_grupo',
+                'de.cantidad', 'de.unidad_medida', 'tb.nombre as producto', 'c.nombre as campana',
+                'u.nombre as receptor_nombre', 'u.apellido as receptor_apellido',
+            ]);
+        abort_if(! $registro, 404);
+
+        if (! $permisos->usuarioPuede($usuario, 'donaciones', 'ver')) {
+            abort_unless($usuario->tienePermiso('donations.view_own'), 403);
+            $esPropia = DB::table('donadores')
+                ->where('id_donador', $registro->id_donador)
+                ->where('id_usuario', $usuario->id_usuario)
+                ->exists();
+            abort_unless($esPropia, 403);
+        }
+
+        $registro->donador = match ($registro->tipo_donante) {
+            'persona' => trim(($registro->nombre ?? '').' '.($registro->apellido ?? '')),
+            'organizacion' => $registro->razon_social,
+            'grupo' => $registro->nombre_grupo,
+            default => 'Donador anónimo',
+        };
+        $registro->recibio = trim(($registro->receptor_nombre ?? '').' '.($registro->receptor_apellido ?? '')) ?: 'No especificado';
+        $registro->folio = 'ISK-REC-'.\Illuminate\Support\Carbon::parse($registro->fecha_recepcion)->format('Y').'-'.str_pad((string) $registro->id_donacion, 5, '0', STR_PAD_LEFT);
+
+        return Pdf::loadView('pdf.constancia_donacion', ['donacion' => $registro])
+            ->setPaper([0, 0, 612, 396])
+            ->download("constancia-donacion-{$registro->folio}.pdf");
     }
 
     public function edit(string $donacion): View

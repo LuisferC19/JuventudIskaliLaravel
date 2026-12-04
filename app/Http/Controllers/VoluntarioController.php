@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\AsignacionVoluntarioRequest;
 use App\Services\PuntosService;
 use App\Services\VoluntarioWorkflowService;
+use DomainException;
+use App\Services\TarjetaCumpleanosService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,6 +17,29 @@ use Illuminate\View\View;
 
 class VoluntarioController extends Controller
 {
+    public function tarjeta(Request $request, int $voluntario, TarjetaCumpleanosService $tarjetas)
+    {
+        $perfil = DB::table('voluntarios')->where('id_voluntario', $voluntario)->first();
+        abort_if(! $perfil, 404);
+        $zonasVisibles = $request->user()->zonasVisibles();
+        if ($zonasVisibles !== null) {
+            abort_unless(in_array($perfil->zona_asignada, $zonasVisibles, true), 403);
+        }
+
+        $datos = $request->validate([
+            'variante' => ['nullable', Rule::in(['voluntario', 'directivo'])],
+        ]);
+        $pdf = $tarjetas->generar($voluntario, $datos['variante'] ?? 'voluntario');
+
+        return response()->stream(
+            static fn () => print($pdf),
+            200,
+            [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'inline; filename="tarjeta-cumpleanos-'.$voluntario.'.pdf"',
+            ]
+        );
+    }
     public function index(Request $request): View
     {
         $zonasVisibles = $request->user()->zonasVisibles();
@@ -242,6 +267,33 @@ class VoluntarioController extends Controller
         return response()->json(['success' => true, 'message' => 'Asistencia registrada correctamente.']);
     }
 
+    public function registrarAsistenciaPin(Request $request, VoluntarioWorkflowService $workflow): RedirectResponse
+    {
+        $datos = $request->validate([
+            'id_actividad' => ['required', 'integer', 'exists:actividades,id_actividad'],
+            'pin' => ['required', 'regex:/^\d{6}$/'],
+        ], [
+            'pin.regex' => 'El PIN debe contener seis dígitos.',
+        ]);
+        $zonasVisibles = $request->user()->zonasVisibles();
+        if ($zonasVisibles !== null) {
+            $zona = DB::table('asistencia_voluntarios as av')
+                ->join('voluntarios as v', 'v.id_voluntario', '=', 'av.id_voluntario')
+                ->where('av.id_actividad', $datos['id_actividad'])
+                ->where('av.pin', $datos['pin'])
+                ->value('v.zona_asignada');
+            abort_unless($zona !== null && in_array($zona, $zonasVisibles, true), 403);
+        }
+
+        try {
+            $nombre = $workflow->validarPin((int) $datos['id_actividad'], $datos['pin']);
+        } catch (DomainException $exception) {
+            return back()->withInput()->with('error', $exception->getMessage());
+        }
+
+        return back()->with('success', "Asistencia registrada para {$nombre}.");
+    }
+
     public function generarQr(Request $request, ?int $actividad = null): JsonResponse
     {
         if ($actividad !== null) {
@@ -308,7 +360,14 @@ class VoluntarioController extends Controller
         $datos = $request->validate([
             'token_qr' => ['required', 'string', 'size:64'],
         ]);
-        $registrado = app(VoluntarioWorkflowService::class)->validarToken($datos['token_qr']);
+        try {
+            $registrado = app(VoluntarioWorkflowService::class)->validarToken($datos['token_qr']);
+        } catch (DomainException $exception) {
+            return response()->json([
+                'success' => false,
+                'error' => $exception->getMessage(),
+            ], 422);
+        }
 
         if (! $registrado) {
             return response()->json([

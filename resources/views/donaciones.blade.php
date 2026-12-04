@@ -58,7 +58,6 @@
             <a class="module-filter-tab {{ $filtroEstado === 'rechazada' ? 'active' : '' }}" href="{{ route('donaciones.index', ['estado' => 'rechazada']) }}" @if ($filtroEstado === 'rechazada') aria-current="page" @endif>Rechazadas · {{ $donacionesRechazadas }}</a>
           </nav>
         </div>
-
         <div class="reference-table-wrap">
           <table id="tabla-donaciones" class="reference-table donations-table">
             <thead>
@@ -95,6 +94,7 @@
                   <td class="reference-actions">
                     <div class="reference-action-group">
                     <a class="btn btn-secondary btn-sm" href="{{ url('/donaciones/'.$donacion->id_donacion) }}">Ver</a>
+                    <a class="btn btn-secondary btn-sm" href="{{ route('donaciones.constancia', $donacion->id_donacion) }}">Constancia</a>
                     @if ($donacion->estado === 'pendiente' && usuarioPuede('donaciones', 'editar'))
                       <a class="btn btn-secondary btn-sm" href="{{ route('donaciones.edit', $donacion->id_donacion) }}">Editar</a>
                     @endif

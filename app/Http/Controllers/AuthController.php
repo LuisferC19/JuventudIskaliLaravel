@@ -2,20 +2,22 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Response;
 use App\Http\Requests\RestablecerContrasenaRequest;
+use App\Mail\RecuperacionPasswordMail;
+use App\Models\HistorialAcceso;
+use App\Models\Usuario;
+use App\Services\NotificacionService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
-use App\Models\HistorialAcceso;
-use App\Models\RecuperacionContrasena;
-use App\Models\Rol;
-use App\Models\Usuario;
-use App\Services\NotificacionService;
+use Throwable;
 
 class AuthController extends Controller
 {
@@ -126,6 +128,16 @@ class AuthController extends Controller
 
         if ($usuario->esRol('donador')) {
             return redirect()->route('donador.portal');
+        }
+
+        if (! $usuario->tienePermiso('dashboard.view')) {
+            if ($usuario->tienePermiso('points.view')) {
+                return redirect()->route('portal.voluntario');
+            }
+
+            if ($usuario->tienePermiso('donations.view_own')) {
+                return redirect()->route('portal.donador');
+            }
         }
 
         return redirect()->intended(route('dashboard'));
@@ -242,17 +254,23 @@ class AuthController extends Controller
         $usuario = Usuario::where('email', $datos['email'])->first();
 
         $redirect = redirect()->route('recuperar_password')
-            ->with('success', 'Si el correo está asociado a una cuenta, la solicitud quedó registrada. El envío del enlace de recuperación aún no está configurado.');
+            ->with('success', 'Si el correo está asociado a una cuenta activa, te enviamos un enlace para restablecer tu contraseña (válido por 60 minutos).');
 
-        if ($usuario) {
+        if ($usuario && $usuario->estatus === Usuario::ESTATUS_ACTIVO) {
             $token = bin2hex(random_bytes(32));
-            DB::table('recuperacion_contrasena')->insert([
-                'id_usuario' => $usuario->id_usuario,
-                'token' => $token,
-                'fecha_solicitud' => now(),
-                'fecha_expiracion' => now()->addHour(),
-                'usado' => false,
-            ]);
+            DB::transaction(function () use ($usuario, $token): void {
+                DB::table('recuperacion_contrasena')
+                    ->where('id_usuario', $usuario->id_usuario)
+                    ->where('usado', false)
+                    ->update(['usado' => true]);
+                DB::table('recuperacion_contrasena')->insert([
+                    'id_usuario' => $usuario->id_usuario,
+                    'token' => $token,
+                    'fecha_solicitud' => now(),
+                    'fecha_expiracion' => now()->addMinutes(60),
+                    'usado' => false,
+                ]);
+            });
             HistorialAcceso::create([
                 'id_usuario' => $usuario->id_usuario,
                 'tipo_accion' => 'recuperacion',
@@ -261,6 +279,17 @@ class AuthController extends Controller
                 'exitoso' => true,
             ]);
 
+            try {
+                Mail::to($usuario->email)->send(new RecuperacionPasswordMail(
+                    trim($usuario->nombre.' '.$usuario->apellido),
+                    $token
+                ));
+            } catch (Throwable $exception) {
+                Log::error('No se pudo enviar el correo de recuperación de contraseña.', [
+                    'id_usuario' => (int) $usuario->id_usuario,
+                    'exception' => $exception,
+                ]);
+            }
         }
 
         return $redirect;
@@ -315,5 +344,4 @@ class AuthController extends Controller
             ->where('fecha_expiracion', '>', now())
             ->exists();
     }
-
 }

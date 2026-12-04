@@ -16,7 +16,12 @@ class Reconocimiento extends Model
         'id_usuario',
         'id_campana',
         'tipo',
+        'nivel',
+        'total_aportaciones',
+        'total_beneficiarios',
+        'periodo',
         'descripcion',
+        'folio',
         'archivo_pdf_url',
         'fecha_emision',
         'id_usuario_emisor',
@@ -27,6 +32,8 @@ class Reconocimiento extends Model
     {
         return [
             'fecha_emision' => 'datetime',
+            'total_aportaciones' => 'integer',
+            'total_beneficiarios' => 'integer',
         ];
     }
 }

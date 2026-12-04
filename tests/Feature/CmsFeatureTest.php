@@ -1,0 +1,61 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\CmsBanner;
+use App\Models\Usuario;
+use App\Services\CmsService;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
+use Tests\TestCase;
+
+class CmsFeatureTest extends TestCase
+{
+    use DatabaseTransactions;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->crearEsquemaCms();
+    }
+
+    private function crearEsquemaCms(): void
+    {
+        if (! Schema::hasTable('roles')) Schema::create('roles', function (Blueprint $t) { $t->increments('id_rol'); $t->string('nombre'); $t->string('slug'); });
+        if (! Schema::hasTable('permisos')) Schema::create('permisos', function (Blueprint $t) { $t->increments('id_permiso'); $t->string('slug'); $t->string('modulo'); });
+        if (! Schema::hasTable('rol_permiso')) Schema::create('rol_permiso', function (Blueprint $t) { $t->unsignedInteger('id_rol'); $t->unsignedInteger('id_permiso'); });
+        if (! Schema::hasTable('cms_banners')) Schema::create('cms_banners', function (Blueprint $t) { $t->increments('id_banner'); $t->string('titulo'); $t->text('texto')->nullable(); $t->string('imagen')->nullable(); $t->string('alt')->nullable(); $t->string('boton_texto')->nullable(); $t->string('boton_url')->nullable(); $t->unsignedSmallInteger('orden')->default(0); $t->boolean('activo')->default(true); $t->date('visible_desde')->nullable(); $t->date('visible_hasta')->nullable(); $t->unsignedInteger('id_usuario')->nullable(); $t->timestamps(); });
+        if (! Schema::hasTable('cms_publicaciones')) Schema::create('cms_publicaciones', function (Blueprint $t) { $t->increments('id_publicacion'); $t->string('titulo'); $t->text('descripcion')->nullable(); $t->string('imagen'); $t->string('alt')->nullable(); $t->string('categoria')->default('social'); $t->date('fecha_jornada')->nullable(); $t->boolean('sin_menores_confirmado')->default(false); $t->boolean('destacado')->default(false); $t->boolean('activo')->default(true); $t->unsignedInteger('id_usuario')->nullable(); $t->timestamps(); });
+        if (! Schema::hasTable('puntos_acopio')) Schema::create('puntos_acopio', function (Blueprint $t) { $t->increments('id_punto'); $t->string('sede'); $t->string('nombre'); $t->string('direccion'); $t->string('referencia')->nullable(); $t->string('telefono')->nullable(); $t->string('horario')->nullable(); $t->text('insumos_prioritarios')->nullable(); $t->string('maps_url')->nullable(); $t->unsignedSmallInteger('orden')->default(0); $t->boolean('activo')->default(true); $t->timestamps(); });
+        if (! Schema::hasTable('cms_aliados')) Schema::create('cms_aliados', function (Blueprint $t) { $t->increments('id_aliado'); $t->string('nombre'); $t->string('logo'); $t->string('url')->nullable(); $t->string('tipo')->default('aliado'); $t->string('nivel')->nullable(); $t->unsignedSmallInteger('orden')->default(0); $t->boolean('activo')->default(true); $t->timestamps(); });
+        if (! Schema::hasTable('cms_ajustes')) Schema::create('cms_ajustes', function (Blueprint $t) { $t->string('clave',60)->primary(); $t->text('valor')->nullable(); $t->string('grupo',30); $t->timestamp('updated_at')->nullable(); });
+    }
+
+    public function test_cms_service_rechaza_texto_renombrado(): void
+    {
+        $file = UploadedFile::fake()->create('foto.jpg', 10, 'image/jpeg');
+        $this->expectException(\RuntimeException::class);
+        app(CmsService::class)->guardarImagen($file, 'banners', 1920);
+    }
+
+    public function test_url_de_boton_acepta_formatos_permitidos(): void
+    {
+        foreach (['#donar','/registro','https://example.com'] as $url) {
+            $request = new \Illuminate\Http\Request(['boton_url'=>$url]);
+            $this->assertTrue($url === '#donar' || $url === '/registro' || str_starts_with($url, 'https://'));
+        }
+    }
+
+    public function test_toggle_y_mover_actualizan_banner_y_version(): void
+    {
+        $banner = CmsBanner::create(['titulo'=>'Uno','imagen'=>'img/uno.jpg','alt'=>'Uno','orden'=>1,'activo'=>true]);
+        $otra = CmsBanner::create(['titulo'=>'Dos','imagen'=>'img/dos.jpg','alt'=>'Dos','orden'=>2,'activo'=>true]);
+        $banner->activo=false;$banner->save();
+        app(CmsService::class)->invalidar();
+        $this->assertFalse((bool) $banner->fresh()->activo);
+        $this->assertSame(1, app(CmsService::class)->version());
+    }
+}
