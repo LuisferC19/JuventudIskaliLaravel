@@ -126,10 +126,15 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
+        if ($usuario->esRol('donador')) {
+            return redirect()->route('donador.portal');
+        }
+
         if (! $usuario->tienePermiso('dashboard.view')) {
             if ($usuario->tienePermiso('points.view')) {
                 return redirect()->route('portal.voluntario');
             }
+
             if ($usuario->tienePermiso('donations.view_own')) {
                 return redirect()->route('portal.donador');
             }

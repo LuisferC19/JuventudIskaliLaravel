@@ -31,6 +31,7 @@ class DonacionController extends Controller
             ->selectRaw("SUM(CASE WHEN estado = 'pendiente' THEN 1 ELSE 0 END) AS pendientes")
             ->selectRaw("SUM(CASE WHEN estado = 'recibida' THEN 1 ELSE 0 END) AS recibidas")
             ->selectRaw("SUM(CASE WHEN estado = 'verificada' THEN 1 ELSE 0 END) AS verificadas")
+            ->selectRaw("SUM(CASE WHEN estado = 'rechazada' THEN 1 ELSE 0 END) AS rechazadas")
             ->first();
 
         $donaciones = DB::table('donaciones as d')
@@ -57,6 +58,7 @@ class DonacionController extends Controller
             'donacionesPendientes' => (int) $estadisticas->pendientes,
             'donacionesRecibidas' => (int) $estadisticas->recibidas,
             'donacionesVerificadas' => (int) $estadisticas->verificadas,
+            'donacionesRechazadas' => (int) $estadisticas->rechazadas,
         ]);
     }
 

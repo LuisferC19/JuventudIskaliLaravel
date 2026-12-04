@@ -31,6 +31,13 @@
     <small>Sistema Integral</small>
   </div>
   <div class="nav-section">
+    @if (auth()->user()->esRol('donador') && auth()->user()->tienePermiso('donations.view_own'))
+      <div class="nav-label">Principal</div>
+      <a class="nav-item {{ request()->routeIs('donador.portal') ? 'active' : '' }}" href="{{ route('donador.portal') }}">
+        <img src="{{ asset('iconos/patrocinador.png') }}" alt="" style="width:20px;height:20px;">
+        Mi portal de donador
+      </a>
+    @endif
     @can('permiso', ['dashboard', 'ver'])
       <div class="nav-label">Principal</div>
       <a class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">

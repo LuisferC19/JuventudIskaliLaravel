@@ -22,6 +22,11 @@ class PdfDiplomaPortalTest extends TestCase
         ]);
         DB::purge('sqlite');
 
+        Schema::create('roles', function ($table): void {
+            $table->increments('id_rol');
+            $table->string('nombre');
+            $table->string('slug')->nullable();
+        });
         Schema::create('usuarios', function ($table): void {
             $table->increments('id_usuario');
             $table->unsignedInteger('id_rol');

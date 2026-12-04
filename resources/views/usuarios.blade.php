@@ -3,50 +3,23 @@
 @section('page-title', 'Usuarios')
 @section('content')
 
-<div style="display:flex;width:100%;">
-  
+<div class="module-page usuarios-page">
   <div class="main">
     @include('partials.topbar')
-    
+
     <div class="content">
-
-      <!-- ===== Tarjetas de estadísticas ===== -->
-      <div style="display:flex;gap:16px;margin-bottom:24px;flex-wrap:wrap;">
-
-        <div class="card" style="flex:1;min-width:150px;padding:20px;text-align:center;">
-          <div style="font-size:32px;font-weight:700;color:var(--primary);">{{ $totalUsuarios }}</div>
-          <div style="font-size:13px;color:var(--muted);margin-top:4px;">Usuarios totales</div>
-        </div>
-
-        <div class="card" style="flex:1;min-width:150px;padding:20px;text-align:center;">
-          <div style="font-size:32px;font-weight:700;color:#4caf50;">{{ $usuariosActivos }}</div>
-          <div style="font-size:13px;color:var(--muted);margin-top:4px;">Activos</div>
-        </div>
-
-        <div class="card" style="flex:1;min-width:150px;padding:20px;text-align:center;">
-          <div style="font-size:32px;font-weight:700;color:#ef6c00;">{{ $usuariosPendientes }}</div>
-          <div style="font-size:13px;color:var(--muted);margin-top:4px;">Pendientes</div>
-        </div>
-
-        <div class="card" style="flex:1;min-width:150px;padding:20px;text-align:center;">
-          <div style="font-size:32px;font-weight:700;color:#c62828;">{{ $usuariosBloqueados }}</div>
-          <div style="font-size:13px;color:var(--muted);margin-top:4px;">Bloqueados</div>
-        </div>
-
-        <div class="card" style="flex:1;min-width:150px;padding:20px;text-align:center;">
-          <div style="font-size:32px;font-weight:700;color:#f44336;">{{ $usuariosInactivos }}</div>
-          <div style="font-size:13px;color:var(--muted);margin-top:4px;">Inactivos</div>
-        </div>
-
+      <div class="kpi-grid module-stats-grid">
+        <div class="kpi"><div class="kpi-label">Usuarios totales</div><div class="kpi-value">{{ $totalUsuarios }}</div></div>
+        <div class="kpi"><div class="kpi-label">Activos</div><div class="kpi-value">{{ $usuariosActivos }}</div></div>
+        <div class="kpi amber"><div class="kpi-label">Pendientes</div><div class="kpi-value">{{ $usuariosPendientes }}</div></div>
+        <div class="kpi danger"><div class="kpi-label">Bloqueados</div><div class="kpi-value">{{ $usuariosBloqueados }}</div></div>
+        <div class="kpi pink"><div class="kpi-label">Inactivos</div><div class="kpi-value">{{ $usuariosInactivos }}</div></div>
       </div>
 
-      <!-- ===== Tabla principal ===== -->
-      <div class="card">
-        <div class="card-header">
-          <h3>
-            Gestión de Usuarios
-          </h3>
-          <div class="toolbar">
+      <div class="card module-table-card">
+        <div class="card-header module-table-header">
+          <h3>Gestión de usuarios</h3>
+          <div class="toolbar module-toolbar">
             <input
               type="text"
               class="search-input"
@@ -63,53 +36,49 @@
           </div>
         </div>
 
-        <!-- ── Mensaje de retroalimentación ── -->
-        
-        <!-- ── Tabla de usuarios ── -->
-        <div style="overflow-x:auto;margin-top:16px;">
-          <table id="tabla-usuarios" style="width:100%;border-collapse:collapse;">
+        <div class="module-table-wrap">
+          <table id="tabla-usuarios" class="module-table module-table-usuarios">
             <thead>
               <tr style="background:var(--surface,#f5f5f5);border-bottom:2px solid var(--border,#ddd);">
-                <th style="padding:12px 16px;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.5px;">ID</th>
-                <th style="padding:12px 16px;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.5px;">Nombre Completo</th>
-                <th style="padding:12px 16px;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.5px;">Correo Electrónico</th>
-                <th style="padding:12px 16px;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.5px;">Rol</th>
-                <th style="padding:12px 16px;text-align:center;font-size:12px;text-transform:uppercase;letter-spacing:.5px;">Estado</th>
-                <th style="padding:12px 16px;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.5px;">Creado</th>
-                <th style="padding:12px 16px;text-align:center;font-size:12px;text-transform:uppercase;letter-spacing:.5px;">Acciones</th>
+                <th>ID</th>
+                <th>Nombre completo</th>
+                <th>Correo electrónico</th>
+                <th>Rol</th>
+                <th>Estado</th>
+                <th>Creado</th>
+                <th>Acciones</th>
               </tr>
             </thead>
             <tbody>
               @forelse ($usuarios as $usuario)
                 @php
                   $nombre = trim(($usuario->nombre ?? '') . ' ' . ($usuario->apellido ?? ''));
-                  $coloresEstatus = [
-                    'ACTIVO' => ['#e8f5e9', '#2e7d32'],
-                    'PENDIENTE' => ['#fff3e0', '#ef6c00'],
-                    'BLOQUEADO' => ['#ffebee', '#c62828'],
-                    'INACTIVO' => ['#eeeeee', '#616161'],
-                  ];
-                  [$fondoEstatus, $colorEstatus] = $coloresEstatus[$usuario->estatus] ?? $coloresEstatus['INACTIVO'];
+                  $badgeEstatus = match ($usuario->estatus) {
+                    'ACTIVO' => 'badge-green',
+                    'PENDIENTE' => 'badge-amber',
+                    'BLOQUEADO' => 'badge-red',
+                    default => 'badge-gray',
+                  };
                 @endphp
-                <tr style="border-bottom:1px solid var(--border,#eee);" onmouseover="this.style.background='var(--surface,#fafafa)'" onmouseout="this.style.background=''">
-                  <td style="padding:12px 16px;color:var(--muted,#999);font-size:13px;">#{{ $usuario->id_usuario }}</td>
-                  <td style="padding:12px 16px;">
-                    <div style="display:flex;align-items:center;gap:10px;">
-                      <div style="width:34px;height:34px;border-radius:50%;background:var(--primary,#3f51b5);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0;">
+                <tr>
+                  <td>#{{ $usuario->id_usuario }}</td>
+                  <td class="module-primary-cell">
+                    <div class="usuario-identity">
+                      <div class="usuario-avatar">
                         {{ strtoupper(substr($usuario->nombre ?? '', 0, 1) . substr($usuario->apellido ?? '', 0, 1)) }}
                       </div>
-                      <div><strong>{{ $nombre ?: '—' }}</strong></div>
+                      <strong>{{ $nombre ?: '—' }}</strong>
                     </div>
                   </td>
-                  <td style="padding:12px 16px;font-size:13px;">{{ $usuario->email }}</td>
-                  <td style="padding:12px 16px;">
-                    <span style="background:#e8eaf6;color:#3949ab;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:500;">{{ $usuario->rol ?? 'Sin rol' }}</span>
+                  <td>{{ $usuario->email }}</td>
+                  <td>
+                    <span class="badge badge-blue">{{ $usuario->rol ?? 'Sin rol' }}</span>
                   </td>
-                  <td style="padding:12px 16px;text-align:center;">
-                    <span style="background:{{ $fondoEstatus }};color:{{ $colorEstatus }};padding:3px 10px;border-radius:12px;font-size:12px;font-weight:500;">● {{ ucfirst(strtolower($usuario->estatus)) }}</span>
+                  <td>
+                    <span class="badge {{ $badgeEstatus }}">{{ ucfirst(strtolower($usuario->estatus)) }}</span>
                   </td>
-                  <td style="padding:12px 16px;font-size:12px;color:var(--muted,#999);">{{ $usuario->created_at ? \Illuminate\Support\Carbon::parse($usuario->created_at)->format('d/m/Y') : '—' }}</td>
-                  <td style="padding:12px 16px;text-align:center;white-space:nowrap;">
+                  <td>{{ $usuario->created_at ? \Illuminate\Support\Carbon::parse($usuario->created_at)->format('d/m/Y') : '—' }}</td>
+                  <td class="module-actions">
                     @can('permiso', ['usuarios', 'editar'])
                       <a class="btn btn-secondary btn-sm btn-editar" href="{{ route('usuarios.edit', $usuario->id_usuario) }}">Editar</a>
                     @endcan
@@ -142,7 +111,7 @@
                 </tr>
               @empty
                 <tr>
-                  <td colspan="7" style="padding:16px;text-align:center;">No hay usuarios registrados.</td>
+                  <td colspan="7" class="module-empty">No hay usuarios registrados.</td>
                 </tr>
               @endforelse
             </tbody>
@@ -150,8 +119,7 @@
         </div>
 
         <!-- ── Pie de tabla ── -->
-        <div style="margin:16px;padding-top:12px;border-top:1px solid var(--border,#eee);
-                    color:var(--muted,#999);font-size:12px;display:flex;justify-content:space-between;align-items:center;">
+        <div class="usuarios-table-footer">
           <span><strong>{{ $totalUsuarios }}</strong> usuario(s) registrado(s)</span>
         </div>
 

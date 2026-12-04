@@ -2,25 +2,26 @@
 @section('title', 'Entregas | Juventud Iskali')
 @section('page-title', 'Entregas')
 @section('content')
-<div style="display:flex;width:100%;"><div class="main">
+<div class="module-page entregas-page"><div class="main">
   @include('partials.topbar')
   <div class="content">
     @if (session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
     @if ($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
-    <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+    <div class="kpi-grid entregas-kpis">
       <div class="kpi"><div class="kpi-label">Total entregas</div><div class="kpi-value">{{ $totalEntregas }}</div></div>
       <div class="kpi amber"><div class="kpi-label">Programadas</div><div class="kpi-value">{{ $entregasProgramadas }}</div></div>
       <div class="kpi blue"><div class="kpi-label">En proceso</div><div class="kpi-value">{{ $entregasEnProceso }}</div></div>
     </div>
-    <div class="card">
-      <div class="card-header">
+    <div class="card module-table-card">
+      <div class="card-header module-table-header">
         <h3>Entregas</h3>
-        <div class="toolbar">
+        <div class="toolbar module-toolbar">
           <input type="text" class="search-input" placeholder="Buscar entrega..." oninput="filtrarTabla(this,'tabla-entregas')">
           @if (usuarioPuede('entregas', 'crear'))<a class="btn btn-primary btn-registrar" href="{{ route('entregas.create') }}">+ Nueva entrega</a>@endif
         </div>
       </div>
-      <table id="tabla-entregas">
+      <div class="module-table-wrap">
+      <table id="tabla-entregas" class="module-table module-table-entregas">
         <thead><tr><th>ID</th><th>Donación</th><th>Beneficiario</th><th>Cantidad</th><th>Fecha entrega</th><th>Responsable</th><th>Estado</th><th>Acciones</th></tr></thead>
         <tbody>
           @forelse ($entregas as $entrega)
@@ -32,9 +33,15 @@
               <td>{{ $entrega->fecha_entrega }}</td>
               <td>{{ trim($entrega->responsable) }}</td>
               <td><span class="badge {{ $entrega->estado === 'completada' ? 'badge-green' : ($entrega->estado === 'cancelada' ? 'badge-red' : ($entrega->estado === 'en_proceso' ? 'badge-blue' : 'badge-amber')) }}">{{ ucfirst(str_replace('_', ' ', $entrega->estado)) }}</span></td>
+<<<<<<< HEAD
               <td style="white-space:nowrap;">
                 <a class="btn btn-secondary btn-sm btn-ver" href="{{ url('/entregas/'.$entrega->id_entrega) }}">Ver</a>
                 <a class="btn btn-secondary btn-sm btn-comprobante" href="{{ route('entregas.comprobante', $entrega->id_entrega) }}">Comprobante</a>
+=======
+              <td class="module-actions">
+                <a class="btn btn-secondary btn-sm" href="{{ url('/entregas/'.$entrega->id_entrega) }}">Ver</a>
+                <a class="btn btn-secondary btn-sm" href="{{ route('entregas.comprobante', $entrega->id_entrega) }}">Comprobante</a>
+>>>>>>> ce4867acfa3d99426a7cac45d4931f02c97c398a
                 @if (in_array($entrega->estado, ['programada', 'en_proceso'], true) && usuarioPuede('entregas', 'editar'))
                   <a class="btn btn-secondary btn-sm btn-editar" href="{{ route('entregas.edit', $entrega->id_entrega) }}">Editar</a>
                 @endif
@@ -58,10 +65,11 @@
               </td>
             </tr>
           @empty
-            <tr><td colspan="8">No hay entregas para mostrar.</td></tr>
+            <tr><td colspan="8" class="module-empty">No hay entregas para mostrar.</td></tr>
           @endforelse
         </tbody>
       </table>
+      </div>
     </div>
   </div>
 </div></div>

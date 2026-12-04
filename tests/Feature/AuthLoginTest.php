@@ -20,6 +20,12 @@ class AuthLoginTest extends TestCase
         ]);
         DB::purge('sqlite');
 
+        Schema::create('roles', function ($table): void {
+            $table->increments('id_rol');
+            $table->string('nombre');
+            $table->string('slug')->unique();
+        });
+        DB::table('roles')->insert(['id_rol' => 1, 'nombre' => 'Administrador', 'slug' => 'admin']);
         Schema::create('usuarios', function ($table): void {
             $table->increments('id_usuario');
             $table->unsignedInteger('id_rol');

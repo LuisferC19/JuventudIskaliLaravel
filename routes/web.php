@@ -7,6 +7,7 @@ use App\Http\Controllers\CampanaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DonacionController;
 use App\Http\Controllers\DonadorController;
+use App\Http\Controllers\DonadorPortalController;
 use App\Http\Controllers\EntregaController;
 use App\Http\Controllers\GamificacionController;
 use App\Http\Controllers\InventarioController;
@@ -44,6 +45,7 @@ Route::get('/verificar/{folio}', VerificarDiplomaController::class)
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/mi-portal', [DonadorPortalController::class, 'index'])->name('donador.portal');
     Route::get('/dashboard', [DashboardController::class, 'index'])->middleware('permiso:dashboard,ver')->name('dashboard');
     Route::get('/notificaciones', [NotificacionController::class, 'index'])->middleware('permiso:notificaciones,ver')->name('notificaciones.index');
     Route::get('/notificaciones/recientes', [NotificacionController::class, 'recientes'])->middleware('permiso:notificaciones,ver')->name('notificaciones.recientes');

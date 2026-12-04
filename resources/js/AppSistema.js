@@ -79,14 +79,37 @@ function saveAndClose(modalId, tipo) {
 }
 
 function filtrarTabla(input, tablaId) {
-  var texto = input.value.toLowerCase().trim();
   var tabla = document.getElementById(tablaId);
   if (!tabla) return;
 
+  tabla.dataset.searchQuery = input.value.toLowerCase().trim();
+  actualizarTablaFiltrada(tabla);
+}
+
+function filtrarModulo(button) {
+  var grupo = button.closest('.module-filter-tabs');
+  if (!grupo) return;
+
+  var tabla = document.getElementById(grupo.dataset.tableId);
+  if (!tabla) return;
+
+  tabla.dataset.categoryFilter = button.dataset.category || 'all';
+  grupo.querySelectorAll('.module-filter-tab').forEach(function (tab) {
+    var activo = tab === button;
+    tab.classList.toggle('active', activo);
+    tab.setAttribute('aria-pressed', activo ? 'true' : 'false');
+  });
+  actualizarTablaFiltrada(tabla);
+}
+
+function actualizarTablaFiltrada(tabla) {
+  var texto = tabla.dataset.searchQuery || '';
+  var categoria = tabla.dataset.categoryFilter || 'all';
   var filas = tabla.querySelectorAll('tbody tr');
   filas.forEach(function (fila) {
     var contenido = fila.textContent.toLowerCase();
-    fila.style.display = contenido.includes(texto) ? '' : 'none';
+    var coincideCategoria = categoria === 'all' || fila.dataset.category === categoria;
+    fila.style.display = coincideCategoria && contenido.includes(texto) ? '' : 'none';
   });
 }
 
@@ -161,6 +184,7 @@ Object.assign(window, {
   showToast,
   saveAndClose,
   filtrarTabla,
+  filtrarModulo,
   activarTab,
   toggleSidebar
 });

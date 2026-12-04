@@ -2,7 +2,7 @@
 @section('title', 'Inventario | Juventud Iskali')
 @section('page-title', $historial ? 'Movimientos de inventario' : 'Inventario')
 @section('content')
-<div class="main">
+<div class="main module-page inventario-page">
   @include('partials.topbar')
   <div class="content inventory-page">
     @if (session('success'))
@@ -19,14 +19,14 @@
     @endif
 
     @if ($historial)
-      <div class="card">
-        <div class="card-header">
+      <div class="card module-table-card">
+        <div class="card-header module-table-header">
           <h3>Historial de movimientos</h3>
           <div class="toolbar">
             <a class="btn btn-secondary" href="{{ route('inventario.index') }}">Volver al inventario</a>
           </div>
         </div>
-        <form method="GET" action="{{ route('inventario.movimientos') }}" class="toolbar" style="padding:16px;">
+        <form method="GET" action="{{ route('inventario.movimientos') }}" class="toolbar module-filter-form">
           <label for="filtro-tipo-bien">Tipo de bien</label>
           <select id="filtro-tipo-bien" name="tipo_bien">
             <option value="">Todos</option>
@@ -38,9 +38,12 @@
           </select>
           <button type="submit" class="btn btn-secondary">Filtrar</button>
         </form>
-        @include('partials.inventario_movimientos')
+        <div class="module-table-wrap module-movements-table">
+          @include('partials.inventario_movimientos')
+        </div>
       </div>
     @else
+<<<<<<< HEAD
       @php
         $tiposBienTotal = $inventario->count();
         $recibidoTotal = (float) $inventario->sum('cantidad_total_recibida');
@@ -93,13 +96,22 @@
 
       <div class="card">
         <div class="card-header">
+=======
+      <div class="card module-table-card">
+        <div class="card-header module-table-header">
+>>>>>>> ce4867acfa3d99426a7cac45d4931f02c97c398a
           <h3>Inventario por tipo de bien</h3>
           <div class="toolbar">
             <a class="btn btn-secondary btn-sm btn-ver" href="{{ route('inventario.movimientos') }}">Ver historial</a>
           </div>
         </div>
+<<<<<<< HEAD
         <div class="inventory-table-scroll">
         <table class="inventory-table">
+=======
+        <div class="module-table-wrap">
+        <table class="module-table module-table-inventario">
+>>>>>>> ce4867acfa3d99426a7cac45d4931f02c97c398a
           <thead>
             <tr>
               <th>Tipo de bien</th>
@@ -149,22 +161,29 @@
                 <td>{{ $bien->actualizado_por ?: '—' }}</td>
               </tr>
             @empty
+<<<<<<< HEAD
               <tr><td colspan="8" style="text-align:center;color:var(--muted);">No hay tipos de bien registrados.</td></tr>
+=======
+              <tr><td colspan="7" class="module-empty">No hay tipos de bien registrados.</td></tr>
+>>>>>>> ce4867acfa3d99426a7cac45d4931f02c97c398a
             @endforelse
           </tbody>
         </table>
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-header">
+      <div class="card module-table-card">
+        <div class="card-header module-table-header">
           <h3>Movimientos recientes</h3>
           <a class="btn btn-secondary btn-sm btn-ver" href="{{ route('inventario.movimientos') }}">Ver todos</a>
         </div>
-        @include('partials.inventario_movimientos')
+        <div class="module-table-wrap module-movements-table">
+          @include('partials.inventario_movimientos')
+        </div>
       </div>
 
       @if (usuarioPuede('inventario', 'editar'))
+<<<<<<< HEAD
         <div class="card">
           <div class="card-header">
             <div class="inventory-adjustment-heading">
@@ -173,6 +192,11 @@
             </div>
           </div>
           <form class="inventory-adjustment-form" method="POST" action="{{ route('inventario.ajustar') }}" style="padding:16px;">
+=======
+        <div class="card module-table-card">
+          <div class="card-header module-table-header"><h3>Ajuste manual</h3></div>
+          <form method="POST" action="{{ route('inventario.ajustar') }}" class="module-adjustment-form">
+>>>>>>> ce4867acfa3d99426a7cac45d4931f02c97c398a
             @csrf
             <div class="form-grid">
               <div class="form-group">
