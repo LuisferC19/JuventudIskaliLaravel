@@ -119,14 +119,6 @@ CREATE TABLE permisos (
   INDEX idx_permisos_modulo (modulo)
 ) ENGINE=InnoDB;
 
-CREATE TABLE rol_permiso (
-  id_rol INT UNSIGNED NOT NULL,
-  id_permiso INT UNSIGNED NOT NULL,
-  PRIMARY KEY (id_rol, id_permiso),
-  CONSTRAINT fk_rp_rol FOREIGN KEY (id_rol) REFERENCES roles(id_rol) ON DELETE CASCADE,
-  CONSTRAINT fk_rp_permiso FOREIGN KEY (id_permiso) REFERENCES permisos(id_permiso) ON DELETE CASCADE
-) ENGINE=InnoDB;
-
 CREATE TABLE usuarios (
   id_usuario INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   id_rol INT UNSIGNED NOT NULL,
@@ -143,6 +135,14 @@ CREATE TABLE usuarios (
   updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_usuarios_estatus (estatus),
   CONSTRAINT fk_usuarios_rol FOREIGN KEY (id_rol) REFERENCES roles(id_rol)
+) ENGINE=InnoDB;
+
+CREATE TABLE rol_permiso (
+  id_rol INT UNSIGNED NOT NULL,
+  id_permiso INT UNSIGNED NOT NULL,
+  PRIMARY KEY (id_rol, id_permiso),
+  CONSTRAINT fk_rp_rol FOREIGN KEY (id_rol) REFERENCES roles(id_rol) ON DELETE CASCADE,
+  CONSTRAINT fk_rp_permiso FOREIGN KEY (id_permiso) REFERENCES permisos(id_permiso) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 CREATE TABLE historial_accesos (

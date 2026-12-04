@@ -1,7 +1,7 @@
 <header class="topbar">
   <div class="topbar-title">@yield('page-title', 'Juventud Iskali')</div>
   <div class="topbar-actions">
-    <a class="topbar-button" href="{{ route('dashboard') }}" aria-label="Inicio">
+    <a class="topbar-button" href="{{ auth()->user()->esRol('donador') ? route('donador.portal') : route('dashboard') }}" aria-label="Inicio">
       <img src="{{ asset('iconos/Dashboard.png') }}" alt="" style="width:16px;height:16px;">
       Inicio
     </a>
