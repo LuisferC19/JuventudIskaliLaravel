@@ -559,7 +559,7 @@ CREATE TABLE respaldos (
   CONSTRAINT fk_resp_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id_usuario) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
-SET FOREIGN_KEY_CHECKS = 1;
+SET FOREIGN_KEY_CHECKS = 0;
 
 INSERT INTO migrations (migration, batch) VALUES
  ('0001_01_01_000000_create_users_table', 1),
@@ -688,14 +688,6 @@ INSERT INTO movimientos_puntos (id_voluntario, tipo, puntos_canjeables, puntos_c
  (1,'canje',-35,0,NULL,2,'Canje: Termo Iskali',3),
  (2,'asistencia',10,10,1,NULL,'Asistencia a actividad',7);
 
-<<<<<<< Updated upstream
- USE iskali;
-ALTER TABLE inventario
-  ADD COLUMN cantidad_disponible DECIMAL(12,2)
-  GENERATED ALWAYS AS (cantidad_total_recibida - cantidad_total_entregada) STORED
-  AFTER cantidad_total_entregada;
-
-  USE iskali;
 SET NAMES utf8mb4;
 
 -- ===== PERMISOS NUEVOS =====
@@ -941,7 +933,6 @@ INSERT INTO cms_aliados (nombre, logo, tipo, orden) VALUES
  ('Papeleria Nery','img/Colaborador10_papeleriaNery.jpeg','aliado',10);
 
  USE iskali;
-=======
 INSERT INTO comunidades (id_comunidad, nombre, municipio, estado) VALUES
  (1,'Santa Rosa de Viterbo','San Martin Texmelucan','Puebla'),
  (2,'Centro','Tlaxcala','Tlaxcala');
@@ -1104,4 +1095,5 @@ INSERT INTO respaldos (tipo_operacion, nombre_archivo, formato, nombre_bd, taman
 UPDATE donaciones    SET created_at = fecha_recepcion WHERE id_donacion > 2;
 UPDATE beneficiarios SET created_at = DATE_SUB(NOW(), INTERVAL (id_beneficiario * 4) HOUR);
 UPDATE donadores     SET created_at = DATE_SUB(NOW(), INTERVAL (id_donador * 7) HOUR);
->>>>>>> Stashed changes
+
+SET FOREIGN_KEY_CHECKS = 1;

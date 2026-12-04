@@ -24,7 +24,7 @@
             <div class="form-group full"><label for="evidencia_url">URL de evidencia</label><input type="url" id="evidencia_url" name="evidencia_url" maxlength="255" value="{{ old('evidencia_url', $entrega->evidencia_url ?? '') }}">@error('evidencia_url')<div class="field-error">{{ $message }}</div>@enderror</div>
             <div class="form-group full"><label for="observaciones">Observaciones</label><textarea id="observaciones" name="observaciones" rows="4">{{ old('observaciones', $entrega->observaciones ?? '') }}</textarea>@error('observaciones')<div class="field-error">{{ $message }}</div>@enderror</div>
           </div>
-          <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:24px;"><a href="{{ route('entregas.index') }}" class="btn btn-secondary">Cancelar</a><button type="submit" class="btn btn-primary">{{ $modoEdicion ? 'Guardar cambios' : 'Registrar entrega' }}</button></div>
+          <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:24px;"><a href="{{ route('entregas.index') }}" class="btn btn-secondary btn-cancelar">Cancelar</a><button type="submit" class="btn btn-primary {{ $modoEdicion ? 'btn-editar' : 'btn-registrar' }}">{{ $modoEdicion ? 'Guardar cambios' : 'Registrar entrega' }}</button></div>
         </form>
       </div>
     </div>

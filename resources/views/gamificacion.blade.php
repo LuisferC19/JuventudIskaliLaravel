@@ -114,7 +114,7 @@
         <div class="card-header">
           <h3>Reconocimientos emitidos</h3>
           @can('permiso', ['reconocimientos', 'crear'])
-            <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('modal-diploma').style.display='flex'">Emitir diploma</button>
+            <button type="button" class="btn btn-primary btn-sm btn-registrar" onclick="document.getElementById('modal-diploma').style.display='flex'">Emitir diploma</button>
           @endcan
           <select id="filtro-tipo-reconocimiento" aria-label="Filtrar reconocimientos" style="padding:6px 12px;border:1px solid var(--border);border-radius:6px;font-size:13px;">
             <option value="">Todos los tipos</option>
@@ -140,7 +140,7 @@
                   <td>{{ \Illuminate\Support\Carbon::parse($reconocimiento->fecha_emision)->format('Y-m-d') }}</td>
                   <td>
                     @can('permiso', ['reconocimientos', 'ver'])
-                      <a class="btn btn-secondary btn-sm" href="{{ route('reconocimientos.pdf', $reconocimiento->id_reconocimiento) }}" target="_blank">PDF</a>
+                      <a class="btn btn-secondary btn-sm btn-comprobante" href="{{ route('reconocimientos.pdf', $reconocimiento->id_reconocimiento) }}" target="_blank">PDF</a>
                     @else
                       —
                     @endcan
@@ -162,7 +162,7 @@
           <div class="card-header">
             <h3>Bolsa de puntos de voluntarios</h3>
             @can('permiso', ['gamificacion', 'crear'])
-              <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('modal-reconocer-voluntario').style.display='flex'">Reconocer</button>
+              <button type="button" class="btn btn-primary btn-sm btn-aprobar" onclick="document.getElementById('modal-reconocer-voluntario').style.display='flex'">Reconocer</button>
             @endcan
           </div>
           <div style="overflow-x:auto;">
@@ -202,7 +202,7 @@
           <div class="card-header">
             <h3>Catálogo de premios</h3>
             @can('permiso', ['rewards.manage'])
-              <button type="button" class="btn btn-primary" onclick="abrirModalPremio()">Nuevo premio</button>
+              <button type="button" class="btn btn-primary btn-registrar" onclick="abrirModalPremio()">Nuevo premio</button>
             @endcan
           </div>
           <div style="overflow-x:auto;">
@@ -218,14 +218,14 @@
                     <td><span class="badge {{ $premio->activo ? 'badge-green' : 'badge-gray' }}">{{ $premio->activo ? 'Activo' : 'Inactivo' }}</span></td>
                     <td style="white-space:nowrap;">
                       @can('permiso', ['rewards.manage'])
-                        <button type="button" class="btn btn-secondary btn-sm" data-premio="{{ json_encode(['id' => $premio->id_premio, 'nombre' => $premio->nombre, 'descripcion' => $premio->descripcion, 'costo_puntos' => $premio->costo_puntos, 'stock' => $premio->stock, 'activo' => (bool) $premio->activo]) }}" onclick="editarPremio(this)">Editar</button>
+                        <button type="button" class="btn btn-secondary btn-sm btn-editar" data-premio="{{ json_encode(['id' => $premio->id_premio, 'nombre' => $premio->nombre, 'descripcion' => $premio->descripcion, 'costo_puntos' => $premio->costo_puntos, 'stock' => $premio->stock, 'activo' => (bool) $premio->activo]) }}" onclick="editarPremio(this)">Editar</button>
                       @endcan
                       @if ($premio->activo)
                         @can('permiso', ['rewards.manage'])
                           <form method="POST" action="{{ route('gamificacion.premios.destroy', $premio->id_premio) }}" style="display:inline;" onsubmit="return confirm('¿Desactivar este premio?')">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="btn btn-secondary btn-sm">Desactivar</button>
+                            <button type="submit" class="btn btn-secondary btn-sm btn-cancelar">Desactivar</button>
                           </form>
                         @endcan
                       @endif
@@ -268,7 +268,7 @@
                   </select>
                 </div>
                 <div style="align-self:end;">
-                  <button type="submit" class="btn btn-primary">Registrar canje</button>
+                  <button type="submit" class="btn btn-primary btn-registrar">Registrar canje</button>
                 </div>
               </form>
             @else
@@ -295,14 +295,14 @@
                           <form method="POST" action="{{ route('gamificacion.canjes.entregar', $canje->id_canje) }}" style="display:inline;">
                             @csrf
                             @method('PATCH')
-                            <button type="submit" class="btn btn-secondary btn-sm">Marcar entregado</button>
+                            <button type="submit" class="btn btn-secondary btn-sm btn-completar">Marcar entregado</button>
                           </form>
                         @endcan
                         @can('permiso', ['rewards.manage'])
                           <form method="POST" action="{{ route('gamificacion.canjes.cancelar', $canje->id_canje) }}" style="display:inline;" onsubmit="return confirm('¿Cancelar el canje y devolver los puntos?')">
                             @csrf
                             @method('PATCH')
-                            <button type="submit" class="btn btn-secondary btn-sm">Cancelar</button>
+                            <button type="submit" class="btn btn-secondary btn-sm btn-cancelar">Cancelar</button>
                           </form>
                         @endcan
                       @endif
@@ -355,7 +355,7 @@
                 <input id="penalizacion-motivo" name="motivo" maxlength="255">
               </div>
               <div style="align-self:end;">
-                <button type="submit" class="btn btn-primary">Registrar penalización</button>
+                <button type="submit" class="btn btn-primary btn-registrar">Registrar penalización</button>
               </div>
             </form>
           </div>
@@ -411,7 +411,7 @@
                         <form method="POST" action="{{ route('gamificacion.penalizaciones.anular', $penalizacion->id_penalizacion) }}" onsubmit="return confirm('¿Anular esta penalización y devolver los puntos?')">
                           @csrf
                           @method('PATCH')
-                          <button type="submit" class="btn btn-secondary btn-sm">Anular</button>
+                          <button type="submit" class="btn btn-secondary btn-sm btn-cancelar">Anular</button>
                         </form>
                       @endunless
                     </td>
@@ -449,7 +449,7 @@
                 </div>
                 <div class="form-group"><label for="diploma-descripcion">Descripción *</label><textarea id="diploma-descripcion" name="descripcion" maxlength="255" required rows="3"></textarea></div>
                 <div class="form-group"><label for="diploma-otorgado">Otorgado por</label><input id="diploma-otorgado" name="otorgado_por" maxlength="150" value="{{ config('iskali.institucion.firmas.0.nombre') }}"></div>
-                <div style="display:flex;justify-content:flex-end;gap:10px;"><button type="button" class="btn btn-secondary" onclick="document.getElementById('modal-diploma').style.display='none'">Cancelar</button><button type="submit" class="btn btn-primary">Emitir diploma</button></div>
+                <div style="display:flex;justify-content:flex-end;gap:10px;"><button type="button" class="btn btn-secondary btn-cancelar" onclick="document.getElementById('modal-diploma').style.display='none'">Cancelar</button><button type="submit" class="btn btn-primary btn-registrar">Emitir diploma</button></div>
               </form>
             </div>
           </div>
@@ -474,7 +474,7 @@
                 </div>
                 <div class="form-group"><label for="reconocimiento-voluntario-descripcion">Descripción *</label><textarea id="reconocimiento-voluntario-descripcion" name="descripcion" maxlength="255" required rows="3"></textarea></div>
                 <div class="form-group"><label for="reconocimiento-voluntario-otorgado">Otorgado por</label><input id="reconocimiento-voluntario-otorgado" name="otorgado_por" maxlength="150" value="{{ config('iskali.institucion.firmas.0.nombre') }}"></div>
-                <div style="display:flex;justify-content:flex-end;gap:10px;"><button type="button" class="btn btn-secondary" onclick="document.getElementById('modal-reconocer-voluntario').style.display='none'">Cancelar</button><button type="submit" class="btn btn-primary">Reconocer</button></div>
+                <div style="display:flex;justify-content:flex-end;gap:10px;"><button type="button" class="btn btn-secondary btn-cancelar" onclick="document.getElementById('modal-reconocer-voluntario').style.display='none'">Cancelar</button><button type="submit" class="btn btn-primary btn-aprobar">Reconocer</button></div>
               </form>
             </div>
           </div>
@@ -486,7 +486,7 @@
         <div class="card">
           <div class="card-header">
             <h3>Campamentos</h3>
-            <button type="button" class="btn btn-primary" onclick="abrirModalCampamento()">Nuevo campamento</button>
+            <button type="button" class="btn btn-primary btn-registrar" onclick="abrirModalCampamento()">Nuevo campamento</button>
           </div>
           <div style="overflow-x:auto;">
             <table>
@@ -502,8 +502,8 @@
                     <td>{{ ucfirst($campamento->estado) }}</td>
                     <td>{{ $campamento->total_calificados }}</td>
                     <td style="white-space:nowrap;">
-                      <button type="button" class="btn btn-secondary btn-sm" data-campamento="{{ json_encode(['id' => $campamento->id_campamento, 'nombre' => $campamento->nombre, 'descripcion' => $campamento->descripcion, 'fecha_inicio' => $campamento->fecha_inicio, 'fecha_fin' => $campamento->fecha_fin, 'zona' => $campamento->zona, 'cupo' => $campamento->cupo, 'umbral_puntos' => $campamento->umbral_puntos, 'estado' => $campamento->estado]) }}" data-voluntarios="{{ json_encode($campamento->voluntarios_que_califican) }}" onclick="verCampamento(this)">Ver</button>
-                      <button type="button" class="btn btn-secondary btn-sm" data-campamento="{{ json_encode(['id' => $campamento->id_campamento, 'nombre' => $campamento->nombre, 'descripcion' => $campamento->descripcion, 'fecha_inicio' => $campamento->fecha_inicio, 'fecha_fin' => $campamento->fecha_fin, 'zona' => $campamento->zona, 'cupo' => $campamento->cupo, 'umbral_puntos' => $campamento->umbral_puntos, 'estado' => $campamento->estado]) }}" onclick="editarCampamento(this)">Editar</button>
+                      <button type="button" class="btn btn-secondary btn-sm btn-ver" data-campamento="{{ json_encode(['id' => $campamento->id_campamento, 'nombre' => $campamento->nombre, 'descripcion' => $campamento->descripcion, 'fecha_inicio' => $campamento->fecha_inicio, 'fecha_fin' => $campamento->fecha_fin, 'zona' => $campamento->zona, 'cupo' => $campamento->cupo, 'umbral_puntos' => $campamento->umbral_puntos, 'estado' => $campamento->estado]) }}" data-voluntarios="{{ json_encode($campamento->voluntarios_que_califican) }}" onclick="verCampamento(this)">Ver</button>
+                      <button type="button" class="btn btn-secondary btn-sm btn-editar" data-campamento="{{ json_encode(['id' => $campamento->id_campamento, 'nombre' => $campamento->nombre, 'descripcion' => $campamento->descripcion, 'fecha_inicio' => $campamento->fecha_inicio, 'fecha_fin' => $campamento->fecha_fin, 'zona' => $campamento->zona, 'cupo' => $campamento->cupo, 'umbral_puntos' => $campamento->umbral_puntos, 'estado' => $campamento->estado]) }}" onclick="editarCampamento(this)">Editar</button>
                     </td>
                   </tr>
                 @empty
@@ -554,8 +554,8 @@
           Activo
         </label>
         <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
-          <button type="button" class="btn btn-secondary" onclick="cerrarModalPremio()">Cancelar</button>
-          <button type="submit" class="btn btn-primary">Guardar premio</button>
+          <button type="button" class="btn btn-secondary btn-cancelar" onclick="cerrarModalPremio()">Cancelar</button>
+          <button type="submit" class="btn btn-primary btn-registrar">Guardar premio</button>
         </div>
       </form>
     </div>
@@ -617,8 +617,8 @@
           </div>
         </div>
         <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
-          <button type="button" class="btn btn-secondary" onclick="cerrarModalCampamento()">Cancelar</button>
-          <button type="submit" class="btn btn-primary">Guardar campamento</button>
+          <button type="button" class="btn btn-secondary btn-cancelar" onclick="cerrarModalCampamento()">Cancelar</button>
+          <button type="submit" class="btn btn-primary btn-registrar">Guardar campamento</button>
         </div>
       </form>
     </div>

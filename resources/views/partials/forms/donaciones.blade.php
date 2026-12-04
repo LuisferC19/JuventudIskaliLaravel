@@ -87,8 +87,8 @@
               </div>
             </div>
             <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:24px;">
-              <a href="{{ route('donaciones.index') }}" class="btn btn-secondary">Cancelar</a>
-              <button type="submit" class="btn btn-primary">{{ $modoEdicion ? 'Guardar cambios' : 'Registrar donación' }}</button>
+              <a href="{{ route('donaciones.index') }}" class="btn btn-secondary btn-cancelar">Cancelar</a>
+              <button type="submit" class="btn btn-primary {{ $modoEdicion ? 'btn-editar' : 'btn-registrar' }}">{{ $modoEdicion ? 'Guardar cambios' : 'Registrar donación' }}</button>
             </div>
           </form>
         </div>

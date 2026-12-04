@@ -197,10 +197,11 @@
             <!-- Botones -->
             <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:8px;">
               <a href="{{ route('beneficiarios.index') }}"
+                 class="btn btn-cancelar"
                  style="padding:10px 24px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);font-size:14px;font-weight:500;text-decoration:none;">
                 Cancelar
               </a>
-              <button type="submit" class="btn btn-primary" style="padding:10px 28px;">
+              <button type="submit" class="btn btn-primary btn-editar" style="padding:10px 28px;">
                 Actualizar beneficiario              </button>
             </div>
 

@@ -13,14 +13,14 @@
 <div style="display:flex;width:100%;">
   <div class="main">
     @include('partials.topbar')
-    <div class="content">
+    <div class="content planning-page">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.1rem;flex-wrap:wrap;gap:12px;">
         <div>
-          <h2 style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--text);margin:0 0 4px;">Planning &amp; Actividades</h2>
-          <p style="font-size:12.5px;color:var(--muted);margin:0;">{{ $fechaCalendario->locale('es')->isoFormat('MMMM YYYY') }} — gestión de actividades por zona</p>
+          <h2 class="planning-page-title" style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--text);margin:0 0 4px;">Planning &amp; Actividades</h2>
+          <p class="planning-page-subtitle" style="font-size:12.5px;color:var(--muted);margin:0;">{{ $fechaCalendario->locale('es')->isoFormat('MMMM YYYY') }} — gestión de actividades por zona</p>
         </div>
         @can('permiso', ['planning', 'crear'])
-          <button class="btn btn-primary" type="button" onclick="abrirModal()">
+          <button class="btn btn-primary btn-registrar" type="button" onclick="abrirModal()">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             Nueva actividad
           </button>
@@ -34,12 +34,12 @@
         <div class="kpi danger"><div class="kpi-label">Tlaxcala</div><div class="kpi-value">{{ $actividadesTlaxcala }}</div><div class="kpi-sub">actividades</div></div>
       </div>
 
-      <div style="display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start;">
+      <div class="planning-layout" style="display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start;">
         <div class="card" style="overflow:hidden;">
           <div class="card-header">
             <div style="display:flex;align-items:center;gap:12px;">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0aafa0" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-              <span style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:#1a2e2c;">{{ $fechaCalendario->locale('es')->isoFormat('MMMM YYYY') }}</span>
+              <span class="planning-calendar-title" style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:#1a2e2c;">{{ $fechaCalendario->locale('es')->isoFormat('MMMM YYYY') }}</span>
             </div>
             <div style="display:flex;gap:6px;">
               <a class="btn btn-secondary" href="{{ route('planning.index', ['mes' => $fechaCalendario->copy()->subMonth()->month, 'anio' => $fechaCalendario->copy()->subMonth()->year]) }}" aria-label="Mes anterior">‹</a>
@@ -51,7 +51,7 @@
           <div style="padding:16px 18px;">
             <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:6px;">
               @foreach (['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'] as $diaNombre)
-                <div style="text-align:center;font-size:10.5px;font-weight:700;color:#5a8a84;text-transform:uppercase;letter-spacing:.06em;padding:6px 0;">{{ $diaNombre }}</div>
+                <div class="planning-weekday" style="text-align:center;font-size:10.5px;font-weight:700;color:#5a8a84;text-transform:uppercase;letter-spacing:.06em;padding:6px 0;">{{ $diaNombre }}</div>
               @endforeach
             </div>
             <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;">
@@ -60,13 +60,13 @@
               @endfor
               @for ($dia = 1; $dia <= $diasMes; $dia++)
                 @php($eventosDia = $actividadesPorDia->get($dia, collect()))
-                <div style="min-height:72px;border-radius:10px;padding:7px;border:1px solid {{ $fechaCalendario->isSameDay(now()) && $dia === now()->day ? '#0aafa0' : '#f0fdfa' }};background:#fafffe;">
-                  <div style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:#1a2e2c;margin-bottom:4px;">{{ $dia }}</div>
+                <div class="planning-day" style="min-height:72px;border-radius:10px;padding:7px;border:1px solid {{ $fechaCalendario->isSameDay(now()) && $dia === now()->day ? '#0aafa0' : '#f0fdfa' }};background:#fafffe;">
+                  <div class="planning-day-number" style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:#1a2e2c;margin-bottom:4px;">{{ $dia }}</div>
                   @foreach ($eventosDia->take(2) as $evento)
-                    <div title="{{ $evento->titulo }}" style="font-size:10px;color:#087a70;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ $evento->titulo }}</div>
+                    <div class="planning-day-event" title="{{ $evento->titulo }}" style="font-size:10px;color:#087a70;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ $evento->titulo }}</div>
                   @endforeach
                   @if ($eventosDia->count() > 2)
-                    <div style="font-size:9px;color:#5a8a84;">+{{ $eventosDia->count() - 2 }} más</div>
+                    <div class="planning-day-count" style="font-size:9px;color:#5a8a84;">+{{ $eventosDia->count() - 2 }} más</div>
                   @endif
                 </div>
               @endfor
@@ -80,21 +80,21 @@
             @forelse ($actividades as $actividad)
               <article style="padding:12px 0;border-bottom:1px solid var(--border,#d0ecea);">
                 <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
-                  <strong style="font-size:13px;">{{ $actividad->titulo }}</strong>
+                  <strong class="planning-activity-title" style="font-size:13px;">{{ $actividad->titulo }}</strong>
                   <span class="badge {{ $estadoColor[$actividad->estado] ?? 'badge-gray' }}">{{ str_replace('_', ' ', ucfirst($actividad->estado)) }}</span>
                 </div>
-                <div style="font-size:11px;color:var(--muted);margin-top:5px;">
+                <div class="planning-activity-meta" style="font-size:11px;color:var(--muted);margin-top:5px;">
                   {{ \Illuminate\Support\Carbon::parse($actividad->fecha_inicio)->format('d/m/Y H:i') }} · {{ str_replace('_', ' ', ucfirst($actividad->zona)) }}
                 </div>
-                <div style="font-size:11px;color:var(--muted);margin-top:5px;">{{ $actividad->puntos }} pts</div>
-                <div style="font-size:11px;color:var(--muted);margin-top:5px;">Inscritos: {{ $actividad->inscritos }}</div>
+                <div class="planning-activity-meta" style="font-size:11px;color:var(--muted);margin-top:5px;">{{ $actividad->puntos }} pts</div>
+                <div class="planning-activity-meta" style="font-size:11px;color:var(--muted);margin-top:5px;">Inscritos: {{ $actividad->inscritos }}</div>
                 @if ($actividad->descripcion)
-                  <p style="font-size:12px;margin:7px 0;color:var(--muted);">{{ $actividad->descripcion }}</p>
+                  <p class="planning-activity-description" style="font-size:12px;margin:7px 0;color:var(--muted);">{{ $actividad->descripcion }}</p>
                 @endif
-                <div style="font-size:11px;color:var(--muted);">{{ trim(($actividad->responsable_nombre ?? '').' '.($actividad->responsable_apellido ?? '')) }}</div>
+                <div class="planning-activity-meta" style="font-size:11px;color:var(--muted);">{{ trim(($actividad->responsable_nombre ?? '').' '.($actividad->responsable_apellido ?? '')) }}</div>
                 <div style="display:flex;gap:6px;margin-top:8px;">
                   @can('permiso', ['planning', 'editar'])
-                    <button class="btn btn-secondary btn-sm" type="button"
+                    <button class="btn btn-secondary btn-sm btn-editar" type="button"
                       data-actividad="{{ json_encode([
                         'id' => $actividad->id_actividad,
                         'titulo' => $actividad->titulo,
@@ -111,7 +111,7 @@
                     <form method="POST" action="{{ route('planning.destroy', $actividad->id_actividad) }}" onsubmit="return confirm('¿Eliminar esta actividad?')">
                       @csrf
                       @method('DELETE')
-                      <button class="btn btn-secondary btn-sm" type="submit">Eliminar</button>
+                      <button class="btn btn-secondary btn-sm btn-eliminar" type="submit">Eliminar</button>
                     </form>
                   @endcan
                 </div>
@@ -134,12 +134,12 @@
   </div>
 </div>
 
-<div id="modal-actividad" class="modal" style="display:none;position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;">
+<div id="modal-actividad" class="modal activity-modal" style="display:none;position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;">
   <div onclick="cerrarModal()" style="position:absolute;inset:0;background:rgba(10,30,28,.45);backdrop-filter:blur(4px);"></div>
-  <div class="modal-content" style="position:relative;width:min(620px,calc(100% - 28px));max-height:90vh;overflow:auto;">
+  <div class="modal-content activity-modal-dialog" style="position:relative;width:min(620px,calc(100% - 28px));max-height:90vh;overflow:auto;">
     <div class="modal-header">
       <h3 id="titulo-modal-actividad">Nueva actividad</h3>
-      <button type="button" class="modal-close" onclick="cerrarModal()" aria-label="Cerrar">×</button>
+      <button type="button" class="modal-close activity-modal-close" onclick="cerrarModal()" aria-label="Cerrar">×</button>
     </div>
     <div class="modal-body">
       <form id="form-actividad" method="POST" action="{{ route('planning.store') }}">
@@ -154,7 +154,7 @@
           <label for="actividad-descripcion">Descripción</label>
           <textarea id="actividad-descripcion" name="descripcion" rows="3"></textarea>
         </div>
-        <div class="form-grid">
+        <div class="form-grid activity-form-grid">
           <div class="form-group"><label for="actividad-inicio">Fecha y hora de inicio *</label><input id="actividad-inicio" type="datetime-local" name="fecha_inicio" required></div>
           <div class="form-group"><label for="actividad-fin">Fecha y hora de fin *</label><input id="actividad-fin" type="datetime-local" name="fecha_fin" required></div>
           <div class="form-group">
@@ -174,9 +174,9 @@
             <input id="actividad-puntos" type="number" name="puntos" min="5" max="20" step="1" required value="5">
           </div>
         </div>
-        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
-          <button type="button" class="btn btn-secondary" onclick="cerrarModal()">Cancelar</button>
-          <button type="submit" class="btn btn-primary">Guardar actividad</button>
+        <div class="activity-form-actions" style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
+          <button type="button" class="btn btn-secondary btn-cancelar" onclick="cerrarModal()">Cancelar</button>
+          <button type="submit" class="btn btn-primary btn-registrar">Guardar actividad</button>
         </div>
       </form>
     </div>

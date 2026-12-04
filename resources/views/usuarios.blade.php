@@ -55,7 +55,7 @@
               oninput="filtrarTabla(this,'tabla-usuarios')"
             >
             @can('permiso', ['usuarios', 'crear'])
-              <button class="btn btn-primary btn-icon" type="button" onclick="openModal('modal-crear-usuario')">
+              <button class="btn btn-primary btn-icon btn-registrar" type="button" onclick="openModal('modal-crear-usuario')">
              <img src="{{ asset('iconos/Nuevo.png') }}" alt="Nuevo" style="width:16px;height:16px;">
               Nuevo Usuario
               </button>
@@ -111,13 +111,13 @@
                   <td style="padding:12px 16px;font-size:12px;color:var(--muted,#999);">{{ $usuario->created_at ? \Illuminate\Support\Carbon::parse($usuario->created_at)->format('d/m/Y') : '—' }}</td>
                   <td style="padding:12px 16px;text-align:center;white-space:nowrap;">
                     @can('permiso', ['usuarios', 'editar'])
-                      <a class="btn btn-secondary btn-sm" href="{{ route('usuarios.edit', $usuario->id_usuario) }}">Editar</a>
+                      <a class="btn btn-secondary btn-sm btn-editar" href="{{ route('usuarios.edit', $usuario->id_usuario) }}">Editar</a>
                     @endcan
                     @can('permiso', ['users.approve'])
                       @if ($usuario->estatus === 'PENDIENTE')
                         <form method="POST" action="{{ route('usuarios.aprobar', $usuario->id_usuario) }}" style="display:inline;">
                           @csrf
-                          <button class="btn btn-secondary btn-sm" type="submit">Aprobar</button>
+                          <button class="btn btn-secondary btn-sm btn-aprobar" type="submit">Aprobar</button>
                         </form>
                       @endif
                     @endcan
@@ -125,7 +125,7 @@
                       @if ($usuario->estatus === 'BLOQUEADO')
                         <form method="POST" action="{{ route('usuarios.desbloquear', $usuario->id_usuario) }}" style="display:inline;">
                           @csrf
-                          <button class="btn btn-secondary btn-sm" type="submit">Desbloquear</button>
+                          <button class="btn btn-secondary btn-sm btn-aprobar" type="submit">Desbloquear</button>
                         </form>
                       @endif
                     @endcan
@@ -134,7 +134,7 @@
                         <form method="POST" action="{{ route('usuarios.destroy', $usuario->id_usuario) }}" style="display:inline;" onsubmit="return confirm('¿Eliminar este usuario?');">
                           @csrf
                           @method('DELETE')
-                          <button class="btn btn-secondary btn-sm" type="submit">Eliminar</button>
+                          <button class="btn btn-secondary btn-sm btn-eliminar" type="submit">Eliminar</button>
                         </form>
                       @endif
                     @endcan
@@ -309,10 +309,10 @@
       </div><!-- /modal-body -->
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-crear-usuario')">
+        <button type="button" class="btn btn-secondary btn-cancelar" onclick="closeModal('modal-crear-usuario')">
           Cancelar
         </button>
-        <button type="submit" class="btn btn-primary">
+        <button type="submit" class="btn btn-primary btn-registrar">
           <img src="{{ asset('iconos/aprobado_carpeta.png') }}" alt="Guardar" style="width:16px;height:16px;">
           Guardar Usuario
         </button>

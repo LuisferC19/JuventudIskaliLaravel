@@ -56,7 +56,7 @@
           <div class="toolbar">
             <input type="text" class="search-input" placeholder="Buscar donador..." oninput="filtrarTabla(this,'tabla-donadores')">
                           @can('permiso', ['donadores', 'crear'])
-                            <a href="{{ route('donadores.create') }}" class="btn btn-primary">+ Nuevo donador</a>
+                            <a href="{{ route('donadores.create') }}" class="btn btn-primary btn-registrar">+ Nuevo donador</a>
                           @endcan
                       </div>
         </div>
@@ -102,13 +102,13 @@
               <td>{{ $activo ? 'Sí' : 'No' }}</td>
               <td style="white-space:nowrap;">
                 @can('permiso', ['donadores', 'editar'])
-                  <a class="btn btn-secondary btn-sm" href="{{ route('donadores.edit', data_get($donador, 'id_donador')) }}">Editar</a>
+                  <a class="btn btn-secondary btn-sm btn-editar" href="{{ route('donadores.edit', data_get($donador, 'id_donador')) }}">Editar</a>
                 @endcan
                 @can('permiso', ['donadores', 'eliminar'])
                   <form method="POST" action="{{ route('donadores.destroy', data_get($donador, 'id_donador')) }}" style="display:inline;" onsubmit="return confirm('¿Eliminar este donador?');">
                     @csrf
                     @method('DELETE')
-                    <button class="btn btn-secondary btn-sm" type="submit">Eliminar</button>
+                    <button class="btn btn-secondary btn-sm btn-eliminar" type="submit">Eliminar</button>
                   </form>
                 @endcan
               </td>

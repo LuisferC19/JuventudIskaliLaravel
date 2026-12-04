@@ -58,8 +58,8 @@
             </div>
           </div>
           <div style="display:flex;gap:10px;margin-top:20px;">
-            <button class="btn btn-primary" type="submit">{{ ($modoEdicion ?? false) ? 'Guardar cambios' : 'Registrar voluntario' }}</button>
-            <a class="btn btn-secondary" href="{{ route('voluntarios.index') }}">Cancelar</a>
+            <button class="btn btn-primary {{ ($modoEdicion ?? false) ? 'btn-editar' : 'btn-registrar' }}" type="submit">{{ ($modoEdicion ?? false) ? 'Guardar cambios' : 'Registrar voluntario' }}</button>
+            <a class="btn btn-secondary btn-cancelar" href="{{ route('voluntarios.index') }}">Cancelar</a>
           </div>
         </form>
       </div>

@@ -55,8 +55,8 @@
               </div>
             </div>
             <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:24px;">
-              <a href="{{ route('campanas.index') }}" class="btn btn-secondary">Cancelar</a>
-              <button type="submit" class="btn btn-primary">{{ $modoEdicion ? 'Actualizar campaña' : 'Guardar campaña' }}</button>
+              <a href="{{ route('campanas.index') }}" class="btn btn-secondary btn-cancelar">Cancelar</a>
+              <button type="submit" class="btn btn-primary {{ $modoEdicion ? 'btn-editar' : 'btn-registrar' }}">{{ $modoEdicion ? 'Actualizar campaña' : 'Guardar campaña' }}</button>
             </div>
           </form>
         </div>

@@ -183,7 +183,7 @@
                  class="btn btn-secondary">
                 ← Volver a la Lista
               </a>
-              <button type="submit" class="btn btn-primary">
+              <button type="submit" class="btn btn-primary btn-editar">
                 <img src="{{ asset('iconos/aprobado_carpeta.png') }}" alt="Guardar" style="width:16px;height:16px;">
                 Guardar Cambios              </button>
             </div>

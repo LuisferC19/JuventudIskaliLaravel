@@ -15,7 +15,7 @@
         @if ($errors->any())
           <div class="alert alert-danger" role="alert">Revisa los campos marcados y vuelve a intentarlo.</div>
         @endif
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="activity-create-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
           <div style="grid-column:1/-1;">
             <label for="titulo">Título *</label>
             <input id="titulo" name="titulo" type="text" maxlength="150" required value="{{ old('titulo', $actividad->titulo) }}">
@@ -76,12 +76,12 @@
           </div>
         </div>
         <div style="display:flex;justify-content:space-between;gap:10px;margin-top:20px;">
-          <a class="btn btn-secondary" href="{{ route('planning.index') }}">Cancelar</a>
+          <a class="btn btn-secondary btn-cancelar" href="{{ route('planning.index') }}">Cancelar</a>
           <div style="display:flex;gap:8px;">
             @if ($actividad->exists)
-              <button class="btn btn-danger" type="submit" form="eliminar-actividad">Eliminar</button>
+              <button class="btn btn-danger btn-eliminar" type="submit" form="eliminar-actividad">Eliminar</button>
             @endif
-            <button class="btn btn-primary" type="submit">{{ $actividad->exists ? 'Guardar cambios' : 'Crear actividad' }}</button>
+            <button class="btn btn-primary {{ $actividad->exists ? 'btn-editar' : 'btn-registrar' }}" type="submit">{{ $actividad->exists ? 'Guardar cambios' : 'Crear actividad' }}</button>
           </div>
         </div>
       </form>

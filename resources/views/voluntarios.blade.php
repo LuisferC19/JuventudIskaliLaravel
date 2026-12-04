@@ -15,7 +15,7 @@
           <div class="toolbar">
             <input type="text" class="search-input" placeholder="Buscar voluntario..." oninput="filtrarTabla(this,'tabla-voluntarios')">
             @can('permiso', ['voluntarios', 'crear'])
-              <a class="btn btn-primary" href="{{ route('voluntarios.create') }}">+ Nuevo voluntario</a>
+              <a class="btn btn-primary btn-registrar" href="{{ route('voluntarios.create') }}">+ Nuevo voluntario</a>
             @endcan
           </div>
         </div>
@@ -24,7 +24,7 @@
           <input type="hidden" name="id_actividad" id="actividad-pin">
           <label for="pin-asistencia">Registrar por PIN</label>
           <input id="pin-asistencia" name="pin" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" minlength="6" autocomplete="one-time-code" placeholder="000 000" required autofocus>
-          <button class="btn btn-primary" type="submit">Registrar asistencia</button>
+          <button class="btn btn-primary btn-registrar" type="submit">Registrar asistencia</button>
         </form>
         <div style="overflow-x:auto;">
           <table id="tabla-voluntarios">
@@ -42,10 +42,10 @@
                   <td><span class="badge {{ $voluntario->activo ? 'badge-green' : 'badge-gray' }}">{{ $voluntario->activo ? 'Sí' : 'No' }}</span></td>
                   <td>
                     @can('permiso', ['voluntarios', 'ver'])
-                      <a class="btn btn-secondary btn-sm" href="{{ route('voluntarios.tarjeta', $voluntario->id_voluntario) }}" target="_blank">Tarjeta</a>
+                      <a class="btn btn-secondary btn-sm btn-ver" href="{{ route('voluntarios.tarjeta', $voluntario->id_voluntario) }}" target="_blank">Tarjeta</a>
                     @endcan
                     @can('permiso', ['voluntarios', 'editar'])
-                      <a class="btn btn-secondary btn-sm" href="{{ route('voluntarios.edit', $voluntario->id_voluntario) }}">Editar</a>
+                      <a class="btn btn-secondary btn-sm btn-editar" href="{{ route('voluntarios.edit', $voluntario->id_voluntario) }}">Editar</a>
                     @endcan
                   </td>
                 </tr>
@@ -178,7 +178,7 @@ async function cargarVoluntariosActividad(idActividad) {
       const fila = document.createElement('tr');
       const estado = asistencia.presente ? '<span class="badge badge-green">Presente</span>' : '<span class="badge badge-gray">Ausente</span>';
       const metodo = asistencia.metodo === 'qr' ? '<span class="badge badge-blue">QR</span>' : asistencia.metodo === 'pin' ? '<span class="badge badge-amber">PIN</span>' : asistencia.metodo === 'manual' ? '<span class="badge badge-amber">Manual</span>' : '—';
-      const accion = asistencia.presente ? '—' : `<button class="btn btn-secondary btn-sm" type="button" onclick="registrarAsistenciaManual(${asistencia.id_voluntario}, ${idActividad})">Registrar</button>`;
+      const accion = asistencia.presente ? '—' : `<button class="btn btn-secondary btn-sm btn-registrar" type="button" onclick="registrarAsistenciaManual(${asistencia.id_voluntario}, ${idActividad})">Registrar</button>`;
       fila.innerHTML = `<td>${asistencia.id_asistencia ?? '—'}</td><td>${textoSeguro(asistencia.nombre_voluntario)}</td><td>${textoSeguro(asistencia.zona_asignada)}</td><td>${estado}</td><td>${metodo}</td><td>${accion}</td>`;
       tbody.appendChild(fila);
     });

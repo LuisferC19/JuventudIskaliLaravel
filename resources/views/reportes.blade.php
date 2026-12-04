@@ -46,7 +46,7 @@
         <input type="hidden" id="formato-reporte" name="formato" value="pdf">
         <div style="display:flex;gap:10px;margin-top:16px;">
           <button type="submit" class="btn btn-primary" onclick="document.getElementById('formato-reporte').value='pdf'">Descargar PDF</button>
-          <button type="submit" class="btn btn-secondary" onclick="document.getElementById('formato-reporte').value='html'">Ver en pantalla</button>
+          <button type="submit" class="btn btn-secondary btn-ver" onclick="document.getElementById('formato-reporte').value='html'">Ver en pantalla</button>
         </div>
       </form>
     </div>

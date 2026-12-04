@@ -33,7 +33,7 @@
               @endforeach
             </select>
             @if (usuarioPuede('campanas', 'crear'))
-              <a class="btn btn-primary" href="{{ route('campanas.create') }}">+ Nueva campaña</a>
+              <a class="btn btn-primary btn-registrar" href="{{ route('campanas.create') }}">+ Nueva campaña</a>
             @endif
           </div>
         </div>
@@ -80,7 +80,7 @@
                 <td>{{ trim(($campana->creador->nombre ?? '') . ' ' . ($campana->creador->apellido ?? '')) ?: '—' }}</td>
                 <td>
                   @if (usuarioPuede('campanas', 'editar'))
-                    <a class="btn btn-secondary btn-sm" href="{{ route('campanas.edit', $campana->id_campana) }}">Editar</a>
+                    <a class="btn btn-secondary btn-sm btn-editar" href="{{ route('campanas.edit', $campana->id_campana) }}">Editar</a>
                     @if ($transiciones)
                       <form method="POST" action="{{ route('campanas.cambiarEstado', $campana->id_campana) }}" style="display:inline-flex;gap:4px;align-items:center;">
                         @csrf
@@ -89,7 +89,7 @@
                             <option value="{{ $transicion }}">{{ ucfirst($transicion) }}</option>
                           @endforeach
                         </select>
-                        <button type="submit" class="btn btn-secondary btn-sm">Cambiar estado</button>
+                        <button type="submit" class="btn btn-secondary btn-sm btn-editar">Cambiar estado</button>
                       </form>
                     @endif
                   @endif
@@ -97,7 +97,7 @@
                     <form method="POST" action="{{ route('campanas.destroy', $campana->id_campana) }}" style="display:inline;" onsubmit="return confirm('¿Eliminar esta campaña en borrador?')">
                       @csrf
                       @method('DELETE')
-                      <button type="submit" class="btn btn-secondary btn-sm">Eliminar</button>
+                      <button type="submit" class="btn btn-secondary btn-sm btn-eliminar">Eliminar</button>
                     </form>
                   @endif
                 </td>

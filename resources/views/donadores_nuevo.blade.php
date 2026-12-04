@@ -220,11 +220,12 @@
             <!-- Botones -->
             <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:8px;">
               <a href="{{ route('donadores.index') }}"
+                 class="btn btn-cancelar"
                  style="padding:10px 24px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);font-size:14px;font-weight:500;text-decoration:none;transition:all .2s;"
                  onmouseover="this.style.borderColor='#888'" onmouseout="this.style.borderColor='var(--border)'">
                 Cancelar
               </a>
-              <button type="submit" class="btn btn-primary" style="padding:10px 28px;">
+              <button type="submit" class="btn btn-primary btn-registrar" style="padding:10px 28px;">
                 Guardar donador              </button>
             </div>
 

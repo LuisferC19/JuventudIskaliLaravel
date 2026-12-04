@@ -29,7 +29,7 @@
           @if ($noLeidas > 0)
             <form method="POST" action="{{ route('notificaciones.leer-todas') }}">
               @csrf
-              <button class="btn btn-secondary" type="submit">Marcar todas como leídas</button>
+              <button class="btn btn-secondary btn-completar" type="submit">Marcar todas como leídas</button>
             </form>
           @endif
           @endcan
@@ -67,7 +67,7 @@
                       @can('permiso', ['notificaciones', 'editar'])
                       <form method="POST" action="{{ route('notificaciones.leer', $notificacion->id_notificacion) }}">
                         @csrf
-                        <button class="btn btn-xs btn-secondary" type="submit">Marcar leída</button>
+                        <button class="btn btn-xs btn-secondary btn-completar" type="submit">Marcar leída</button>
                       </form>
                       @else
                         <span style="font-size:11px;color:var(--muted);">—</span>

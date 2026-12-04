@@ -1,13 +1,12 @@
-<table>
+<div class="inventory-table-scroll">
+<table class="inventory-movements-table">
   <thead>
     <tr>
       <th>Movimiento</th>
       <th>Tipo de bien</th>
       <th>Cantidad</th>
-      <th>Anterior</th>
-      <th>Posterior</th>
-      <th>Referencia</th>
-      <th>Motivo</th>
+      <th>Anterior → Posterior</th>
+      <th>Referencia / motivo</th>
       <th>Usuario</th>
       <th>Fecha</th>
       @if ($historial && usuarioPuede('inventario', 'editar'))
@@ -17,17 +16,36 @@
   </thead>
   <tbody>
     @forelse ($movimientos as $movimiento)
+      @php
+        $tipoMovimiento = strtolower((string) $movimiento->tipo_movimiento);
+        $signoMovimiento = $tipoMovimiento === 'entrada' ? '+' : ($tipoMovimiento === 'salida' ? '−' : '');
+      @endphp
       <tr>
-        <td>{{ ucfirst($movimiento->tipo_movimiento) }}</td>
-        <td>{{ $movimiento->tipo_bien }}</td>
-        <td>{{ number_format((float) $movimiento->cantidad, 2) }} {{ $movimiento->unidad_medida }}</td>
-        <td>{{ number_format((float) $movimiento->cantidad_anterior, 2) }}</td>
-        <td>{{ number_format((float) $movimiento->cantidad_posterior, 2) }}</td>
         <td>
-          {{ ucfirst(str_replace('_', ' ', $movimiento->tipo_referencia)) }}
-          {{ $movimiento->id_referencia !== null ? '#' . $movimiento->id_referencia : '' }}
+          <span class="movement-type movement-type--{{ $tipoMovimiento }}">
+            @if ($tipoMovimiento === 'entrada')
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-7 7 7-7 7 7"/></svg>
+            @elseif ($tipoMovimiento === 'salida')
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m7-7-7 7-7-7"/></svg>
+            @else
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18m9-9H3"/></svg>
+            @endif
+            {{ ucfirst($tipoMovimiento) }}
+          </span>
         </td>
-        <td>{{ $movimiento->motivo ?: '—' }}</td>
+        <td>{{ $movimiento->tipo_bien }}</td>
+        <td><strong class="movement-quantity movement-quantity--{{ $tipoMovimiento }}">{{ $signoMovimiento }}{{ number_format(abs((float) $movimiento->cantidad), 2) }}</strong> {{ $movimiento->unidad_medida }}</td>
+        <td>
+          <span class="movement-balance">
+            {{ number_format((float) $movimiento->cantidad_anterior, 2) }}
+            <span aria-hidden="true">→</span>
+            {{ number_format((float) $movimiento->cantidad_posterior, 2) }}
+          </span>
+        </td>
+        <td>
+          <div class="movement-reference">{{ ucfirst(str_replace('_', ' ', $movimiento->tipo_referencia)) }}{{ $movimiento->id_referencia !== null ? ' #' . $movimiento->id_referencia : '' }}</div>
+          <div class="movement-motive">{{ $movimiento->motivo ?: '—' }}</div>
+        </td>
         <td>{{ $movimiento->usuario ?: '—' }}</td>
         <td>{{ $movimiento->fecha }}</td>
         @if ($historial && usuarioPuede('inventario', 'editar'))
@@ -44,7 +62,8 @@
         @endif
       </tr>
     @empty
-      <tr><td colspan="{{ $historial && usuarioPuede('inventario', 'editar') ? 10 : 9 }}" style="text-align:center;color:var(--muted);">No hay movimientos registrados.</td></tr>
+      <tr><td colspan="{{ $historial && usuarioPuede('inventario', 'editar') ? 8 : 7 }}" style="text-align:center;color:var(--muted);">No hay movimientos registrados.</td></tr>
     @endforelse
   </tbody>
 </table>
+</div>

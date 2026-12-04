@@ -24,7 +24,7 @@
               <option value="{{ $estado }}" @selected($filtroEstado === $estado)>{{ ucfirst($estado) }}</option>
             @endforeach
           </select></form>
-          @if (usuarioPuede('donaciones', 'crear'))<a class="btn btn-primary" href="{{ route('donaciones.create') }}">+ Nueva donación</a>@endif
+          @if (usuarioPuede('donaciones', 'crear'))<a class="btn btn-primary btn-registrar" href="{{ route('donaciones.create') }}">+ Nueva donación</a>@endif
         </div>
       </div>
       <table id="tabla-donaciones">
@@ -41,10 +41,10 @@
               <td>{{ trim($donacion->registrado_por) }}</td>
               <td><span class="badge {{ $donacion->estado === 'verificada' ? 'badge-green' : ($donacion->estado === 'rechazada' ? 'badge-red' : ($donacion->estado === 'recibida' ? 'badge-blue' : 'badge-amber')) }}">{{ ucfirst($donacion->estado) }}</span></td>
               <td style="white-space:nowrap;">
-                <a class="btn btn-secondary btn-sm" href="{{ url('/donaciones/'.$donacion->id_donacion) }}">Ver</a>
-                <a class="btn btn-secondary btn-sm" href="{{ route('donaciones.constancia', $donacion->id_donacion) }}">Constancia</a>
+                <a class="btn btn-secondary btn-sm btn-ver" href="{{ url('/donaciones/'.$donacion->id_donacion) }}">Ver</a>
+                <a class="btn btn-secondary btn-sm btn-comprobante" href="{{ route('donaciones.constancia', $donacion->id_donacion) }}">Constancia</a>
                 @if ($donacion->estado === 'pendiente' && usuarioPuede('donaciones', 'editar'))
-                  <a class="btn btn-secondary btn-sm" href="{{ route('donaciones.edit', $donacion->id_donacion) }}">Editar</a>
+                  <a class="btn btn-secondary btn-sm btn-editar" href="{{ route('donaciones.edit', $donacion->id_donacion) }}">Editar</a>
                 @endif
                 @if (usuarioPuede('donaciones', 'editar'))
                   @php
@@ -54,13 +54,13 @@
                     <form method="POST" action="{{ route('donaciones.cambiarEstado', $donacion->id_donacion) }}" style="display:inline;">
                       @csrf
                       <input type="hidden" name="estado" value="{{ $estadoSiguiente }}">
-                      <button class="btn btn-primary btn-sm" type="submit">{{ ucfirst($estadoSiguiente) }}</button>
+                      <button class="btn btn-primary btn-sm {{ $estadoSiguiente === 'verificada' ? 'btn-aprobar' : ($estadoSiguiente === 'rechazada' ? 'btn-cancelar' : 'btn-completar') }}" type="submit">{{ ucfirst($estadoSiguiente) }}</button>
                     </form>
                   @endforeach
                 @endif
                 @if ($donacion->estado === 'pendiente' && usuarioPuede('donaciones', 'eliminar'))
                   <form method="POST" action="{{ route('donaciones.destroy', $donacion->id_donacion) }}" style="display:inline;" onsubmit="return confirm('¿Eliminar esta donación pendiente?')">
-                    @csrf @method('DELETE')<button class="btn btn-secondary btn-sm" type="submit">Eliminar</button>
+                    @csrf @method('DELETE')<button class="btn btn-secondary btn-sm btn-eliminar" type="submit">Eliminar</button>
                   </form>
                 @endif
               </td>

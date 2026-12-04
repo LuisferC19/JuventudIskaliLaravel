@@ -47,7 +47,7 @@
           <div class="toolbar">
             <input type="text" class="search-input" placeholder="Buscar beneficiario..." oninput="filtrarTabla(this,'tabla-beneficiarios')">
                           @can('permiso', ['beneficiarios', 'crear'])
-                            <a href="{{ route('beneficiarios.create') }}" class="btn btn-primary">+ Registrar</a>
+                            <a href="{{ route('beneficiarios.create') }}" class="btn btn-primary btn-registrar">+ Registrar</a>
                           @endcan
                       </div>
         </div>
@@ -91,13 +91,13 @@
                 <td style="padding:12px;">{{ $creado ? \Illuminate\Support\Carbon::parse($creado)->format('d/m/Y') : '—' }}</td>
                 <td style="padding:12px;white-space:nowrap;">
                   @can('permiso', ['beneficiarios', 'editar'])
-                    <a class="btn btn-secondary btn-sm" href="{{ route('beneficiarios.edit', data_get($beneficiario, 'id_beneficiario')) }}">Editar</a>
+                    <a class="btn btn-secondary btn-sm btn-editar" href="{{ route('beneficiarios.edit', data_get($beneficiario, 'id_beneficiario')) }}">Editar</a>
                   @endcan
                   @can('permiso', ['beneficiarios', 'eliminar'])
                     <form method="POST" action="{{ route('beneficiarios.destroy', data_get($beneficiario, 'id_beneficiario')) }}" style="display:inline;" onsubmit="return confirm('¿Eliminar este beneficiario?');">
                       @csrf
                       @method('DELETE')
-                      <button class="btn btn-secondary btn-sm" type="submit">Eliminar</button>
+                      <button class="btn btn-secondary btn-sm btn-eliminar" type="submit">Eliminar</button>
                     </form>
                   @endcan
                 </td>
