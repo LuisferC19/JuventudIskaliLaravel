@@ -1,11 +1,3 @@
--- =====================================================================
--- Juventud Iskali | Base de datos completa v6 (Laravel 12 / MySQL 8)
--- Roles v6.0 (6 roles) + requerimientos matriz v5.0
--- Ejecutar con: mysql -u root < iskali_bd_completa.sql
--- ATENCION: BORRA la base `iskali` y la crea desde cero.
--- Contrasena de TODOS los usuarios de prueba: Iskali2026!
--- =====================================================================
-
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
@@ -13,9 +5,6 @@ DROP DATABASE IF EXISTS iskali;
 CREATE DATABASE iskali CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE iskali;
 
--- ---------------------------------------------------------------------
--- 1. TABLAS BASE DE LARAVEL (para que `php artisan migrate` no choque)
--- ---------------------------------------------------------------------
 CREATE TABLE migrations (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   migration VARCHAR(255) NOT NULL,
@@ -98,9 +87,6 @@ CREATE TABLE failed_jobs (
   failed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
--- ---------------------------------------------------------------------
--- 2. ROLES, PERMISOS Y USUARIOS (RF004, RF006, RF015)
--- ---------------------------------------------------------------------
 CREATE TABLE roles (
   id_rol INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   nombre VARCHAR(100) NOT NULL UNIQUE,
@@ -168,9 +154,6 @@ CREATE TABLE recuperacion_contrasena (
   CONSTRAINT fk_rec_usuario FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- ---------------------------------------------------------------------
--- 3. VOLUNTARIOS Y ACTIVIDADES (RF010, RF014)
--- ---------------------------------------------------------------------
 CREATE TABLE voluntarios (
   id_voluntario INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   id_usuario INT UNSIGNED NOT NULL UNIQUE,
@@ -193,7 +176,7 @@ CREATE TABLE actividades (
   fecha_inicio DATETIME NOT NULL,
   fecha_fin DATETIME NULL,
   zona VARCHAR(20) NOT NULL DEFAULT 'ambas' COMMENT 'san_martin | tlaxcala | ambas | otra',
-  estado VARCHAR(20) NOT NULL DEFAULT 'programada' COMMENT 'planeada | programada | en_proceso | completada | cancelada',
+  estado VARCHAR(20) NOT NULL DEFAULT 'planeada' COMMENT 'planeada | en_curso | completada | cancelada',
   puntos TINYINT UNSIGNED NOT NULL DEFAULT 5 COMMENT 'Puntos por asistir (5 a 20, RF014)',
   id_responsable INT UNSIGNED NULL,
   creado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -216,9 +199,63 @@ CREATE TABLE asistencia_voluntarios (
   CONSTRAINT fk_asis_actividad FOREIGN KEY (id_actividad) REFERENCES actividades(id_actividad) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- ---------------------------------------------------------------------
--- 4. CATALOGOS, BENEFICIARIOS E INVENTARIO (RF002, RF003, RF003B)
--- ---------------------------------------------------------------------
+CREATE TABLE bolsa_voluntario (
+  id_bolsa INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  id_voluntario INT UNSIGNED NOT NULL UNIQUE,
+  puntos_canjeables INT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Bolsa 1: se canjea por premios',
+  puntos_campamento INT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Bolsa 2: historico para campamentos (no baja con canjes)',
+  faltas_injustificadas TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  campamento_bloqueado TINYINT(1) NOT NULL DEFAULT 0,
+  updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_bolsa_voluntario FOREIGN KEY (id_voluntario) REFERENCES voluntarios(id_voluntario) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE cat_premios (
+  id_premio INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(100) NOT NULL,
+  descripcion VARCHAR(255) NULL,
+  costo_puntos INT UNSIGNED NOT NULL,
+  stock INT UNSIGNED NOT NULL DEFAULT 0,
+  imagen_url VARCHAR(255) NULL,
+  activo TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE canjes_premios (
+  id_canje INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  id_voluntario INT UNSIGNED NOT NULL,
+  id_premio INT UNSIGNED NOT NULL,
+  puntos_usados INT UNSIGNED NOT NULL,
+  estado VARCHAR(20) NOT NULL DEFAULT 'pendiente' COMMENT 'pendiente | entregado | cancelado',
+  fecha_solicitud DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  fecha_entrega DATETIME NULL,
+  id_usuario_registra INT UNSIGNED NULL,
+  observaciones VARCHAR(255) NULL,
+  INDEX idx_canje_estado (estado),
+  CONSTRAINT fk_canje_voluntario FOREIGN KEY (id_voluntario) REFERENCES voluntarios(id_voluntario),
+  CONSTRAINT fk_canje_premio FOREIGN KEY (id_premio) REFERENCES cat_premios(id_premio),
+  CONSTRAINT fk_canje_usuario FOREIGN KEY (id_usuario_registra) REFERENCES usuarios(id_usuario) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE movimientos_puntos (
+  id_movimiento_puntos INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  id_voluntario INT UNSIGNED NOT NULL,
+  tipo VARCHAR(20) NOT NULL COMMENT 'asistencia | canje | penalizacion | ajuste',
+  puntos_canjeables INT NOT NULL DEFAULT 0 COMMENT 'Cambio en Bolsa 1 (puede ser negativo)',
+  puntos_campamento INT NOT NULL DEFAULT 0 COMMENT 'Cambio en Bolsa 2 (puede ser negativo)',
+  id_actividad INT UNSIGNED NULL,
+  id_canje INT UNSIGNED NULL,
+  motivo VARCHAR(255) NULL,
+  id_usuario INT UNSIGNED NULL,
+  fecha DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_mov_actividad (id_voluntario, id_actividad, tipo),
+  INDEX idx_mov_voluntario (id_voluntario, fecha),
+  CONSTRAINT fk_movp_voluntario FOREIGN KEY (id_voluntario) REFERENCES voluntarios(id_voluntario) ON DELETE CASCADE,
+  CONSTRAINT fk_movp_actividad FOREIGN KEY (id_actividad) REFERENCES actividades(id_actividad) ON DELETE SET NULL,
+  CONSTRAINT fk_movp_canje FOREIGN KEY (id_canje) REFERENCES canjes_premios(id_canje) ON DELETE SET NULL,
+  CONSTRAINT fk_movp_usuario FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
 CREATE TABLE comunidades (
   id_comunidad INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   nombre VARCHAR(150) NOT NULL,
@@ -289,6 +326,7 @@ CREATE TABLE inventario (
   id_tipo_bien INT UNSIGNED NOT NULL UNIQUE,
   cantidad_total_recibida DECIMAL(12,2) NOT NULL DEFAULT 0,
   cantidad_total_entregada DECIMAL(12,2) NOT NULL DEFAULT 0,
+  cantidad_disponible DECIMAL(12,2) GENERATED ALWAYS AS (cantidad_total_recibida - cantidad_total_entregada) STORED,
   ultima_actualizacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   id_usuario_actualizador INT UNSIGNED NULL,
   CONSTRAINT fk_inv_bien FOREIGN KEY (id_tipo_bien) REFERENCES tipos_bien(id_tipo_bien),
@@ -312,10 +350,6 @@ CREATE TABLE movimientos_inventario (
   CONSTRAINT fk_mov_usuario FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
--- ---------------------------------------------------------------------
--- 5. GAMIFICACION DE DONADORES, CAMPANAS Y DONACIONES EN ESPECIE
---    (RF001, RF008, RF009B, RF011A)  -- SIN donaciones economicas
--- ---------------------------------------------------------------------
 CREATE TABLE niveles_gamificacion (
   id_nivel INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   nombre VARCHAR(50) NOT NULL,
@@ -367,7 +401,7 @@ CREATE TABLE donadores (
   id_donador INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   id_usuario INT UNSIGNED NULL UNIQUE COMMENT 'Cuenta del portal de donadores (rol donador)',
   id_nivel INT UNSIGNED NULL,
-  tipo_donante VARCHAR(20) NOT NULL COMMENT 'fisica | moral | grupo | anonimo',
+  tipo_donante VARCHAR(20) NOT NULL COMMENT 'persona | organizacion | grupo | anonimo',
   puntos_acumulados INT NOT NULL DEFAULT 0,
   email VARCHAR(150) NULL,
   telefono VARCHAR(20) NULL,
@@ -421,7 +455,7 @@ CREATE TABLE donaciones (
   id_campana INT UNSIGNED NULL,
   id_usuario_registrador INT UNSIGNED NULL,
   fecha_recepcion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  estado VARCHAR(20) NOT NULL DEFAULT 'recibida' COMMENT 'recibida | verificada | rechazada',
+  estado VARCHAR(20) NOT NULL DEFAULT 'pendiente' COMMENT 'pendiente | recibida | verificada | rechazada',
   evidencia_url VARCHAR(255) NULL,
   created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -458,9 +492,6 @@ CREATE TABLE reconocimientos (
   CONSTRAINT fk_recon_emisor FOREIGN KEY (id_usuario_emisor) REFERENCES usuarios(id_usuario) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
--- ---------------------------------------------------------------------
--- 6. ENTREGAS Y ASIGNACION DE VOLUNTARIOS (RF003)
--- ---------------------------------------------------------------------
 CREATE TABLE entregas (
   id_entrega INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   id_donacion INT UNSIGNED NOT NULL,
@@ -491,9 +522,6 @@ CREATE TABLE asignaciones_voluntario (
   CONSTRAINT fk_asig_asignador FOREIGN KEY (id_usuario_asignador) REFERENCES usuarios(id_usuario) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
--- ---------------------------------------------------------------------
--- 7. NOTIFICACIONES Y RESPALDOS (RF012)
--- ---------------------------------------------------------------------
 CREATE TABLE tipos_referencia_notif (
   id_tipo_ref INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   nombre VARCHAR(50) NOT NULL,
@@ -533,18 +561,11 @@ CREATE TABLE respaldos (
 
 SET FOREIGN_KEY_CHECKS = 1;
 
--- =====================================================================
--- DATOS INICIALES Y DE PRUEBA
--- =====================================================================
-USE iskali;
-SET NAMES utf8mb4;
-
 INSERT INTO migrations (migration, batch) VALUES
  ('0001_01_01_000000_create_users_table', 1),
  ('0001_01_01_000001_create_cache_table', 1),
  ('0001_01_01_000002_create_jobs_table', 1);
 
--- ---- Roles (v6.0) ----
 INSERT INTO roles (id_rol, nombre, slug, descripcion, nivel_jerarquico, plataforma_acceso) VALUES
  (1,'SuperAdmin / Sistemas','superadmin','Control tecnico: usuarios, RBAC, respaldos y bitacora',1,'WEB'),
  (2,'Directiva (Presidenta/Vicepresidenta)','directiva','Aprobacion de voluntarios, CMS, reportes y supervision en campo',2,'WEB_APP'),
@@ -553,7 +574,6 @@ INSERT INTO roles (id_rol, nombre, slug, descripcion, nivel_jerarquico, platafor
  (5,'Voluntario / Practicante','voluntario','Credencial QR, Doble Bolsa de puntos y actividades',5,'APP_WEB'),
  (6,'Donador / Mecenas','donador','Portal de mecenazgo: historial en especie y diplomas',6,'WEB');
 
--- ---- Permisos ----
 INSERT INTO permisos (slug, modulo, descripcion) VALUES
  ('users.view','Usuarios','Ver listado de usuarios'),
  ('users.view_zone','Usuarios','Ver voluntarios de su sede asignada'),
@@ -585,9 +605,9 @@ INSERT INTO permisos (slug, modulo, descripcion) VALUES
  ('cms.manage','CMS','Administrar la Landing Page'),
  ('reports.generate','Reportes','Generar reportes consolidados en PDF'),
  ('backups.manage','Sistema','Gestionar respaldos y politica RN-BD-02'),
- ('audit.view','Sistema','Consultar la bitacora de seguridad');
+ ('audit.view','Sistema','Consultar la bitacora de seguridad'),
+ ('dashboard.view','Dashboard','Ver el panel principal del sistema web');
 
--- ---- Permisos por rol (explicitos, sin herencia) ----
 INSERT INTO rol_permiso (id_rol, id_permiso)
  SELECT 1, id_permiso FROM permisos;
 
@@ -595,17 +615,17 @@ INSERT INTO rol_permiso (id_rol, id_permiso)
  SELECT 2, id_permiso FROM permisos WHERE slug IN
  ('users.view','users.approve','users.block','cms.manage','reports.generate','events.create','events.edit',
   'attendance.scan','evidence.upload','inventory.view','deliveries.view','campaigns.manage',
-  'penalties.manage','rewards.manage','notifications.send');
+  'penalties.manage','rewards.manage','notifications.send','dashboard.view');
 
 INSERT INTO rol_permiso (id_rol, id_permiso)
  SELECT 3, id_permiso FROM permisos WHERE slug IN
  ('donations.create','donors.manage','inventory.view','inventory.adjust','beneficiaries.manage',
-  'deliveries.create','deliveries.view','reports.generate');
+  'deliveries.create','deliveries.view','reports.generate','dashboard.view');
 
 INSERT INTO rol_permiso (id_rol, id_permiso)
  SELECT 4, id_permiso FROM permisos WHERE slug IN
  ('users.view_zone','events.create','events.edit','attendance.scan','evidence.upload','inventory.view',
-  'deliveries.view','campaigns.manage','penalties.manage','notifications.send');
+  'deliveries.view','campaigns.manage','penalties.manage','notifications.send','dashboard.view');
 
 INSERT INTO rol_permiso (id_rol, id_permiso)
  SELECT 5, id_permiso FROM permisos WHERE slug IN
@@ -615,7 +635,6 @@ INSERT INTO rol_permiso (id_rol, id_permiso)
  SELECT 6, id_permiso FROM permisos WHERE slug IN
  ('certificates.download','donations.view_own');
 
--- ---- Usuarios de prueba (2 por rol) | Contrasena: Iskali2026! ----
 INSERT INTO usuarios (id_usuario, id_rol, nombre, apellido, email, contrasena_hash, estatus, sede) VALUES
  (1, 1,'Sistemas','Uno','superadmin1@iskali.test','$2y$10$uT3.EKy/rylwdD2fg3Sz7.fQd2yPvbqKrFMXXpGADsZ3o4tveBm5O','ACTIVO',NULL),
  (2, 1,'Sistemas','Dos','superadmin2@iskali.test','$2y$10$uT3.EKy/rylwdD2fg3Sz7.fQd2yPvbqKrFMXXpGADsZ3o4tveBm5O','ACTIVO',NULL),
@@ -638,301 +657,18 @@ INSERT INTO recuperacion_contrasena (id_usuario, token, fecha_expiracion, usado)
  (9,'token-prueba-activo-0001', DATE_ADD(NOW(), INTERVAL 60 MINUTE), 0),
  (11,'token-prueba-usado-0002', DATE_ADD(NOW(), INTERVAL 60 MINUTE), 1);
 
--- ---- Voluntarios ----
 INSERT INTO voluntarios (id_voluntario, id_usuario, telefono_contacto, fecha_nacimiento, zona_asignada, disponibilidad, fecha_ingreso, notas) VALUES
  (1, 9,'2481000001','2003-05-14','san_martin','fines_semana','2026-09-01','Voluntario de prueba activo'),
  (2,10,'2481000002','2004-11-20','tlaxcala','bajo_demanda','2026-11-10','Voluntaria de prueba con registro pendiente');
 
--- ---- Actividades (Planning) y asistencia ----
 INSERT INTO actividades (id_actividad, titulo, descripcion, fecha_inicio, fecha_fin, zona, estado, puntos, id_responsable) VALUES
- (1,'Reforestacion comunitaria','Jornada de reforestacion en San Martin Texmelucan','2026-12-05 09:00:00','2026-12-05 14:00:00','san_martin','programada',10,7),
- (2,'Donacion de despensas','Entrega de despensas en Tlaxcala','2026-12-12 10:00:00','2026-12-12 15:00:00','tlaxcala','programada',15,8);
+ (1,'Reforestacion comunitaria','Jornada de reforestacion en San Martin Texmelucan','2026-12-05 09:00:00','2026-12-05 14:00:00','san_martin','planeada',10,7),
+ (2,'Donacion de despensas','Entrega de despensas en Tlaxcala','2026-12-12 10:00:00','2026-12-12 15:00:00','tlaxcala','planeada',15,8);
 
 INSERT INTO asistencia_voluntarios (id_voluntario, id_actividad, metodo, presente, token_qr, observaciones) VALUES
  (1,1,'qr',1,'QR-PRUEBA-0001','Llego puntual'),
  (2,1,'manual',1,NULL,'Registrada con PIN de 6 digitos');
 
--- ---- Catalogos, beneficiarios e inventario ----
-INSERT INTO comunidades (id_comunidad, nombre, municipio, estado) VALUES
- (1,'Santa Rosa de Viterbo','San Martin Texmelucan','Puebla'),
- (2,'Centro','Tlaxcala','Tlaxcala');
-
-INSERT INTO tipos_apoyo (id_tipo_apoyo, nombre, descripcion) VALUES
- (1,'Despensa','Apoyo alimentario basico'),
- (2,'Ropa','Prendas limpias y en buen estado');
-
-INSERT INTO tipos_bien (id_tipo_bien, nombre, unidad_medida, descripcion) VALUES
- (1,'Arroz','kg','Alimento no perecedero'),
- (2,'Playeras','pieza','Ropa en buen estado');
-
-INSERT INTO beneficiarios (id_beneficiario, tipo_persona, id_comunidad, direccion, telefono, estado, notas, id_usuario_registrador) VALUES
- (1,'fisica',1,'Calle Reforma 10','2481111111','activo','Prueba persona fisica 1',5),
- (2,'fisica',2,'Av. Juarez 25','2461111111','activo','Prueba persona fisica 2',5),
- (3,'moral',1,'Calle Hidalgo 5','2481222222','activo','Prueba organizacion 1',5),
- (4,'moral',2,'Calle Morelos 18','2461222222','activo','Prueba organizacion 2',5);
-
-INSERT INTO beneficiarios_fisicos (id_beneficiario, nombre, apellido, edad, curp, fecha_nacimiento) VALUES
- (1,'Maria','Lopez Perez',34,'LOPM850720MPLPRR05','1985-07-20'),
- (2,'Juan','Garcia Hernandez',52,'GAHJ740315HTLRRN09','1974-03-15');
-
-INSERT INTO beneficiarios_morales (id_beneficiario, razon_social, rfc) VALUES
- (3,'Casa Hogar Esperanza A.C.','CHE101010AB1'),
- (4,'Comedor Comunitario Tlaxcala A.C.','CCT151515XY2');
-
-INSERT INTO beneficiario_tipos_apoyo (id_beneficiario, id_tipo_apoyo, fecha_asignacion, notas) VALUES
- (1,1,'2026-10-01','Despensa mensual'),
- (3,2,'2026-10-15','Ropa para la casa hogar');
-
--- ---- Gamificacion de donadores ----
-INSERT INTO niveles_gamificacion (id_nivel, nombre, puntos_minimos, puntos_maximos, descripcion) VALUES
- (1,'Bronce',0,99,'Nivel inicial de mecenazgo'),
- (2,'Plata',100,499,'Aportaciones constantes'),
- (3,'Oro',500,999,'Aportaciones destacadas'),
- (4,'Diamante',1000,NULL,'Maximo nivel de mecenazgo');
-
-INSERT INTO insignias (id_insignia, nombre, descripcion, puntos_otorgados) VALUES
- (1,'Primera donacion','Registro de su primera aportacion en especie',20),
- (2,'Aliado constante','Tres aportaciones verificadas',50);
-
--- ---- Campanas ----
-INSERT INTO campanas (id_campana, id_usuario_creador, nombre, descripcion, tipo_meta, meta_cantidad, fecha_inicio, fecha_cierre, estado) VALUES
- (1,3,'Acopio de alimentos 2026','Campana de acopio de alimentos no perecederos','especie',500.00,'2026-11-01','2026-12-31','activa'),
- (2,7,'Re-Vistete','Campana de acopio de ropa y calzado','especie',200.00,'2026-11-01','2026-12-15','activa');
-
-INSERT INTO avances_campana (id_campana, id_usuario, descripcion, porcentaje_avance, cantidad_acopiada) VALUES
- (1,3,'Primer corte de acopio',10.00,50.00),
- (2,7,'Primer corte de acopio',15.00,30.00);
-
--- ---- Donadores (1-2 fisicos con cuenta, 3-4 morales, 5-6 grupos) ----
-INSERT INTO donadores (id_donador, id_usuario, id_nivel, tipo_donante, puntos_acumulados, email, telefono) VALUES
- (1,11,1,'fisica',50,'donador1@iskali.test','2481333331'),
- (2,12,2,'fisica',150,'donador2@iskali.test','2481333332'),
- (3,NULL,3,'moral',600,'contacto@panaderia.test','2481333333'),
- (4,NULL,4,'moral',1200,'contacto@distribuidora.test','2481333334'),
- (5,NULL,1,'grupo',20,'grupo1@iskali.test','2481333335'),
- (6,NULL,1,'grupo',90,'grupo2@iskali.test','2481333336');
-
-INSERT INTO donadores_fisicos (id_donador, nombre, apellido, curp, fecha_nacimiento) VALUES
- (1,'Rosa','Sanchez Garcia','SAGR920505MPLNRS01','1992-05-05'),
- (2,'Mario','Torres Lopez','TOLM880930HPLRRR04','1988-09-30');
-
-INSERT INTO donadores_morales (id_donador, razon_social, rfc, representante_legal, giro_comercial) VALUES
- (3,'Panaderia La Espiga S.A. de C.V.','PLE090909KL3','Carlos Mendez','Alimentos'),
- (4,'Distribuidora del Valle S.A. de C.V.','DDV121212MN4','Laura Ramirez','Abarrotes');
-
-INSERT INTO donadores_grupos (id_donador, nombre_grupo, representante) VALUES
- (5,'Grupo Juvenil Parroquial','Ana Flores'),
- (6,'Colectivo Vecinal Centro','Pedro Cruz');
-
-INSERT INTO donador_insignias (id_donador, id_insignia, id_usuario_asignador) VALUES
- (1,1,3),
- (3,2,3);
-
--- ---- Donaciones en especie (sin economicas) ----
-INSERT INTO donaciones (id_donacion, id_donador, id_campana, id_usuario_registrador, estado) VALUES
- (1,1,1,5,'verificada'),
- (2,3,2,5,'verificada');
-
-INSERT INTO donaciones_especie (id_donacion, id_tipo_bien, descripcion, cantidad, unidad_medida) VALUES
- (1,1,'Arroz en bolsas de 1 kg',50.00,'kg'),
- (2,2,'Playeras limpias tallas variadas',30.00,'pieza');
-
-INSERT INTO inventario (id_inventario, id_tipo_bien, cantidad_total_recibida, cantidad_total_entregada, id_usuario_actualizador) VALUES
- (1,1,50.00,10.00,5),
- (2,2,30.00,0.00,5);
-
-INSERT INTO movimientos_inventario (id_inventario, id_usuario, tipo_movimiento, cantidad, cantidad_anterior, cantidad_posterior, tipo_referencia, id_referencia, motivo) VALUES
- (1,5,'entrada',50.00,0.00,50.00,'donacion',1,'Recepcion de donacion verificada'),
- (1,5,'salida',10.00,50.00,40.00,'entrega',1,'Entrega de apoyo a beneficiario');
-
--- ---- Entregas y asignacion de voluntarios ----
-INSERT INTO entregas (id_entrega, id_donacion, id_beneficiario, id_usuario_responsable, cantidad_entregada, estado, observaciones) VALUES
- (1,1,1,7,10.00,'completada','Entrega de prueba completada'),
- (2,2,3,7,5.00,'en_proceso','Entrega de prueba en proceso');
-
-INSERT INTO asignaciones_voluntario (id_voluntario, id_entrega, id_usuario_asignador, fecha_compromiso, estado) VALUES
- (1,1,7,'2026-11-20 10:00:00','completada'),
- (1,2,7,'2026-11-25 10:00:00','asignada');
-
-INSERT INTO reconocimientos (id_donador, id_campana, tipo, descripcion, folio, id_usuario_emisor, otorgado_por) VALUES
- (3,2,'diploma','Diploma de agradecimiento por donacion de ropa','ISK-2026-0001',3,'Directiva Juventud Iskali'),
- (4,1,'diploma','Diploma de agradecimiento por apoyo constante','ISK-2026-0002',3,'Directiva Juventud Iskali');
-
--- ---- Notificaciones y respaldos ----
-INSERT INTO tipos_referencia_notif (id_tipo_ref, nombre, descripcion) VALUES
- (1,'donadores','Avisos ligados a donadores'),
- (2,'beneficiarios','Avisos ligados a beneficiarios'),
- (3,'campanas','Avisos ligados a campanas');
-
-INSERT INTO notificaciones (id_usuario, destinatario_email, tipo, canal, asunto, mensaje, id_referencia, id_tipo_referencia) VALUES
- (3,'directiva1@iskali.test','sistema','web','Nuevo registro de voluntario','Hay un registro de voluntario pendiente de aprobacion.',10,NULL),
- (11,'donador1@iskali.test','sistema','web','Donacion verificada','Tu donacion de arroz fue verificada. Gracias.',1,1);
-
-INSERT INTO respaldos (tipo_operacion, nombre_archivo, formato, nombre_bd, tamanio_bytes, usuario_id, observaciones) VALUES
- ('EXPORTACION','respaldo_prueba_1.zip','ZIP','iskali',20480,1,'Respaldo de prueba 1'),
- ('EXPORTACION','respaldo_prueba_2.zip','ZIP','iskali',21504,1,'Respaldo de prueba 2');
-
-USE iskali;
-INSERT INTO permisos (slug, modulo, descripcion)
-VALUES ('dashboard.view', 'Dashboard', 'Ver el panel principal del sistema web');
-INSERT INTO rol_permiso (id_rol, id_permiso)
-SELECT r.id_rol, p.id_permiso FROM roles r
-JOIN permisos p ON p.slug = 'dashboard.view'
-WHERE r.slug IN ('superadmin','directiva','tesoreria','coordinador');
-
-USE iskali;
-ALTER TABLE donaciones MODIFY estado VARCHAR(20) NOT NULL DEFAULT 'pendiente'
-  COMMENT 'pendiente | recibida | verificada | rechazada';
-  
-USE iskali;
-SET NAMES utf8mb4;
-
--- ===== 1. CORRECCIONES =====
-UPDATE donadores SET tipo_donante = 'persona'      WHERE tipo_donante = 'fisica';
-UPDATE donadores SET tipo_donante = 'organizacion' WHERE tipo_donante = 'moral';
-ALTER TABLE donadores MODIFY tipo_donante VARCHAR(20) NOT NULL
-  COMMENT 'persona | organizacion | grupo | anonimo';
-ALTER TABLE donaciones MODIFY estado VARCHAR(20) NOT NULL DEFAULT 'pendiente'
-  COMMENT 'pendiente | recibida | verificada | rechazada';
-
--- ===== 2. DATOS DE EJEMPLO PARA EL DASHBOARD =====
-INSERT INTO tipos_bien (id_tipo_bien, nombre, unidad_medida, descripcion) VALUES
- (3,'Zapatos','par','Calzado en buen estado'),
- (4,'Medicamentos','caja','Medicamentos no caducados'),
- (5,'Despensas','pieza','Despensas armadas'),
- (6,'Utiles escolares','kit','Kits de material escolar');
-
-INSERT INTO campanas (id_campana, id_usuario_creador, nombre, descripcion, tipo_meta, meta_cantidad, fecha_inicio, fecha_cierre, estado) VALUES
- (3,3,'Medicina para todos','Acopio de medicamentos y material de primeros auxilios','especie',100.00,'2026-05-01','2026-12-31','activa'),
- (4,7,'Utiles escolares 2026','Acopio de kits escolares para el ciclo','especie',80.00,'2026-08-15','2026-12-20','activa');
-
-INSERT INTO donadores (id_donador, id_usuario, id_nivel, tipo_donante, puntos_acumulados, email, telefono) VALUES
- (7,NULL,1,'anonimo',0,NULL,NULL);
-
-INSERT INTO donaciones (id_donacion, id_donador, id_campana, id_usuario_registrador, fecha_recepcion, estado) VALUES
- (3, 2,1,5,'2026-03-12 10:00:00','verificada'),
- (4, 4,1,5,'2026-04-08 11:30:00','verificada'),
- (5, 3,2,5,'2026-05-15 09:45:00','verificada'),
- (6, 5,3,5,'2026-06-20 12:00:00','verificada'),
- (7, 6,1,5,'2026-08-05 16:20:00','verificada'),
- (8, 1,4,5,'2026-09-18 10:10:00','recibida'),
- (9, 2,2,5,'2026-10-10 13:00:00','recibida'),
- (10,4,3,5,'2026-10-28 15:40:00','recibida'),
- (11,3,1,5,'2026-11-12 09:00:00','pendiente'),
- (12,7,2,5,'2026-11-15 11:15:00','pendiente'),
- (13,5,4,5,'2026-07-22 10:30:00','rechazada');
-
-INSERT INTO donaciones_especie (id_donacion, id_tipo_bien, descripcion, cantidad, unidad_medida) VALUES
- (3, 1,'Arroz en bolsas de 1 kg',80.00,'kg'),
- (4, 3,'Zapatos escolares y casuales',25.00,'par'),
- (5, 2,'Playeras tallas variadas',60.00,'pieza'),
- (6, 4,'Analgesicos y material de curacion',40.00,'caja'),
- (7, 5,'Despensas basicas',120.00,'pieza'),
- (8, 6,'Kits con cuadernos y colores',35.00,'kit'),
- (9, 2,'Playeras nuevas',45.00,'pieza'),
- (10,4,'Medicamentos de venta libre',20.00,'caja'),
- (11,1,'Arroz',30.00,'kg'),
- (12,3,'Zapatos de adulto',10.00,'par'),
- (13,6,'Kits incompletos',15.00,'kit');
-
-UPDATE inventario SET cantidad_total_recibida = 130.00 WHERE id_inventario = 1;
-UPDATE inventario SET cantidad_total_recibida = 90.00  WHERE id_inventario = 2;
-INSERT INTO inventario (id_inventario, id_tipo_bien, cantidad_total_recibida, cantidad_total_entregada, id_usuario_actualizador) VALUES
- (3,3,25.00,0.00,5),
- (4,4,40.00,10.00,5),
- (5,5,120.00,60.00,5),
- (6,6,0.00,0.00,5);
-
-INSERT INTO beneficiarios (id_beneficiario, tipo_persona, id_comunidad, direccion, telefono, estado, notas, id_usuario_registrador) VALUES
- (5,'fisica',1,'Calle Allende 7','2481444441','activo','Ejemplo dashboard',5),
- (6,'fisica',2,'Calle Lerdo 12','2461444442','en_espera','Ejemplo dashboard',5),
- (7,'fisica',1,'Calle Victoria 3','2481444443','en_espera','Ejemplo dashboard',5),
- (8,'fisica',2,'Calle Zaragoza 9','2461444444','inactivo','Ejemplo dashboard',5),
- (9,'moral',1,'Av. Mexico 100','2481444445','activo','Ejemplo dashboard',5);
-INSERT INTO beneficiarios_fisicos (id_beneficiario, nombre, apellido, edad, curp, fecha_nacimiento) VALUES
- (5,'Lucia','Ramirez Soto',41,'RASL831105MPLMTC02','1983-11-05'),
- (6,'Pedro','Cruz Mendoza',29,'CUMP970214HTLRND06','1997-02-14'),
- (7,'Ana','Flores Vega',63,'FOVA610830MPLLGN03','1961-08-30'),
- (8,'Jose','Mora Diaz',48,'MODJ780422HTLRZS07','1978-04-22');
-INSERT INTO beneficiarios_morales (id_beneficiario, razon_social, rfc) VALUES
- (9,'Albergue San Jose A.C.','ASJ080808QR5');
-
-INSERT INTO entregas (id_entrega, id_donacion, id_beneficiario, id_usuario_responsable, cantidad_entregada, fecha_entrega, estado, observaciones) VALUES
- (3,3,2,7,25.00,'2026-10-20 11:00:00','completada','Ejemplo dashboard'),
- (4,5,5,7,20.00,'2026-11-05 10:00:00','completada','Ejemplo dashboard'),
- (5,7,9,8,60.00,'2026-11-14 12:30:00','completada','Ejemplo dashboard');
-
-UPDATE donaciones    SET created_at = fecha_recepcion WHERE id_donacion > 2;
-UPDATE beneficiarios SET created_at = DATE_SUB(NOW(), INTERVAL (id_beneficiario * 4) HOUR);
-UPDATE donadores     SET created_at = DATE_SUB(NOW(), INTERVAL (id_donador * 7) HOUR);
-
-USE iskali;
-UPDATE actividades SET estado = 'planeada' WHERE estado = 'programada';
-ALTER TABLE actividades MODIFY estado VARCHAR(20) NOT NULL DEFAULT 'planeada'
-  COMMENT 'planeada | en_curso | completada | cancelada';
-
-USE iskali;
-SET NAMES utf8mb4;
-
--- ===== DOBLE BOLSA DE PUNTOS (RF011B) =====
-CREATE TABLE bolsa_voluntario (
-  id_bolsa INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  id_voluntario INT UNSIGNED NOT NULL UNIQUE,
-  puntos_canjeables INT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Bolsa 1: se canjea por premios',
-  puntos_campamento INT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Bolsa 2: historico para campamentos (no baja con canjes)',
-  faltas_injustificadas TINYINT UNSIGNED NOT NULL DEFAULT 0,
-  campamento_bloqueado TINYINT(1) NOT NULL DEFAULT 0,
-  updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  CONSTRAINT fk_bolsa_voluntario FOREIGN KEY (id_voluntario) REFERENCES voluntarios(id_voluntario) ON DELETE CASCADE
-) ENGINE=InnoDB;
-
-CREATE TABLE cat_premios (
-  id_premio INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  nombre VARCHAR(100) NOT NULL,
-  descripcion VARCHAR(255) NULL,
-  costo_puntos INT UNSIGNED NOT NULL,
-  stock INT UNSIGNED NOT NULL DEFAULT 0,
-  imagen_url VARCHAR(255) NULL,
-  activo TINYINT(1) NOT NULL DEFAULT 1,
-  created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB;
-
-CREATE TABLE canjes_premios (
-  id_canje INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  id_voluntario INT UNSIGNED NOT NULL,
-  id_premio INT UNSIGNED NOT NULL,
-  puntos_usados INT UNSIGNED NOT NULL,
-  estado VARCHAR(20) NOT NULL DEFAULT 'pendiente' COMMENT 'pendiente | entregado | cancelado',
-  fecha_solicitud DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  fecha_entrega DATETIME NULL,
-  id_usuario_registra INT UNSIGNED NULL,
-  observaciones VARCHAR(255) NULL,
-  INDEX idx_canje_estado (estado),
-  CONSTRAINT fk_canje_voluntario FOREIGN KEY (id_voluntario) REFERENCES voluntarios(id_voluntario),
-  CONSTRAINT fk_canje_premio FOREIGN KEY (id_premio) REFERENCES cat_premios(id_premio),
-  CONSTRAINT fk_canje_usuario FOREIGN KEY (id_usuario_registra) REFERENCES usuarios(id_usuario) ON DELETE SET NULL
-) ENGINE=InnoDB;
-
-CREATE TABLE movimientos_puntos (
-  id_movimiento_puntos INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  id_voluntario INT UNSIGNED NOT NULL,
-  tipo VARCHAR(20) NOT NULL COMMENT 'asistencia | canje | penalizacion | ajuste',
-  puntos_canjeables INT NOT NULL DEFAULT 0 COMMENT 'Cambio en Bolsa 1 (puede ser negativo)',
-  puntos_campamento INT NOT NULL DEFAULT 0 COMMENT 'Cambio en Bolsa 2 (puede ser negativo)',
-  id_actividad INT UNSIGNED NULL,
-  id_canje INT UNSIGNED NULL,
-  motivo VARCHAR(255) NULL,
-  id_usuario INT UNSIGNED NULL,
-  fecha DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE KEY uq_mov_actividad (id_voluntario, id_actividad, tipo),
-  INDEX idx_mov_voluntario (id_voluntario, fecha),
-  CONSTRAINT fk_movp_voluntario FOREIGN KEY (id_voluntario) REFERENCES voluntarios(id_voluntario) ON DELETE CASCADE,
-  CONSTRAINT fk_movp_actividad FOREIGN KEY (id_actividad) REFERENCES actividades(id_actividad) ON DELETE SET NULL,
-  CONSTRAINT fk_movp_canje FOREIGN KEY (id_canje) REFERENCES canjes_premios(id_canje) ON DELETE SET NULL,
-  CONSTRAINT fk_movp_usuario FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario) ON DELETE SET NULL
-) ENGINE=InnoDB;
-
--- ===== DATOS DE EJEMPLO (2 por tabla) =====
 INSERT INTO cat_premios (id_premio, nombre, descripcion, costo_puntos, stock) VALUES
  (1,'Playera Iskali','Playera oficial del colectivo',20,29),
  (2,'Termo Iskali','Termo con logotipo del colectivo',35,19);
@@ -952,6 +688,7 @@ INSERT INTO movimientos_puntos (id_voluntario, tipo, puntos_canjeables, puntos_c
  (1,'canje',-35,0,NULL,2,'Canje: Termo Iskali',3),
  (2,'asistencia',10,10,1,NULL,'Asistencia a actividad',7);
 
+<<<<<<< Updated upstream
  USE iskali;
 ALTER TABLE inventario
   ADD COLUMN cantidad_disponible DECIMAL(12,2)
@@ -1204,3 +941,167 @@ INSERT INTO cms_aliados (nombre, logo, tipo, orden) VALUES
  ('Papeleria Nery','img/Colaborador10_papeleriaNery.jpeg','aliado',10);
 
  USE iskali;
+=======
+INSERT INTO comunidades (id_comunidad, nombre, municipio, estado) VALUES
+ (1,'Santa Rosa de Viterbo','San Martin Texmelucan','Puebla'),
+ (2,'Centro','Tlaxcala','Tlaxcala');
+
+INSERT INTO tipos_apoyo (id_tipo_apoyo, nombre, descripcion) VALUES
+ (1,'Despensa','Apoyo alimentario basico'),
+ (2,'Ropa','Prendas limpias y en buen estado');
+
+INSERT INTO tipos_bien (id_tipo_bien, nombre, unidad_medida, descripcion) VALUES
+ (1,'Arroz','kg','Alimento no perecedero'),
+ (2,'Playeras','pieza','Ropa en buen estado'),
+ (3,'Zapatos','par','Calzado en buen estado'),
+ (4,'Medicamentos','caja','Medicamentos no caducados'),
+ (5,'Despensas','pieza','Despensas armadas'),
+ (6,'Utiles escolares','kit','Kits de material escolar');
+
+INSERT INTO beneficiarios (id_beneficiario, tipo_persona, id_comunidad, direccion, telefono, estado, notas, id_usuario_registrador) VALUES
+ (1,'fisica',1,'Calle Reforma 10','2481111111','activo','Prueba persona fisica 1',5),
+ (2,'fisica',2,'Av. Juarez 25','2461111111','activo','Prueba persona fisica 2',5),
+ (3,'moral',1,'Calle Hidalgo 5','2481222222','activo','Prueba organizacion 1',5),
+ (4,'moral',2,'Calle Morelos 18','2461222222','activo','Prueba organizacion 2',5),
+ (5,'fisica',1,'Calle Allende 7','2481444441','activo','Ejemplo dashboard',5),
+ (6,'fisica',2,'Calle Lerdo 12','2461444442','en_espera','Ejemplo dashboard',5),
+ (7,'fisica',1,'Calle Victoria 3','2481444443','en_espera','Ejemplo dashboard',5),
+ (8,'fisica',2,'Calle Zaragoza 9','2461444444','inactivo','Ejemplo dashboard',5),
+ (9,'moral',1,'Av. Mexico 100','2481444445','activo','Ejemplo dashboard',5);
+
+INSERT INTO beneficiarios_fisicos (id_beneficiario, nombre, apellido, edad, curp, fecha_nacimiento) VALUES
+ (1,'Maria','Lopez Perez',34,'LOPM850720MPLPRR05','1985-07-20'),
+ (2,'Juan','Garcia Hernandez',52,'GAHJ740315HTLRRN09','1974-03-15'),
+ (5,'Lucia','Ramirez Soto',41,'RASL831105MPLMTC02','1983-11-05'),
+ (6,'Pedro','Cruz Mendoza',29,'CUMP970214HTLRND06','1997-02-14'),
+ (7,'Ana','Flores Vega',63,'FOVA610830MPLLGN03','1961-08-30'),
+ (8,'Jose','Mora Diaz',48,'MODJ780422HTLRZS07','1978-04-22');
+
+INSERT INTO beneficiarios_morales (id_beneficiario, razon_social, rfc) VALUES
+ (3,'Casa Hogar Esperanza A.C.','CHE101010AB1'),
+ (4,'Comedor Comunitario Tlaxcala A.C.','CCT151515XY2'),
+ (9,'Albergue San Jose A.C.','ASJ080808QR5');
+
+INSERT INTO beneficiario_tipos_apoyo (id_beneficiario, id_tipo_apoyo, fecha_asignacion, notas) VALUES
+ (1,1,'2026-10-01','Despensa mensual'),
+ (3,2,'2026-10-15','Ropa para la casa hogar');
+
+INSERT INTO inventario (id_inventario, id_tipo_bien, cantidad_total_recibida, cantidad_total_entregada, id_usuario_actualizador) VALUES
+ (1,1,130.00,10.00,5),
+ (2,2,90.00,0.00,5),
+ (3,3,25.00,0.00,5),
+ (4,4,40.00,10.00,5),
+ (5,5,120.00,60.00,5),
+ (6,6,0.00,0.00,5);
+
+INSERT INTO movimientos_inventario (id_inventario, id_usuario, tipo_movimiento, cantidad, cantidad_anterior, cantidad_posterior, tipo_referencia, id_referencia, motivo) VALUES
+ (1,5,'entrada',50.00,0.00,50.00,'donacion',1,'Recepcion de donacion verificada'),
+ (1,5,'salida',10.00,50.00,40.00,'entrega',1,'Entrega de apoyo a beneficiario');
+
+INSERT INTO niveles_gamificacion (id_nivel, nombre, puntos_minimos, puntos_maximos, descripcion) VALUES
+ (1,'Bronce',0,99,'Nivel inicial de mecenazgo'),
+ (2,'Plata',100,499,'Aportaciones constantes'),
+ (3,'Oro',500,999,'Aportaciones destacadas'),
+ (4,'Diamante',1000,NULL,'Maximo nivel de mecenazgo');
+
+INSERT INTO insignias (id_insignia, nombre, descripcion, puntos_otorgados) VALUES
+ (1,'Primera donacion','Registro de su primera aportacion en especie',20),
+ (2,'Aliado constante','Tres aportaciones verificadas',50);
+
+INSERT INTO campanas (id_campana, id_usuario_creador, nombre, descripcion, tipo_meta, meta_cantidad, fecha_inicio, fecha_cierre, estado) VALUES
+ (1,3,'Acopio de alimentos 2026','Campana de acopio de alimentos no perecederos','especie',500.00,'2026-11-01','2026-12-31','activa'),
+ (2,7,'Re-Vistete','Campana de acopio de ropa y calzado','especie',200.00,'2026-11-01','2026-12-15','activa'),
+ (3,3,'Medicina para todos','Acopio de medicamentos y material de primeros auxilios','especie',100.00,'2026-05-01','2026-12-31','activa'),
+ (4,7,'Utiles escolares 2026','Acopio de kits escolares para el ciclo','especie',80.00,'2026-08-15','2026-12-20','activa');
+
+INSERT INTO avances_campana (id_campana, id_usuario, descripcion, porcentaje_avance, cantidad_acopiada) VALUES
+ (1,3,'Primer corte de acopio',10.00,50.00),
+ (2,7,'Primer corte de acopio',15.00,30.00);
+
+INSERT INTO donadores (id_donador, id_usuario, id_nivel, tipo_donante, puntos_acumulados, email, telefono) VALUES
+ (1,11,1,'persona',50,'donador1@iskali.test','2481333331'),
+ (2,12,2,'persona',150,'donador2@iskali.test','2481333332'),
+ (3,NULL,3,'organizacion',600,'contacto@panaderia.test','2481333333'),
+ (4,NULL,4,'organizacion',1200,'contacto@distribuidora.test','2481333334'),
+ (5,NULL,1,'grupo',20,'grupo1@iskali.test','2481333335'),
+ (6,NULL,1,'grupo',90,'grupo2@iskali.test','2481333336'),
+ (7,NULL,1,'anonimo',0,NULL,NULL);
+
+INSERT INTO donadores_fisicos (id_donador, nombre, apellido, curp, fecha_nacimiento) VALUES
+ (1,'Rosa','Sanchez Garcia','SAGR920505MPLNRS01','1992-05-05'),
+ (2,'Mario','Torres Lopez','TOLM880930HPLRRR04','1988-09-30');
+
+INSERT INTO donadores_morales (id_donador, razon_social, rfc, representante_legal, giro_comercial) VALUES
+ (3,'Panaderia La Espiga S.A. de C.V.','PLE090909KL3','Carlos Mendez','Alimentos'),
+ (4,'Distribuidora del Valle S.A. de C.V.','DDV121212MN4','Laura Ramirez','Abarrotes');
+
+INSERT INTO donadores_grupos (id_donador, nombre_grupo, representante) VALUES
+ (5,'Grupo Juvenil Parroquial','Ana Flores'),
+ (6,'Colectivo Vecinal Centro','Pedro Cruz');
+
+INSERT INTO donador_insignias (id_donador, id_insignia, id_usuario_asignador) VALUES
+ (1,1,3),
+ (3,2,3);
+
+INSERT INTO donaciones (id_donacion, id_donador, id_campana, id_usuario_registrador, fecha_recepcion, estado) VALUES
+ (1, 1,1,5,NOW(),'verificada'),
+ (2, 3,2,5,NOW(),'verificada'),
+ (3, 2,1,5,'2026-03-12 10:00:00','verificada'),
+ (4, 4,1,5,'2026-04-08 11:30:00','verificada'),
+ (5, 3,2,5,'2026-05-15 09:45:00','verificada'),
+ (6, 5,3,5,'2026-06-20 12:00:00','verificada'),
+ (7, 6,1,5,'2026-08-05 16:20:00','verificada'),
+ (8, 1,4,5,'2026-09-18 10:10:00','recibida'),
+ (9, 2,2,5,'2026-10-10 13:00:00','recibida'),
+ (10,4,3,5,'2026-10-28 15:40:00','recibida'),
+ (11,3,1,5,'2026-11-12 09:00:00','pendiente'),
+ (12,7,2,5,'2026-11-15 11:15:00','pendiente'),
+ (13,5,4,5,'2026-07-22 10:30:00','rechazada');
+
+INSERT INTO donaciones_especie (id_donacion, id_tipo_bien, descripcion, cantidad, unidad_medida) VALUES
+ (1, 1,'Arroz en bolsas de 1 kg',50.00,'kg'),
+ (2, 2,'Playeras limpias tallas variadas',30.00,'pieza'),
+ (3, 1,'Arroz en bolsas de 1 kg',80.00,'kg'),
+ (4, 3,'Zapatos escolares y casuales',25.00,'par'),
+ (5, 2,'Playeras tallas variadas',60.00,'pieza'),
+ (6, 4,'Analgesicos y material de curacion',40.00,'caja'),
+ (7, 5,'Despensas basicas',120.00,'pieza'),
+ (8, 6,'Kits con cuadernos y colores',35.00,'kit'),
+ (9, 2,'Playeras nuevas',45.00,'pieza'),
+ (10,4,'Medicamentos de venta libre',20.00,'caja'),
+ (11,1,'Arroz',30.00,'kg'),
+ (12,3,'Zapatos de adulto',10.00,'par'),
+ (13,6,'Kits incompletos',15.00,'kit');
+
+INSERT INTO reconocimientos (id_donador, id_campana, tipo, descripcion, folio, id_usuario_emisor, otorgado_por) VALUES
+ (3,2,'diploma','Diploma de agradecimiento por donacion de ropa','ISK-2026-0001',3,'Directiva Juventud Iskali'),
+ (4,1,'diploma','Diploma de agradecimiento por apoyo constante','ISK-2026-0002',3,'Directiva Juventud Iskali');
+
+INSERT INTO entregas (id_entrega, id_donacion, id_beneficiario, id_usuario_responsable, cantidad_entregada, fecha_entrega, estado, observaciones) VALUES
+ (1,1,1,7,10.00,NOW(),'completada','Entrega de prueba completada'),
+ (2,2,3,7,5.00,NOW(),'en_proceso','Entrega de prueba en proceso'),
+ (3,3,2,7,25.00,'2026-10-20 11:00:00','completada','Ejemplo dashboard'),
+ (4,5,5,7,20.00,'2026-11-05 10:00:00','completada','Ejemplo dashboard'),
+ (5,7,9,8,60.00,'2026-11-14 12:30:00','completada','Ejemplo dashboard');
+
+INSERT INTO asignaciones_voluntario (id_voluntario, id_entrega, id_usuario_asignador, fecha_compromiso, estado) VALUES
+ (1,1,7,'2026-11-20 10:00:00','completada'),
+ (1,2,7,'2026-11-25 10:00:00','asignada');
+
+INSERT INTO tipos_referencia_notif (id_tipo_ref, nombre, descripcion) VALUES
+ (1,'donadores','Avisos ligados a donadores'),
+ (2,'beneficiarios','Avisos ligados a beneficiarios'),
+ (3,'campanas','Avisos ligados a campanas');
+
+INSERT INTO notificaciones (id_usuario, destinatario_email, tipo, canal, asunto, mensaje, id_referencia, id_tipo_referencia) VALUES
+ (3,'directiva1@iskali.test','sistema','web','Nuevo registro de voluntario','Hay un registro de voluntario pendiente de aprobacion.',10,NULL),
+ (11,'donador1@iskali.test','sistema','web','Donacion verificada','Tu donacion de arroz fue verificada. Gracias.',1,1);
+
+INSERT INTO respaldos (tipo_operacion, nombre_archivo, formato, nombre_bd, tamanio_bytes, usuario_id, observaciones) VALUES
+ ('EXPORTACION','respaldo_prueba_1.zip','ZIP','iskali',20480,1,'Respaldo de prueba 1'),
+ ('EXPORTACION','respaldo_prueba_2.zip','ZIP','iskali',21504,1,'Respaldo de prueba 2');
+
+UPDATE donaciones    SET created_at = fecha_recepcion WHERE id_donacion > 2;
+UPDATE beneficiarios SET created_at = DATE_SUB(NOW(), INTERVAL (id_beneficiario * 4) HOUR);
+UPDATE donadores     SET created_at = DATE_SUB(NOW(), INTERVAL (id_donador * 7) HOUR);
+>>>>>>> Stashed changes

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Actividad extends Model
 {
@@ -15,7 +16,11 @@ class Actividad extends Model
 
     protected $fillable = [
         'titulo',
+        'tipo',
         'descripcion',
+        'lugar',
+        'cupo',
+        'que_llevar',
         'fecha_inicio',
         'fecha_fin',
         'zona',
@@ -38,5 +43,10 @@ class Actividad extends Model
     public function responsable(): BelongsTo
     {
         return $this->belongsTo(Usuario::class, 'id_responsable', 'id_usuario');
+    }
+
+    public function asistencias(): HasMany
+    {
+        return $this->hasMany(AsistenciaVoluntario::class, 'id_actividad', 'id_actividad');
     }
 }

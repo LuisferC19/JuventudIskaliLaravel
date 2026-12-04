@@ -58,6 +58,32 @@ class PhaseThreeNotificationsPlanningTest extends TestCase
             ->assertJsonMissing(['asunto' => 'Privada']);
     }
 
+    public function test_pagina_de_notificaciones_muestra_indicadores_sin_variables_ausentes(): void
+    {
+        DB::table('notificaciones')->insert([
+            ['id_usuario' => 10, 'tipo' => 'sistema', 'canal' => 'web', 'asunto' => 'Pendiente', 'mensaje' => 'Mensaje', 'leida' => false],
+            ['id_usuario' => 10, 'tipo' => 'sistema', 'canal' => 'web', 'asunto' => 'Leída', 'mensaje' => 'Mensaje', 'leida' => true],
+        ]);
+        $usuario = new Usuario;
+        $usuario->forceFill([
+            'id_usuario' => 10,
+            'nombre' => 'Ana',
+            'apellido' => 'López',
+            'estatus' => 'ACTIVO',
+        ]);
+
+        $this->withoutMiddleware()
+            ->actingAs($usuario)
+            ->get(route('notificaciones.index'))
+            ->assertOk()
+            ->assertSee('Total notificaciones')
+            ->assertSee('No leídas')
+            ->assertSee('Leídas')
+            ->assertSee('Pendiente')
+            ->assertSee('Leída')
+            ->assertDontSee('Undefined variable');
+    }
+
     public function test_marcar_leida_y_todas_respetan_la_propiedad_de_cada_notificacion(): void
     {
         DB::table('notificaciones')->insert([
@@ -65,6 +91,7 @@ class PhaseThreeNotificationsPlanningTest extends TestCase
             ['id_notificacion' => 2, 'id_usuario' => 10, 'tipo' => 'sistema', 'canal' => 'web', 'asunto' => 'Dos', 'mensaje' => 'Dos'],
             ['id_notificacion' => 3, 'id_usuario' => 20, 'tipo' => 'sistema', 'canal' => 'web', 'asunto' => 'Otra', 'mensaje' => 'Otra'],
             ['id_notificacion' => 4, 'id_usuario' => 10, 'tipo' => 'sistema', 'canal' => 'app', 'asunto' => 'App', 'mensaje' => 'App'],
+            ['id_notificacion' => 5, 'id_usuario' => 10, 'tipo' => 'sistema', 'canal' => 'web,app', 'asunto' => 'Web y app', 'mensaje' => 'Web y app'],
         ]);
         $usuario = new Usuario;
         $usuario->forceFill(['id_usuario' => 10]);
@@ -81,8 +108,9 @@ class PhaseThreeNotificationsPlanningTest extends TestCase
             ->assertOk()
             ->assertJsonPath('success', true);
         $this->assertDatabaseHas('notificaciones', ['id_notificacion' => 2, 'leida' => true]);
-        $this->assertDatabaseHas('notificaciones', ['id_notificacion' => 4, 'leida' => true]);
+        $this->assertDatabaseHas('notificaciones', ['id_notificacion' => 4, 'leida' => false]);
         $this->assertDatabaseHas('notificaciones', ['id_notificacion' => 3, 'leida' => false]);
+        $this->assertDatabaseHas('notificaciones', ['id_notificacion' => 5, 'leida' => true]);
     }
 
     public function test_creacion_de_actividad_aplica_fecha_fin_y_el_calendario_entrega_json_agrupado(): void
@@ -247,6 +275,14 @@ class PhaseThreeNotificationsPlanningTest extends TestCase
         Schema::create('roles', function ($table): void {
             $table->increments('id_rol');
             $table->string('slug');
+        });
+        Schema::create('permisos', function ($table): void {
+            $table->increments('id_permiso');
+            $table->string('slug');
+        });
+        Schema::create('rol_permiso', function ($table): void {
+            $table->unsignedInteger('id_rol');
+            $table->unsignedInteger('id_permiso');
         });
         Schema::create('usuarios', function ($table): void {
             $table->unsignedInteger('id_usuario')->primary();

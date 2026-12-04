@@ -61,8 +61,7 @@ class NotificacionController extends Controller
 
     public function marcarTodasLeidas(Request $request): RedirectResponse|JsonResponse
     {
-        \Illuminate\Support\Facades\DB::table('notificaciones')
-            ->where('id_usuario', (int) $request->user()->id_usuario)
+        $this->notificacionesDelUsuario((int) $request->user()->id_usuario)
             ->where('leida', false)
             ->update(['leida' => true]);
 
