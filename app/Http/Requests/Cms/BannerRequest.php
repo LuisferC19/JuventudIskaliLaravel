@@ -23,8 +23,8 @@ class BannerRequest extends FormRequest
         return [
             'titulo' => ['required','string','max:150'],
             'texto' => ['nullable','string','max:300'],
-            'imagen' => [$this->isMethod('post') ? 'required' : 'nullable','image','mimes:jpg,jpeg,png,webp','max:4096','dimensions:min_width=1200'],
-            'alt' => ['required','string','max:150'],
+            'imagen' => ['nullable','image','mimes:jpg,jpeg,png,webp','max:4096','dimensions:min_width=1200'],
+            'alt' => ['nullable','string','max:150','required_with:imagen'],
             'boton_texto' => ['nullable','string','max:40'],
             'boton_url' => ['nullable','string','max:255', function (string $a, mixed $v, Closure $f) {
                 $v=(string)$v;

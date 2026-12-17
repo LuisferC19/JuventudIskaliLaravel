@@ -25,6 +25,7 @@ class Actividad extends Model
         'fecha_fin',
         'zona',
         'estado',
+        'publicar_en_web',
         'puntos',
         'id_responsable',
         'creado_en',
@@ -37,6 +38,7 @@ class Actividad extends Model
             'fecha_fin' => 'datetime',
             'puntos' => 'integer',
             'creado_en' => 'datetime',
+            'publicar_en_web' => 'boolean',
         ];
     }
 

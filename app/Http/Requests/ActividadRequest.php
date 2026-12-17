@@ -22,6 +22,7 @@ class ActividadRequest extends FormRequest
             'fecha_fin' => ['nullable', 'date', 'after_or_equal:fecha_inicio'],
             'zona' => ['required', 'in:san_martin,tlaxcala,ambas'],
             'estado' => ['required', 'in:planeada,en_curso,completada,cancelada'],
+            'publicar_en_web' => ['sometimes','boolean'],
             'puntos' => ['required', 'integer', 'between:5,20'],
             'id_usuario_responsable' => [
                 'nullable',

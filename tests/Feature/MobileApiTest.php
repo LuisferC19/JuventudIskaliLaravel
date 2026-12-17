@@ -241,6 +241,7 @@ class MobileApiTest extends TestCase
             $table->dateTime('fecha_fin')->nullable();
             $table->string('zona', 20);
             $table->string('estado', 20);
+            $table->boolean('publicar_en_web')->default(false);
             $table->unsignedTinyInteger('puntos');
             $table->unsignedInteger('id_responsable')->nullable();
             $table->dateTime('creado_en')->useCurrent();

@@ -177,11 +177,13 @@ CREATE TABLE actividades (
   fecha_fin DATETIME NULL,
   zona VARCHAR(20) NOT NULL DEFAULT 'ambas' COMMENT 'san_martin | tlaxcala | ambas | otra',
   estado VARCHAR(20) NOT NULL DEFAULT 'planeada' COMMENT 'planeada | en_curso | completada | cancelada',
+  publicar_en_web TINYINT(1) NOT NULL DEFAULT 0,
   puntos TINYINT UNSIGNED NOT NULL DEFAULT 5 COMMENT 'Puntos por asistir (5 a 20, RF014)',
   id_responsable INT UNSIGNED NULL,
   creado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT chk_actividades_puntos CHECK (puntos BETWEEN 5 AND 20),
   INDEX idx_act_zona (zona),
+  INDEX idx_actividad_publicar_web_fecha (publicar_en_web, fecha_inicio),
   CONSTRAINT fk_act_responsable FOREIGN KEY (id_responsable) REFERENCES usuarios(id_usuario) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
@@ -839,6 +841,33 @@ CREATE TABLE cms_banners (
   CONSTRAINT fk_banner_usuario FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
+CREATE TABLE cms_ejes (
+  id_eje INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  clave VARCHAR(20) NOT NULL UNIQUE,
+  nombre VARCHAR(60) NOT NULL,
+  descripcion VARCHAR(200) NOT NULL,
+  proyectos TEXT NULL,
+  imagen VARCHAR(255) NULL,
+  alt VARCHAR(150) NULL,
+  orden SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  activo TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE cms_hitos (
+  id_hito INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  anio SMALLINT UNSIGNED NOT NULL UNIQUE,
+  titulo VARCHAR(80) NOT NULL,
+  texto VARCHAR(400) NULL,
+  imagen VARCHAR(255) NULL,
+  alt VARCHAR(150) NULL,
+  activo TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_hitos_activo_anio (activo, anio)
+) ENGINE=InnoDB;
+
 CREATE TABLE cms_publicaciones (
   id_publicacion INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   titulo VARCHAR(150) NOT NULL,
@@ -892,25 +921,34 @@ CREATE TABLE cms_aliados (
 INSERT INTO cms_ajustes (clave, valor, grupo) VALUES
  ('sitio_titulo','Colectivo Juventud Iskali','general'),
  ('sitio_descripcion','Jovenes que acompanan sin invadir ni juzgar, cuidan el medio ambiente y llevan apoyo en especie a familias de San Martin Texmelucan y Tlaxcala.','general'),
- ('hero_titulo','Nadie puede hacerlo todo, pero todos podemos hacer algo.','portada'),
- ('hero_texto','Somos jovenes que acompanan sin invadir ni juzgar, cuidan el medio ambiente y llevan apoyo en especie a familias de San Martin Texmelucan y Tlaxcala.','portada'),
- ('nosotros_titulo','Un colectivo que actua con el corazon','nosotros'),
- ('nosotros_texto','Desde 2021 acompanamos a quienes mas lo necesitan con respeto y dignidad. Creemos en escuchar sin juzgar y actuar con responsabilidad.','nosotros'),
- ('eje_servicio','Accion directa para comunidades vulnerables: despensas, kits escolares, ropa.','nosotros'),
- ('eje_ambiente','Reforestaciones, limpieza de calles, reciclaje y huertos.','nosotros'),
- ('eje_inclusion','Talleres de LSM y braille, y apoyo a grupos vulnerados.','nosotros'),
- ('eje_liderazgo','Formacion juvenil, autoestima y autocuidado del voluntario.','nosotros'),
- ('contacto_whatsapp','2481602590','contacto'),
- ('contacto_correo','Fernandocort7@gmail.com','contacto'),
+ ('hero_texto','Colectivo juvenil de servicio y cuidado del ambiente en San Martin Texmelucan y Tlaxcala.','portada'),
+ ('nosotros_texto','Desarrollamos actividades de servicio a favor de la sociedad y de proteccion ambiental, en San Martin Texmelucan y Tlaxcala.','nosotros'),
+ ('mostrar_cifras','1','general'),
+ ('contacto_whatsapp','','contacto'),
+ ('whatsapp_mensaje','Hola, quiero mas informacion sobre Juventud Iskali','contacto'),
+ ('contacto_direccion','','contacto'),
+ ('contacto_correo','','contacto'),
  ('contacto_horario','Lunes a viernes de 9:00 a 18:00 h','contacto'),
  ('red_facebook','','contacto'),
  ('red_instagram','https://www.instagram.com/juventud_iskali','contacto'),
  ('red_tiktok','','contacto'),
  ('aviso_privacidad','Aviso de privacidad por redactar. Define aqui como el colectivo trata los datos personales conforme a la LFPDPPP.','legal');
 
-INSERT INTO cms_banners (titulo, texto, imagen, alt, boton_texto, boton_url, orden, id_usuario) VALUES
- ('Nadie puede hacerlo todo, pero todos podemos hacer algo','Unete como voluntario y acompana a familias de San Martin Texmelucan y Tlaxcala.','img/actividades_2025.png','Jornada comunitaria 2025','Quiero ser voluntario','/registro',1,3),
- ('Dona en especie, cerca de ti','Alimentos, ropa, medicamentos y utiles. Sin dinero ni datos bancarios.','img/actividades_2024.png','Entrega de apoyos 2024','Donde donar','#donar',2,3);
+INSERT INTO cms_banners (titulo, texto, imagen, alt, boton_texto, boton_url, orden, activo, id_usuario) VALUES
+ ('Convocatoria de voluntariado abierta','Registra tu cuenta y entra a la lista de espera de la siguiente convocatoria.',NULL,NULL,'Crear cuenta','/registro?tipo=voluntario',1,0,3);
+
+INSERT INTO cms_ejes (clave, nombre, descripcion, proyectos, imagen, alt, orden, activo) VALUES
+ ('equidad','Equidad y grupos vulnerados','Acompañamos a personas y familias en situación vulnerable, con respeto y sin juzgar.','Un juguete, una sonrisa\nManos amigas (donación de ropa)\nRopa a centros de rehabilitación\nAsesoramiento y enlace con albergue\nVisitas a hospitales\nAcompañamiento a adultos mayores\nDonación de despensas y kits','img/landing/imagen-prueba.jpg','Imagen representativa de Juventud Iskali',1,1),
+ ('ambiente','Medio ambiente','Cuidamos el entorno con acciones concretas y educación ambiental.','Una tapita, un granito de arena\nReforestaciones\nLimpieza de calles\nTaller de huertos y reciclaje\nRecolecta de colillas\nFeria ecológica\nTrueque de libros\nRe-Vístete\nSueños sostenibles','img/landing/imagen-prueba.jpg','Imagen representativa de Juventud Iskali',2,1),
+ ('inclusion','Inclusión','Abrimos espacios donde todas las personas participan: lengua de señas, braille y arte.','Concierto inclusivo\nCafé para todos\nTalleres de braille y LSM\nNotas que levantan\nMurales conscientes','img/landing/imagen-prueba.jpg','Imagen representativa de Juventud Iskali',3,1),
+ ('formacion','Formación juvenil','Formamos jóvenes líderes que se escuchan, se cuidan y actúan.','Hablemos de salud mental\nPláticas «Carta al planeta»\nFormación de liderazgo\nEspacios para la expresión juvenil\nDinámicas de integración y aprendizaje','img/landing/imagen-prueba.jpg','Imagen representativa de Juventud Iskali',4,1);
+
+INSERT INTO cms_hitos (anio, titulo, texto, activo) VALUES
+ (2021,'Actividades de 2021','Texto por completar desde el panel de Sitio web.',1),
+ (2022,'Actividades de 2022','Texto por completar desde el panel de Sitio web.',1),
+ (2023,'Actividades de 2023','Texto por completar desde el panel de Sitio web.',1),
+ (2024,'Actividades de 2024','Texto por completar desde el panel de Sitio web.',1),
+ (2025,'Actividades de 2025','Texto por completar desde el panel de Sitio web.',1);
 
 INSERT INTO cms_publicaciones (titulo, descripcion, imagen, alt, categoria, fecha_jornada, sin_menores_confirmado, destacado, id_usuario) VALUES
  ('Reforestacion comunitaria','Jornada de reforestacion con voluntarios de San Martin Texmelucan.','img/actividades_2025.png','Voluntarios plantando arboles','ambiental','2025-10-12',1,1,3),

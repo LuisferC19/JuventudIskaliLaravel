@@ -58,6 +58,7 @@ class MobileActivitiesTest extends TestCase
             $table->dateTime('fecha_fin')->nullable();
             $table->string('zona')->default('ambas');
             $table->string('estado')->default('planeada');
+            $table->boolean('publicar_en_web')->default(false);
             $table->unsignedTinyInteger('puntos')->default(5);
             $table->unsignedInteger('id_responsable')->nullable();
         });

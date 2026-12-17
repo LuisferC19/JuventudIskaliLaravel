@@ -29,6 +29,8 @@ class RespaldoService
         'cms_ajustes',
         'cms_banners',
         'cms_publicaciones',
+        'cms_ejes',
+        'cms_hitos',
         'puntos_acopio',
         'cms_aliados',
         'actividad_inscripciones',

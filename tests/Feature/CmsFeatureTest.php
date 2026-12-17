@@ -9,6 +9,8 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
+use App\Models\CmsEje;
+use App\Models\CmsHito;
 use Illuminate\Database\Schema\Blueprint;
 use Tests\TestCase;
 
@@ -32,6 +34,8 @@ class CmsFeatureTest extends TestCase
         if (! Schema::hasTable('puntos_acopio')) Schema::create('puntos_acopio', function (Blueprint $t) { $t->increments('id_punto'); $t->string('sede'); $t->string('nombre'); $t->string('direccion'); $t->string('referencia')->nullable(); $t->string('telefono')->nullable(); $t->string('horario')->nullable(); $t->text('insumos_prioritarios')->nullable(); $t->string('maps_url')->nullable(); $t->unsignedSmallInteger('orden')->default(0); $t->boolean('activo')->default(true); $t->timestamps(); });
         if (! Schema::hasTable('cms_aliados')) Schema::create('cms_aliados', function (Blueprint $t) { $t->increments('id_aliado'); $t->string('nombre'); $t->string('logo'); $t->string('url')->nullable(); $t->string('tipo')->default('aliado'); $t->string('nivel')->nullable(); $t->unsignedSmallInteger('orden')->default(0); $t->boolean('activo')->default(true); $t->timestamps(); });
         if (! Schema::hasTable('cms_ajustes')) Schema::create('cms_ajustes', function (Blueprint $t) { $t->string('clave',60)->primary(); $t->text('valor')->nullable(); $t->string('grupo',30); $t->timestamp('updated_at')->nullable(); });
+        if (! Schema::hasTable('cms_ejes')) Schema::create('cms_ejes', function (Blueprint $t) { $t->increments('id_eje'); $t->string('clave',20)->unique(); $t->string('nombre',60); $t->string('descripcion',200); $t->text('proyectos')->nullable(); $t->string('imagen')->nullable(); $t->string('alt')->nullable(); $t->unsignedSmallInteger('orden')->default(0); $t->boolean('activo')->default(true); $t->timestamps(); });
+        if (! Schema::hasTable('cms_hitos')) Schema::create('cms_hitos', function (Blueprint $t) { $t->increments('id_hito'); $t->unsignedSmallInteger('anio')->unique(); $t->string('titulo',80); $t->string('texto',400)->nullable(); $t->string('imagen')->nullable(); $t->string('alt')->nullable(); $t->boolean('activo')->default(true); $t->timestamps(); });
     }
 
     public function test_cms_service_rechaza_texto_renombrado(): void
@@ -56,6 +60,17 @@ class CmsFeatureTest extends TestCase
         $banner->activo=false;$banner->save();
         app(CmsService::class)->invalidar();
         $this->assertFalse((bool) $banner->fresh()->activo);
+        $this->assertSame(1, app(CmsService::class)->version());
+    }
+
+    public function test_ejes_y_hitos_aceptan_publicacion_y_catalogos_activos(): void
+    {
+        $eje = CmsEje::create(['clave'=>'equidad','nombre'=>'Equidad','descripcion'=>'Descripción','proyectos'=>'Un proyecto','imagen'=>'img/landing/imagen-prueba.jpg','orden'=>1,'activo'=>true]);
+        $hito = CmsHito::create(['anio'=>2026,'titulo'=>'Actividades de 2026','texto'=>'Texto','activo'=>true]);
+
+        $this->assertTrue((bool) $eje->activo);
+        $this->assertSame(2026, $hito->anio);
+        app(CmsService::class)->invalidar();
         $this->assertSame(1, app(CmsService::class)->version());
     }
 }

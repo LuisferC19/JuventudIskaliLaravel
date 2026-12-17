@@ -5,7 +5,7 @@
 <div class="main">
   @include('partials.topbar')
   <div class="content">
-    <div class="card" style="max-width:760px;margin:0 auto;">
+    <div class="card form-card" style="max-width:960px;margin:0 auto;">
       <div class="card-header"><h3>{{ $actividad->exists ? 'Editar actividad' : 'Registrar actividad' }}</h3></div>
       <form method="POST" action="{{ $actividad->exists ? route('planning.update', $actividad->id_actividad) : route('planning.store') }}" style="padding:20px;">
         @csrf
@@ -61,6 +61,10 @@
             <label for="puntos">Puntos por asistencia (5 a 20) *</label>
             <input id="puntos" name="puntos" type="number" min="5" max="20" step="1" required value="{{ old('puntos', $actividad->puntos ?? 5) }}">
             @error('puntos')<div class="field-error">{{ $message }}</div>@enderror
+          </div>
+          <div style="grid-column:1/-1;">
+            <label><input type="checkbox" name="publicar_en_web" value="1" @checked(old('publicar_en_web', $actividad->publicar_en_web))> Mostrar en la página pública</label>
+            <small>En la página pública solo se muestra el título, la fecha y la zona. El lugar y los puntos nunca se publican.</small>
           </div>
           <div style="grid-column:1/-1;">
             <label for="id_usuario_responsable">Responsable</label>

@@ -14,8 +14,12 @@ class BannerController extends Controller
     public function index() { return view('cms.banners', ['items'=>CmsBanner::orderBy('orden')->orderBy('id_banner')->get()]); }
     public function store(BannerRequest $request)
     {
-        $datos=$request->validated(); $datos=array_diff_key($datos,array_flip(['imagen']));
-        $datos['imagen']=$this->cms->guardarImagen($request->file('imagen'),'banners',1920);
+        $datos=$request->validated(); unset($datos['imagen']);
+        if ($request->hasFile('imagen')) {
+            $datos['imagen']=$this->cms->guardarImagen($request->file('imagen'),'banners',1920);
+        } else {
+            $datos['imagen']=null;
+        }
         $datos['activo']=$request->boolean('activo'); $datos['orden']=CmsBanner::max('orden')+1; $datos['id_usuario']=$request->user()->id_usuario;
         CmsBanner::create($datos); $this->cms->invalidar();
         return redirect()->route('cms.banners.index')->with('success','Banner creado correctamente.');

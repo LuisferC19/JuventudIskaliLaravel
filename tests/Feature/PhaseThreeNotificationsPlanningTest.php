@@ -258,6 +258,32 @@ class PhaseThreeNotificationsPlanningTest extends TestCase
         $this->assertDatabaseMissing('notificaciones', ['id_usuario' => 20]);
     }
 
+    public function test_servicio_usa_donador_anonimo_si_el_nombre_llega_vacio(): void
+    {
+        DB::table('roles')->insert(['id_rol' => 1, 'slug' => 'superadmin']);
+        DB::table('usuarios')->insert([
+            'id_usuario' => 10,
+            'id_rol' => 1,
+            'nombre' => 'Ana',
+            'apellido' => 'Uno',
+            'email' => 'ana@example.test',
+            'estatus' => 'ACTIVO',
+        ]);
+        DB::table('tipos_referencia_notif')->insert([
+            'id_tipo_ref' => 1,
+            'nombre' => 'donacion',
+        ]);
+
+        app(NotificacionService::class)->donacionNueva(77, '   ', 'Alimentos');
+
+        $this->assertDatabaseHas('notificaciones', [
+            'id_usuario' => 10,
+            'tipo' => 'donacion',
+            'mensaje' => 'Donación de un donador anónimo para la campaña Alimentos.',
+            'id_referencia' => 77,
+        ]);
+    }
+
     private function registrarRutasPrueba(): void
     {
         Route::get('/__phase3/notifications/latest', [NotificacionController::class, 'ultimas']);
@@ -317,6 +343,7 @@ class PhaseThreeNotificationsPlanningTest extends TestCase
             $table->dateTime('fecha_fin');
             $table->string('zona');
             $table->string('estado');
+            $table->boolean('publicar_en_web')->default(false);
             $table->unsignedTinyInteger('puntos')->default(5);
             $table->unsignedInteger('id_responsable');
             $table->timestamp('creado_en')->useCurrent();

@@ -520,6 +520,7 @@ class PhaseThreeWorkflowTest extends TestCase
             $table->dateTime('fecha_fin');
             $table->string('zona');
             $table->string('estado');
+            $table->boolean('publicar_en_web')->default(false);
             $table->unsignedTinyInteger('puntos')->default(5);
             $table->unsignedInteger('id_responsable');
             $table->timestamp('creado_en')->nullable();

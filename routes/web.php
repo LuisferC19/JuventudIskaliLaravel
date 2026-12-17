@@ -25,6 +25,8 @@ use App\Http\Controllers\Cms\PublicacionController;
 use App\Http\Controllers\Cms\PuntoAcopioController;
 use App\Http\Controllers\Cms\AliadoController;
 use App\Http\Controllers\Cms\AjusteController;
+use App\Http\Controllers\Cms\EjeController;
+use App\Http\Controllers\Cms\HitoController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'landing')->name('landing');
@@ -131,6 +133,15 @@ Route::middleware('auth')->group(function () {
         Route::delete('banners/{banner}', [BannerController::class, 'destroy'])->middleware('permiso:cms,eliminar')->name('banners.destroy');
         Route::patch('banners/{banner}/toggle', [BannerController::class, 'toggle'])->middleware('permiso:cms,editar')->name('banners.toggle');
         Route::patch('banners/{banner}/mover/{direccion}', [BannerController::class, 'mover'])->middleware('permiso:cms,editar')->name('banners.mover');
+
+        Route::get('ejes', [EjeController::class, 'index'])->middleware('permiso:cms,ver')->name('ejes.index');
+        Route::put('ejes/{eje}', [EjeController::class, 'update'])->middleware('permiso:cms,editar')->name('ejes.update');
+
+        Route::get('hitos', [HitoController::class, 'index'])->middleware('permiso:cms,ver')->name('hitos.index');
+        Route::post('hitos', [HitoController::class, 'store'])->middleware('permiso:cms,crear')->name('hitos.store');
+        Route::put('hitos/{hito}', [HitoController::class, 'update'])->middleware('permiso:cms,editar')->name('hitos.update');
+        Route::delete('hitos/{hito}', [HitoController::class, 'destroy'])->middleware('permiso:cms,eliminar')->name('hitos.destroy');
+        Route::patch('hitos/{hito}/toggle', [HitoController::class, 'toggle'])->middleware('permiso:cms,editar')->name('hitos.toggle');
 
         Route::get('publicaciones', [PublicacionController::class, 'index'])->middleware('permiso:cms,ver')->name('publicaciones.index');
         Route::post('publicaciones', [PublicacionController::class, 'store'])->middleware('permiso:cms,crear')->name('publicaciones.store');

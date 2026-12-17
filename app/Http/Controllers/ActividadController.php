@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ActividadRequest;
 use App\Models\Actividad;
+use App\Services\CmsService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -85,10 +86,13 @@ class ActividadController extends Controller
 
     public function store(ActividadRequest $request): RedirectResponse
     {
-        $actividad = Actividad::create($this->datosActividad(
+        $datos = $this->datosActividad(
             $request->validated(),
             (int) $request->user()->getAuthIdentifier()
-        ));
+        );
+        $datos['publicar_en_web'] = $request->boolean('publicar_en_web');
+        $actividad = Actividad::create($datos);
+        if ($actividad->publicar_en_web) app(CmsService::class)->invalidar();
 
         return redirect()->route('planning.index', [
             'mes' => $actividad->fecha_inicio->month,
@@ -107,10 +111,15 @@ class ActividadController extends Controller
     public function update(ActividadRequest $request, string $actividad): RedirectResponse
     {
         $registro = Actividad::findOrFail($actividad);
-        $registro->update($this->datosActividad(
+        $datos = $this->datosActividad(
             $request->validated(),
             (int) $request->user()->getAuthIdentifier()
-        ));
+        );
+        $datos['publicar_en_web'] = $request->boolean('publicar_en_web');
+        $cambiosCms = ['titulo','fecha_inicio','zona','estado','publicar_en_web'];
+        $cambio = collect($cambiosCms)->contains(fn (string $campo): bool => $registro->{$campo} != ($datos[$campo] ?? $registro->{$campo}));
+        $registro->update($datos);
+        if ($cambio) app(CmsService::class)->invalidar();
 
         return redirect()->route('planning.index', [
             'mes' => $registro->fecha_inicio->month,
@@ -184,7 +193,9 @@ class ActividadController extends Controller
             'estado.in' => 'El estado seleccionado no es válido.',
         ]);
 
-        Actividad::where('id_actividad', $actividad)->firstOrFail()->update($datos);
+        $registro = Actividad::where('id_actividad', $actividad)->firstOrFail();
+        $registro->update($datos);
+        if ($registro->publicar_en_web) app(CmsService::class)->invalidar();
 
         return response()->json([
             'success' => true,

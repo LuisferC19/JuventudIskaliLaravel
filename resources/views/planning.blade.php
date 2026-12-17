@@ -16,8 +16,8 @@
     <div class="content planning-page">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.1rem;flex-wrap:wrap;gap:12px;">
         <div>
-          <h2 class="planning-page-title" style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--text);margin:0 0 4px;">Planning &amp; Actividades</h2>
-          <p class="planning-page-subtitle" style="font-size:12.5px;color:var(--muted);margin:0;">{{ $fechaCalendario->locale('es')->isoFormat('MMMM YYYY') }} — gestión de actividades por zona</p>
+          <h2 class="planning-page-title" style="font-family:'Plus Jakarta Sans',sans-serif;font-size:var(--fs-xl);font-weight:700;color:var(--text);margin:0 0 4px;">Planning &amp; Actividades</h2>
+          <p class="planning-page-subtitle" style="font-size:var(--fs-sm);color:var(--muted);margin:0;">{{ $fechaCalendario->locale('es')->isoFormat('MMMM YYYY') }} — gestión de actividades por zona</p>
         </div>
         @can('permiso', ['planning', 'crear'])
           <button class="btn btn-primary btn-registrar" type="button" onclick="abrirModal()">
@@ -39,7 +39,7 @@
           <div class="card-header">
             <div style="display:flex;align-items:center;gap:12px;">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0aafa0" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-              <span class="planning-calendar-title" style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:#1a2e2c;">{{ $fechaCalendario->locale('es')->isoFormat('MMMM YYYY') }}</span>
+              <span class="planning-calendar-title" style="font-family:'Plus Jakarta Sans',sans-serif;font-size:var(--fs-lg);font-weight:700;color:#1a2e2c;">{{ $fechaCalendario->locale('es')->isoFormat('MMMM YYYY') }}</span>
             </div>
             <div style="display:flex;gap:6px;">
               <a class="btn btn-secondary" href="{{ route('planning.index', ['mes' => $fechaCalendario->copy()->subMonth()->month, 'anio' => $fechaCalendario->copy()->subMonth()->year]) }}" aria-label="Mes anterior">‹</a>
@@ -51,7 +51,7 @@
           <div style="padding:16px 18px;">
             <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:6px;">
               @foreach (['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'] as $diaNombre)
-                <div class="planning-weekday" style="text-align:center;font-size:10.5px;font-weight:700;color:#5a8a84;text-transform:uppercase;letter-spacing:.06em;padding:6px 0;">{{ $diaNombre }}</div>
+                <div class="planning-weekday" style="text-align:center;font-size:var(--fs-xs);font-weight:600;color:#5a8a84;text-transform:uppercase;letter-spacing:.06em;padding:6px 0;">{{ $diaNombre }}</div>
               @endforeach
             </div>
             <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;">
@@ -61,12 +61,12 @@
               @for ($dia = 1; $dia <= $diasMes; $dia++)
                 @php($eventosDia = $actividadesPorDia->get($dia, collect()))
                 <div class="planning-day" style="min-height:72px;border-radius:10px;padding:7px;border:1px solid {{ $fechaCalendario->isSameDay(now()) && $dia === now()->day ? '#0aafa0' : '#f0fdfa' }};background:#fafffe;">
-                  <div class="planning-day-number" style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:#1a2e2c;margin-bottom:4px;">{{ $dia }}</div>
+                  <div class="planning-day-number" style="font-family:'Plus Jakarta Sans',sans-serif;font-size:var(--fs-xs);font-weight:600;color:#1a2e2c;margin-bottom:4px;">{{ $dia }}</div>
                   @foreach ($eventosDia->take(2) as $evento)
-                    <div class="planning-day-event" title="{{ $evento->titulo }}" style="font-size:10px;color:#087a70;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ $evento->titulo }}</div>
+                    <div class="planning-day-event" title="{{ $evento->titulo }}" style="font-size:var(--fs-xs);color:#087a70;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ $evento->titulo }}</div>
                   @endforeach
                   @if ($eventosDia->count() > 2)
-                    <div class="planning-day-count" style="font-size:9px;color:#5a8a84;">+{{ $eventosDia->count() - 2 }} más</div>
+                    <div class="planning-day-count" style="font-size:var(--fs-xs);color:#5a8a84;">+{{ $eventosDia->count() - 2 }} más</div>
                   @endif
                 </div>
               @endfor
@@ -80,18 +80,21 @@
             @forelse ($actividades as $actividad)
               <article style="padding:12px 0;border-bottom:1px solid var(--border,#d0ecea);">
                 <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
-                  <strong class="planning-activity-title" style="font-size:13px;">{{ $actividad->titulo }}</strong>
-                  <span class="badge {{ $estadoColor[$actividad->estado] ?? 'badge-gray' }}">{{ str_replace('_', ' ', ucfirst($actividad->estado)) }}</span>
+                  <strong class="planning-activity-title" style="font-size:var(--fs-sm);">{{ $actividad->titulo }}</strong>
+                  <div style="display:flex;gap:4px;align-items:center;">
+                    @if((bool)$actividad->publicar_en_web)<span class="badge badge-green">Web</span>@endif
+                    <span class="badge {{ $estadoColor[$actividad->estado] ?? 'badge-gray' }}">{{ str_replace('_', ' ', ucfirst($actividad->estado)) }}</span>
+                  </div>
                 </div>
-                <div class="planning-activity-meta" style="font-size:11px;color:var(--muted);margin-top:5px;">
+                <div class="planning-activity-meta" style="font-size:var(--fs-xs);color:var(--muted);margin-top:5px;">
                   {{ \Illuminate\Support\Carbon::parse($actividad->fecha_inicio)->format('d/m/Y H:i') }} · {{ str_replace('_', ' ', ucfirst($actividad->zona)) }}
                 </div>
-                <div class="planning-activity-meta" style="font-size:11px;color:var(--muted);margin-top:5px;">{{ $actividad->puntos }} pts</div>
-                <div class="planning-activity-meta" style="font-size:11px;color:var(--muted);margin-top:5px;">Inscritos: {{ $actividad->inscritos }}</div>
+                <div class="planning-activity-meta" style="font-size:var(--fs-xs);color:var(--muted);margin-top:5px;">{{ $actividad->puntos }} pts</div>
+                <div class="planning-activity-meta" style="font-size:var(--fs-xs);color:var(--muted);margin-top:5px;">Inscritos: {{ $actividad->inscritos }}</div>
                 @if ($actividad->descripcion)
-                  <p class="planning-activity-description" style="font-size:12px;margin:7px 0;color:var(--muted);">{{ $actividad->descripcion }}</p>
+                  <p class="planning-activity-description" style="font-size:var(--fs-xs);margin:7px 0;color:var(--muted);">{{ $actividad->descripcion }}</p>
                 @endif
-                <div class="planning-activity-meta" style="font-size:11px;color:var(--muted);">{{ trim(($actividad->responsable_nombre ?? '').' '.($actividad->responsable_apellido ?? '')) }}</div>
+                <div class="planning-activity-meta" style="font-size:var(--fs-xs);color:var(--muted);">{{ trim(($actividad->responsable_nombre ?? '').' '.($actividad->responsable_apellido ?? '')) }}</div>
                 <div style="display:flex;gap:6px;margin-top:8px;">
                   @can('permiso', ['planning', 'editar'])
                     <button class="btn btn-secondary btn-sm btn-editar" type="button"
@@ -104,6 +107,7 @@
                         'zona' => $actividad->zona,
                         'estado' => $actividad->estado,
                         'puntos' => $actividad->puntos,
+                        'publicar_en_web' => (bool) $actividad->publicar_en_web,
                       ], JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP) }}"
                       onclick="editarActividad(this)">Editar</button>
                   @endcan
@@ -117,7 +121,7 @@
                 </div>
               </article>
             @empty
-              <p style="color:var(--muted);font-size:13px;">No hay actividades programadas para este mes.</p>
+              <p style="color:var(--muted);font-size:var(--fs-sm);">No hay actividades programadas para este mes.</p>
             @endforelse
           </div>
         </div>
@@ -125,7 +129,7 @@
 
       <div class="card" style="margin-top:18px;">
         <div class="card-header"><h3>Calendario mensual JSON</h3></div>
-        <div style="padding:12px 16px;font-size:12px;color:var(--muted);">
+        <div style="padding:12px 16px;font-size:var(--fs-xs);color:var(--muted);">
           Endpoint disponible:
           <code>{{ route('planning.calendario', ['mes' => $fechaCalendario->month, 'anio' => $fechaCalendario->year]) }}</code>
         </div>
@@ -173,6 +177,10 @@
             <label for="actividad-puntos">Puntos por asistencia (5 a 20) *</label>
             <input id="actividad-puntos" type="number" name="puntos" min="5" max="20" step="1" required value="5">
           </div>
+          <div class="form-group" style="grid-column:1/-1;">
+            <label><input id="actividad-publicar" type="checkbox" name="publicar_en_web" value="1"> Mostrar en la página pública</label>
+            <small>En la página pública solo se muestra el título, la fecha y la zona. El lugar y los puntos nunca se publican.</small>
+          </div>
         </div>
         <div class="activity-form-actions" style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
           <button type="button" class="btn btn-secondary btn-cancelar" onclick="cerrarModal()">Cancelar</button>
@@ -193,6 +201,7 @@ function abrirModal() {
   document.getElementById('metodo-actividad').value = 'POST';
   document.getElementById('titulo-modal-actividad').textContent = 'Nueva actividad';
   document.getElementById('actividad-puntos').value = 5;
+  document.getElementById('actividad-publicar').checked = false;
   document.getElementById('modal-actividad').style.display = 'flex';
 }
 
@@ -208,6 +217,7 @@ function editarActividad(boton) {
   document.getElementById('actividad-zona').value = actividad.zona;
   document.getElementById('actividad-estado').value = actividad.estado;
   document.getElementById('actividad-puntos').value = actividad.puntos;
+  document.getElementById('actividad-publicar').checked = !!actividad.publicar_en_web;
   document.getElementById('modal-actividad').style.display = 'flex';
 }
 

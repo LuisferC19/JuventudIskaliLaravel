@@ -12,9 +12,9 @@ use RuntimeException;
 class CmsService
 {
     public const CLAVES_PERMITIDAS = [
-        'sitio_titulo','sitio_descripcion','hero_titulo','hero_texto','nosotros_titulo','nosotros_texto',
-        'eje_servicio','eje_ambiente','eje_inclusion','eje_liderazgo','contacto_whatsapp','contacto_correo',
-        'contacto_horario','red_facebook','red_instagram','red_tiktok','aviso_privacidad',
+        'sitio_titulo','sitio_descripcion','hero_texto','nosotros_texto','mostrar_cifras',
+        'contacto_whatsapp','whatsapp_mensaje','contacto_direccion','contacto_correo','contacto_horario',
+        'red_facebook','red_instagram','red_tiktok','aviso_privacidad',
     ];
 
     public function ajuste(string $clave, ?string $default = null): ?string
