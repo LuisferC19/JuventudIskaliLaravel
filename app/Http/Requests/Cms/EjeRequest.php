@@ -34,6 +34,15 @@ class EjeRequest extends FormRequest
                         $fail('Cada proyecto puede tener como máximo 80 caracteres.');
                         return;
                     }
+                    public function messages(): array
+                    {
+                        return [
+                            'imagen.image' => 'La imagen debe ser un archivo de imagen válido.',
+                            'imagen.mimes' => 'La imagen debe tener formato JPG, PNG o WebP.',
+                            'imagen.max' => 'La imagen no puede superar los 4 MB.',
+                            'alt.required_with' => 'El texto alternativo es obligatorio cuando se elige una imagen.',
+                        ];
+                    }
                 }
             }],
             'imagen' => ['nullable','image','mimes:jpg,jpeg,png,webp','max:4096'],

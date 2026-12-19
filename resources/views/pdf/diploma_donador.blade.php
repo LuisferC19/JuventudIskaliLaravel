@@ -62,15 +62,15 @@
       <td><strong>{{ $reconocimiento->periodo }}</strong><span>Periodo</span></td>
     </tr>
   </table>
-  @php($sello = imagen_base64('img/sello-oficial.png'))
-  @if ($sello)<img class="sello" src="{{ $sello }}" alt="Sello oficial">@endif
+  @php($sello = recurso_iskali_base64(config('iskali.institucion.sello')))
+  @if ($sello)<img class="sello" src="{{ $sello }}" alt="Sello de prueba">@endif
   <img class="qr" src="{{ qr_base64($urlVerificacion) }}" alt="Código QR de verificación">
   <div class="fecha c">Emitido el {{ \Illuminate\Support\Carbon::parse($reconocimiento->fecha_emision)->locale('es')->translatedFormat('j \d\e F \d\e Y') }}</div>
   <div class="folio c">{{ $reconocimiento->folio }}</div>
   <div class="autenticidad c">Verifique su autenticidad escaneando el código QR</div>
   <div class="lema c">{{ config('iskali.institucion.lema') }}</div>
   @foreach (config('iskali.institucion.firmas') as $indice => $firma)
-    @php($firmaImagen = imagen_base64($firma['imagen']))
+    @php($firmaImagen = recurso_iskali_base64($firma['imagen']))
     <div class="firma {{ $indice === 0 ? 'una' : 'dos' }}">
       @if ($firmaImagen)<img src="{{ $firmaImagen }}" alt="">@else<div style="height:12mm;"></div>@endif
       <div class="linea">{{ $firma['cargo'] }}</div>

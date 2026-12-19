@@ -58,15 +58,15 @@
             <a class="module-filter-tab {{ $filtroEstado === 'rechazada' ? 'active' : '' }}" href="{{ route('donaciones.index', ['estado' => 'rechazada']) }}" @if ($filtroEstado === 'rechazada') aria-current="page" @endif>Rechazadas · {{ $donacionesRechazadas }}</a>
           </nav>
         </div>
-        <div class="reference-table-wrap">
+        <div class="module-table-wrap reference-table-wrap">
           <table id="tabla-donaciones" class="reference-table donations-table">
             <thead>
               <tr>
-                <th scope="col">ID</th>
+                <th scope="col" class="col-nowrap">ID</th>
                 <th scope="col">Producto / donador</th>
                 <th scope="col">Campaña</th>
-                <th scope="col">Cantidad</th>
-                <th scope="col">Fecha</th>
+                <th scope="col" class="col-nowrap">Cantidad</th>
+                <th scope="col" class="col-nowrap">Fecha</th>
                 <th scope="col">Estado</th>
                 <th scope="col">Registrado por</th>
                 <th scope="col">Acciones</th>
@@ -75,16 +75,16 @@
             <tbody>
               @forelse ($donaciones as $donacion)
                 <tr>
-                  <td><span class="reference-id">#{{ $donacion->id_donacion }}</span></td>
-                  <td>
+                  <td class="col-nowrap"><span class="reference-id">#{{ $donacion->id_donacion }}</span></td>
+                  <td class="col-texto">
                     <span class="reference-person-copy">
                       <strong>{{ $donacion->producto ?? 'Donación en especie' }}</strong>
                       <small>{{ trim($donacion->donador) }}</small>
                     </span>
                   </td>
-                  <td>{{ $donacion->campana }}</td>
-                  <td><strong>{{ $donacion->cantidad }}</strong> {{ $donacion->unidad_medida }}</td>
-                  <td>{{ $donacion->fecha_recepcion ? \Illuminate\Support\Carbon::parse($donacion->fecha_recepcion)->locale('es')->translatedFormat('d M Y') : '—' }}</td>
+                  <td class="col-texto">{{ $donacion->campana }}</td>
+                  <td class="col-nowrap"><strong>{{ $donacion->cantidad }}</strong> {{ $donacion->unidad_medida }}</td>
+                  <td class="col-nowrap">{{ $donacion->fecha_recepcion ? \Illuminate\Support\Carbon::parse($donacion->fecha_recepcion)->locale('es')->translatedFormat('d M Y') : '—' }}</td>
                   <td>
                     <span class="reference-status {{ $donacion->estado === 'verificada' ? 'is-active' : ($donacion->estado === 'rechazada' ? 'is-inactive' : ($donacion->estado === 'recibida' ? 'is-info' : 'is-pending')) }}">
                       {{ ucfirst($donacion->estado) }}

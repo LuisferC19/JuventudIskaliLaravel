@@ -70,7 +70,7 @@
           </div>
         </div>
 
-        <div class="donadores-table-wrap">
+        <div class="module-table-wrap donadores-table-wrap">
           <table id="tabla-donadores" class="donadores-table reference-table">
             <thead>
               <tr>
@@ -112,7 +112,7 @@
                 };
               @endphp
               <tr data-category="{{ $tipoPersona }}">
-                <td>
+                <td class="col-texto">
                   <div class="reference-person">
                     <span class="reference-avatar">{{ $iniciales }}</span>
                     <span class="reference-person-copy">

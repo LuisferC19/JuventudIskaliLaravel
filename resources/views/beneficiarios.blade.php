@@ -58,7 +58,7 @@
           </div>
         </div>
 
-        <div class="reference-table-wrap">
+        <div class="module-table-wrap reference-table-wrap">
           <table id="tabla-beneficiarios" class="reference-table beneficiaries-table">
             <thead>
               <tr>
@@ -88,7 +88,7 @@
                 $fechaCreado = $creado ? \Illuminate\Support\Carbon::parse($creado)->format('d/m/Y') : '—';
               @endphp
               <tr data-category="{{ $tipoPersona }}">
-                <td>
+                <td class="col-texto">
                   <div class="reference-person">
                     <span class="reference-avatar">{{ $iniciales }}</span>
                     <span class="reference-person-copy">
@@ -99,7 +99,7 @@
                 </td>
                 <td><span class="reference-type-badge type-{{ $tipoPersona }}">{{ $tipo }}</span></td>
                 <td>{{ data_get($beneficiario, 'edad') ?? '—' }}</td>
-                <td>{{ data_get($beneficiario, 'comunidad', data_get($beneficiario, 'nombre_comunidad', '—')) }}</td>
+                <td class="col-texto">{{ data_get($beneficiario, 'comunidad', data_get($beneficiario, 'nombre_comunidad', '—')) }}</td>
                 <td><span class="reference-status {{ $activo ? 'is-active' : 'is-inactive' }}">{{ $activo ? 'Activo' : 'Inactivo' }}</span></td>
                 <td class="reference-actions">
                   <div class="reference-action-group">

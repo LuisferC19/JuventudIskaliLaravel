@@ -116,11 +116,11 @@
           <tbody>
             @forelse ($inventario as $bien)
               <tr>
-                <td>{{ $bien->tipo_bien }}</td>
+                <td class="col-texto">{{ $bien->tipo_bien }}</td>
                 <td>{{ $bien->unidad_medida }}</td>
                 <td>{{ number_format((float) $bien->cantidad_total_recibida, 2) }}</td>
                 <td>{{ number_format((float) $bien->cantidad_total_entregada, 2) }}</td>
-                <td style="{{ (float) $bien->cantidad_disponible === 0.0 ? 'color:var(--danger);font-weight:700;' : 'font-weight:600;' }}">
+                <td style="{{ (float) $bien->cantidad_disponible === 0.0 ? 'color:var(--danger);font-weight:600;' : 'font-weight:600;' }}">
                   {{ number_format((float) $bien->cantidad_disponible, 2) }}
                 </td>
                 <td>{{ $bien->ultima_actualizacion ?? '—' }}</td>

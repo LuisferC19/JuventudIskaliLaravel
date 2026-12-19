@@ -1,4 +1,4 @@
-@php($logo = imagen_base64('img/logo-iskali.png'))
+@php($logo = recurso_iskali_base64(config('iskali.institucion.logo')))
 @if ($logo)
   <img class="abs" src="{{ $logo }}" alt="Colectivo Juventud Iskali" style="left:113.5mm;top:14mm;width:70mm;height:auto;">
 @else

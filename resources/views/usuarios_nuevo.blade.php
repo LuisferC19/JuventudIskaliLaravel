@@ -11,13 +11,13 @@
     <div class="content">
 
       <!-- Breadcrumb -->
-      <div style="margin-bottom:16px;font-size:13px;color:var(--muted,#999);">
+      <div style="margin-bottom:16px;font-size:var(--fs-sm);color:var(--muted,#999);">
         <a href="{{ route('usuarios.index') }}" style="color:var(--primary);">Usuarios</a>
         <span style="margin:0 8px;">›</span>
         <span>Nuevo Usuario</span>
       </div>
 
-      <div class="card" style="max-width:640px;">
+      <div class="card form-card" style="max-width:960px;">
 
         <div class="card-header">
           <h3>

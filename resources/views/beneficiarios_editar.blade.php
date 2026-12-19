@@ -11,16 +11,16 @@
     <div class="content" style="padding:24px;">
 
       <!-- Breadcrumb -->
-      <div style="margin-bottom:16px;font-size:13px;color:var(--muted);">
+      <div style="margin-bottom:16px;font-size:var(--fs-sm);color:var(--muted);">
         <a href="{{ route('beneficiarios.index') }}" style="color:var(--primary);text-decoration:none;">Beneficiarios</a>
         <span style="margin:0 8px;opacity:.5;">›</span>
         <span>Editar Beneficiario</span>
       </div>
 
-      <div class="card" style="max-width:760px;">
+      <div class="card form-card" style="max-width:960px;">
         <div class="card-header">
           <h3>Editar Beneficiario</h3>
-                      <span style="font-size:12px;color:var(--muted);">
+                      <span style="font-size:var(--fs-xs);color:var(--muted);">
               ID #{{ $beneficiario->id_beneficiario }} ·
               Creado: {{ $beneficiario->created_at?->format('d/m/Y') ?? '—' }}            </span>
                   </div>
@@ -34,11 +34,11 @@
 
             <!-- SELECTOR TIPO -->
             <div class="form-group" style="margin-bottom:20px;">
-              <label style="font-size:13px;font-weight:500;color:var(--muted);display:block;margin-bottom:7px;">
+              <label style="color:var(--muted);display:block;margin-bottom:6px;">
                 Tipo de Beneficiario <span style="color:#f44336;">*</span>
               </label>
               <select id="tipo_persona" name="tipo_persona" required onchange="toggleTipoBeneficiario()"
-                      style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:11px 14px;color:var(--text);font-family:inherit;font-size:14px;outline:none;">
+                      style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 12px;color:var(--text);font-family:inherit;font-size:var(--fs-base);outline:none;">
                 <option value="fisica" @selected(old('tipo_persona', $beneficiario->tipo_persona) === 'fisica')>Persona Física (individuo / familia)</option>
                 <option value="moral" @selected(old('tipo_persona', $beneficiario->tipo_persona) === 'moral')>Persona Moral (albergue, escuela, organización)</option>
               </select>
@@ -47,8 +47,8 @@
 
             <!-- ═══ PERSONA FÍSICA ═══ -->
             <div id="fisica-fields" style="display:block;">
-              <div style="background:rgba(10,175,160,.04);border:1px solid rgba(10,175,160,.12);border-radius:10px;padding:20px;margin-bottom:20px;">
-                <div style="font-size:12px;font-weight:600;color:var(--primary);letter-spacing:.5px;text-transform:uppercase;margin-bottom:16px;">
+              <div style="background:rgba(10,175,160,.04);border:1px solid rgba(10,175,160,.12);border-radius:10px;padding:16px;margin-bottom:16px;">
+                <div style="font-size:var(--fs-lg);font-weight:600;color:var(--primary);letter-spacing:normal;text-transform:none;margin-bottom:14px;">
                   Datos personales
                 </div>
                 <div class="form-grid">
@@ -111,8 +111,8 @@
 
             <!-- ═══ PERSONA MORAL ═══ -->
             <div id="moral-fields" style="display:none;">
-              <div style="background:rgba(232,160,32,.04);border:1px solid rgba(232,160,32,.15);border-radius:10px;padding:20px;margin-bottom:20px;">
-                <div style="font-size:12px;font-weight:600;color:var(--amber);letter-spacing:.5px;text-transform:uppercase;margin-bottom:16px;">
+              <div style="background:rgba(232,160,32,.04);border:1px solid rgba(232,160,32,.15);border-radius:10px;padding:16px;margin-bottom:16px;">
+                <div style="font-size:var(--fs-lg);font-weight:600;color:var(--amber);letter-spacing:normal;text-transform:none;margin-bottom:14px;">
                   Datos de la organización
                 </div>
                 <div class="form-grid">
@@ -143,8 +143,8 @@
             </div>
 
             <!-- ═══ DATOS COMUNES ═══ -->
-            <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:20px;">
-              <div style="font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:16px;">
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px;">
+              <div style="font-size:var(--fs-lg);font-weight:600;color:var(--muted);letter-spacing:normal;text-transform:none;margin-bottom:14px;">
                 Ubicación y contacto
               </div>
               <div class="form-grid">
@@ -152,7 +152,7 @@
                 <div class="form-group full">
                   <label for="id_comunidad">Comunidad <span style="color:#f44336;">*</span></label>
                   <select id="id_comunidad" name="id_comunidad" required
-                          style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:11px 14px;color:var(--text);font-family:inherit;font-size:14px;outline:none;">
+                          style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 12px;color:var(--text);font-family:inherit;font-size:var(--fs-base);outline:none;">
                     <option value="">— Selecciona una comunidad —</option>
                     @foreach ($comunidades as $comunidad)
                       <option value="{{ $comunidad->id_comunidad }}" @selected(old('id_comunidad', $beneficiario->id_comunidad) == $comunidad->id_comunidad)>{{ $comunidad->nombre }}</option>
@@ -183,7 +183,7 @@
                 <div class="form-group">
                   <label for="estado">Estado del beneficiario <span style="color:#f44336;">*</span></label>
                   <select id="estado" name="estado" required
-                          style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:11px 14px;color:var(--text);font-family:inherit;font-size:14px;outline:none;">
+                          style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 12px;color:var(--text);font-family:inherit;font-size:var(--fs-base);outline:none;">
                     <option value="activo" @selected(old('estado', $beneficiario->estado) === 'activo')>Activo</option>
                     <option value="en_espera" @selected(old('estado', $beneficiario->estado) === 'en_espera')>En espera</option>
                     <option value="inactivo" @selected(old('estado', $beneficiario->estado) === 'inactivo')>Inactivo</option>
@@ -198,7 +198,7 @@
             <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:8px;">
               <a href="{{ route('beneficiarios.index') }}"
                  class="btn btn-cancelar"
-                 style="padding:10px 24px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);font-size:14px;font-weight:500;text-decoration:none;">
+                 style="padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text);font-size:var(--fs-base);font-weight:500;text-decoration:none;">
                 Cancelar
               </a>
               <button type="submit" class="btn btn-primary btn-editar" style="padding:10px 28px;">

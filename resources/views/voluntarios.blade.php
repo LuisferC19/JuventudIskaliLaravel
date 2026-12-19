@@ -26,19 +26,19 @@
           <input id="pin-asistencia" name="pin" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" minlength="6" autocomplete="one-time-code" placeholder="000 000" required autofocus>
           <button class="btn btn-primary btn-registrar" type="submit">Registrar asistencia</button>
         </form>
-        <div style="overflow-x:auto;">
+        <div class="module-table-wrap">
           <table id="tabla-voluntarios">
-            <thead><tr><th>ID</th><th>Nombre</th><th>Teléfono</th><th>Zona asignada</th><th>Disponibilidad</th><th>Fecha ingreso</th><th>Nacimiento</th><th>Activo</th><th></th></tr></thead>
+            <thead><tr><th class="col-nowrap">ID</th><th>Nombre</th><th>Teléfono</th><th>Zona asignada</th><th>Disponibilidad</th><th class="col-nowrap">Fecha ingreso</th><th class="col-nowrap">Nacimiento</th><th>Activo</th><th></th></tr></thead>
             <tbody>
               @forelse ($voluntarios as $voluntario)
                 <tr>
-                  <td>#V{{ $voluntario->id_voluntario }}</td>
-                  <td>{{ $voluntario->nombre }} {{ $voluntario->apellido }}</td>
+                  <td class="col-nowrap">#V{{ $voluntario->id_voluntario }}</td>
+                  <td class="col-texto">{{ $voluntario->nombre }} {{ $voluntario->apellido }}</td>
                   <td>{{ $voluntario->telefono_contacto ?: '—' }}</td>
                   <td>{{ str_replace('_', ' ', ucfirst($voluntario->zona_asignada)) }}</td>
                   <td><span class="badge badge-blue">{{ str_replace('_', ' ', ucfirst($voluntario->disponibilidad)) }}</span></td>
-                  <td>{{ $voluntario->fecha_ingreso ? \Illuminate\Support\Carbon::parse($voluntario->fecha_ingreso)->format('Y-m-d') : '—' }}</td>
-                  <td>{{ $voluntario->fecha_nacimiento ? \Illuminate\Support\Carbon::parse($voluntario->fecha_nacimiento)->format('d/m/Y') : '—' }}</td>
+                  <td class="col-nowrap">{{ $voluntario->fecha_ingreso ? \Illuminate\Support\Carbon::parse($voluntario->fecha_ingreso)->format('Y-m-d') : '—' }}</td>
+                  <td class="col-nowrap">{{ $voluntario->fecha_nacimiento ? \Illuminate\Support\Carbon::parse($voluntario->fecha_nacimiento)->format('d/m/Y') : '—' }}</td>
                   <td><span class="badge {{ $voluntario->activo ? 'badge-green' : 'badge-gray' }}">{{ $voluntario->activo ? 'Sí' : 'No' }}</span></td>
                   <td>
                     @can('permiso', ['voluntarios', 'ver'])
@@ -59,20 +59,20 @@
 
       <div class="card">
         <div class="card-header"><h3>Asignaciones de voluntarios</h3></div>
-        <div style="overflow-x:auto;">
+        <div class="module-table-wrap">
           <table>
-            <thead><tr><th>ID</th><th>Voluntario</th><th>Entrega</th><th>Asignado por</th><th>Fecha asignación</th><th>Fecha compromiso</th><th>Estado</th><th>Observaciones</th></tr></thead>
+            <thead><tr><th class="col-nowrap">ID</th><th>Voluntario</th><th class="col-nowrap">Entrega</th><th>Asignado por</th><th class="col-nowrap">Fecha asignación</th><th class="col-nowrap">Fecha compromiso</th><th>Estado</th><th>Observaciones</th></tr></thead>
             <tbody>
               @forelse ($asignaciones as $asignacion)
                 <tr>
-                  <td>#A{{ $asignacion->id_asignacion }}</td>
+                  <td class="col-nowrap">#A{{ $asignacion->id_asignacion }}</td>
                   <td>{{ $asignacion->voluntario_nombre }} {{ $asignacion->voluntario_apellido }}</td>
-                  <td>#E{{ $asignacion->id_entrega }}</td>
+                  <td class="col-nowrap">#E{{ $asignacion->id_entrega }}</td>
                   <td>{{ trim(($asignacion->asignador_nombre ?? '').' '.($asignacion->asignador_apellido ?? '')) ?: '—' }}</td>
-                  <td>{{ \Illuminate\Support\Carbon::parse($asignacion->fecha_asignacion)->format('Y-m-d H:i') }}</td>
-                  <td>{{ \Illuminate\Support\Carbon::parse($asignacion->fecha_compromiso)->format('Y-m-d H:i') }}</td>
+                  <td class="col-nowrap">{{ \Illuminate\Support\Carbon::parse($asignacion->fecha_asignacion)->format('Y-m-d H:i') }}</td>
+                  <td class="col-nowrap">{{ \Illuminate\Support\Carbon::parse($asignacion->fecha_compromiso)->format('Y-m-d H:i') }}</td>
                   <td><span class="badge badge-amber">{{ str_replace('_', ' ', ucfirst($asignacion->estado)) }}</span></td>
-                  <td>{{ $asignacion->observaciones_voluntario ?: '—' }}</td>
+                  <td class="col-texto">{{ $asignacion->observaciones_voluntario ?: '—' }}</td>
                 </tr>
               @empty
                 <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px;">No hay asignaciones registradas.</td></tr>
@@ -95,7 +95,7 @@
             <button class="btn btn-primary" type="button" onclick="abrirModalQr()">Generar QR de asistencia</button>
           </div>
         </div>
-        <div style="overflow-x:auto;">
+        <div class="module-table-wrap">
           <table id="tabla-asistencia">
             <thead><tr><th>ID</th><th>Nombre</th><th>Zona</th><th>Estado</th><th>Método</th><th>Acción</th></tr></thead>
             <tbody><tr><td colspan="6" style="text-align:center;color:#999;">Selecciona una actividad para ver los voluntarios</td></tr></tbody>
@@ -120,7 +120,7 @@
         @endforeach
       </select>
       <div id="qr-container" style="margin:20px auto;"></div>
-      <p id="qr-estado" style="margin-top:15px;font-size:12px;color:#666;"></p>
+      <p id="qr-estado" style="margin-top:15px;font-size:var(--fs-xs);color:#666;"></p>
     </div>
     <div class="modal-footer">
       <button type="button" class="btn btn-secondary" onclick="closeModal('modal-qr-asistencia')">Cerrar</button>

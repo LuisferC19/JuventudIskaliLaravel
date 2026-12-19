@@ -8,6 +8,8 @@ use App\Models\CmsHito;
 use App\Services\CmsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 class HitoController extends Controller
 {
@@ -23,10 +25,10 @@ class HitoController extends Controller
         $datos = $request->validated();
         unset($datos['imagen']);
         if ($request->hasFile('imagen')) {
-            $datos['imagen'] = $this->cms->guardarImagen($request->file('imagen'), 'hitos', 900);
+            try { $datos['imagen'] = $this->cms->guardarImagen($request->file('imagen'), 'hitos', 900); } catch (RuntimeException $e) { return back()->withInput()->withErrors(['imagen'=>$e->getMessage()]); }
         }
         $datos['activo'] = $request->boolean('activo');
-        CmsHito::create($datos);
+        try { DB::transaction(fn () => CmsHito::create($datos)); } catch (\Throwable $e) { if (! empty($datos['imagen'])) $this->cms->eliminarImagen($datos['imagen']); throw $e; }
         $this->cms->invalidar();
         return redirect()->route('cms.hitos.index')->with('success', 'Hito creado correctamente.');
     }
@@ -35,13 +37,15 @@ class HitoController extends Controller
     {
         $datos = $request->validated();
         unset($datos['imagen']);
+        $nueva = null;
+        $vieja = $hito->imagen;
         if ($request->hasFile('imagen')) {
-            $nueva = $this->cms->guardarImagen($request->file('imagen'), 'hitos', 900);
-            $this->cms->eliminarImagen($hito->imagen);
+            try { $nueva = $this->cms->guardarImagen($request->file('imagen'), 'hitos', 900); } catch (RuntimeException $e) { return back()->withInput()->withErrors(['imagen'=>$e->getMessage()]); }
             $datos['imagen'] = $nueva;
         }
         $datos['activo'] = $request->boolean('activo');
-        $hito->update($datos);
+        try { DB::transaction(fn () => $hito->update($datos)); } catch (\Throwable $e) { if ($nueva) $this->cms->eliminarImagen($nueva); throw $e; }
+        if ($nueva) $this->cms->eliminarImagen($vieja);
         $this->cms->invalidar();
         return redirect()->route('cms.hitos.index')->with('success', 'Hito actualizado correctamente.');
     }

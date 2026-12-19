@@ -11,16 +11,16 @@
     <div class="content" style="padding:24px;">
 
       <!-- Breadcrumb -->
-      <div style="margin-bottom:16px;font-size:13px;color:var(--muted);">
+      <div style="margin-bottom:16px;font-size:var(--fs-sm);color:var(--muted);">
         <a href="{{ route('donadores.index') }}" style="color:var(--primary);text-decoration:none;">Donadores</a>
         <span style="margin:0 8px;opacity:.5;">›</span>
         <span>Editar Donador</span>
       </div>
 
-      <div class="card" style="max-width:760px;">
+      <div class="card form-card" style="max-width:960px;">
         <div class="card-header">
           <h3>Editar donador</h3>
-                      <span style="font-size:12px;color:var(--muted);">ID #{{ $donador->id_donador }}</span>
+                      <span style="font-size:var(--fs-xs);color:var(--muted);">ID #{{ $donador->id_donador }}</span>
                   </div>
 
         <div class="card-body" style="padding:24px;">
@@ -34,11 +34,11 @@
 
             <!-- SELECTOR TIPO -->
             <div class="form-group" style="margin-bottom:20px;">
-              <label for="tipo_persona" style="font-size:13px;font-weight:500;color:var(--muted);display:block;margin-bottom:7px;">
+              <label for="tipo_persona" style="color:var(--muted);display:block;margin-bottom:6px;">
                 Tipo de Donador <span style="color:#f44336;">*</span>
               </label>
               <select id="tipo_persona" name="tipo_persona" required onchange="toggleDonadorType()"
-                      style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:11px 14px;color:var(--text);font-family:inherit;font-size:14px;outline:none;">
+                      style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 12px;color:var(--text);font-family:inherit;font-size:var(--fs-base);outline:none;">
                 <option value="fisica" @selected(old('tipo_persona', $donador->fisico ? 'fisica' : ($donador->moral ? 'moral' : ($donador->grupo ? 'grupo' : 'anonimo'))) === 'fisica')>Persona Física (individuo)</option>
                 <option value="moral" @selected(old('tipo_persona', $donador->fisico ? 'fisica' : ($donador->moral ? 'moral' : ($donador->grupo ? 'grupo' : 'anonimo'))) === 'moral')>Persona Moral (empresa / organización)</option>
                 <option value="grupo" @selected(old('tipo_persona', $donador->fisico ? 'fisica' : ($donador->moral ? 'moral' : ($donador->grupo ? 'grupo' : 'anonimo'))) === 'grupo')>Grupo</option>
@@ -49,8 +49,8 @@
 
             <!-- ═══ CAMPOS PERSONA FÍSICA ═══ -->
             <div id="fisica-fields" style="display:block;">
-              <div style="background:rgba(10,175,160,.04);border:1px solid rgba(10,175,160,.12);border-radius:10px;padding:20px;margin-bottom:20px;">
-                <div style="font-size:12px;font-weight:600;color:var(--primary);letter-spacing:.5px;text-transform:uppercase;margin-bottom:16px;">
+              <div style="background:rgba(10,175,160,.04);border:1px solid rgba(10,175,160,.12);border-radius:10px;padding:16px;margin-bottom:16px;">
+                <div style="font-size:var(--fs-lg);font-weight:600;color:var(--primary);letter-spacing:normal;text-transform:none;margin-bottom:14px;">
                   Datos personales
                 </div>
                 <div class="form-grid">
@@ -104,8 +104,8 @@
 
             <!-- ═══ CAMPOS PERSONA MORAL ═══ -->
             <div id="moral-fields" style="display:none;">
-              <div style="background:rgba(232,160,32,.04);border:1px solid rgba(232,160,32,.15);border-radius:10px;padding:20px;margin-bottom:20px;">
-                <div style="font-size:12px;font-weight:600;color:var(--amber);letter-spacing:.5px;text-transform:uppercase;margin-bottom:16px;">
+              <div style="background:rgba(232,160,32,.04);border:1px solid rgba(232,160,32,.15);border-radius:10px;padding:16px;margin-bottom:16px;">
+                <div style="font-size:var(--fs-lg);font-weight:600;color:var(--amber);letter-spacing:normal;text-transform:none;margin-bottom:14px;">
                   Datos de la organización
                 </div>
                 <div class="form-grid">
@@ -170,8 +170,8 @@
             </div>
 
             <!-- ═══ CAMPOS COMUNES ═══ -->
-            <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:20px;">
-              <div style="font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:16px;">
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px;">
+              <div style="font-size:var(--fs-lg);font-weight:600;color:var(--muted);letter-spacing:normal;text-transform:none;margin-bottom:14px;">
                 Información de contacto
               </div>
               <div class="form-grid">
@@ -208,8 +208,8 @@
                   <div class="field-error">@error('puntos_acumulados'){{ $message }}@enderror</div>
                 </div>
 
-                <div class="form-group" style="display:flex;align-items:center;gap:10px;padding-top:28px;">
-                  <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;">
+                <div class="form-group" style="display:flex;align-items:center;gap:10px;">
+                  <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:var(--fs-base);">
                     <input type="hidden" name="activo" value="0">
                     <input type="checkbox" name="activo" value="1" @checked(old('activo', $donador->activo)) style="width:18px;height:18px;accent-color:var(--primary);">
                     Donador activo
@@ -223,7 +223,7 @@
             <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:8px;">
               <a href="{{ route('donadores.index') }}"
                  class="btn btn-cancelar"
-                 style="padding:10px 24px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);font-size:14px;font-weight:500;text-decoration:none;transition:all .2s;"
+                 style="padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text);font-size:var(--fs-base);font-weight:500;text-decoration:none;transition:all .2s;"
                  onmouseover="this.style.borderColor='#888'" onmouseout="this.style.borderColor='var(--border)'">
                 Cancelar
               </a>

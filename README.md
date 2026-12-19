@@ -65,6 +65,43 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 
 Consulta [docs/PROGRAMADOR_TAREAS.md](docs/PROGRAMADOR_TAREAS.md) para activar y probar el scheduler en Linux o Windows, configurar el correo y ejecutar las tareas manualmente.
 
+## Rendimiento
+
+Para demostración local, confirme que no exista `public/hot` y compile los assets:
+
+```powershell
+Remove-Item public\hot -ErrorAction SilentlyContinue
+npm install
+npm run build
+php artisan optimize:clear
+php artisan test
+```
+
+Para preparar los iconos sin perder los originales:
+
+```powershell
+python preparar_iconos.py
+```
+
+Los originales se conservan en `storage/app/iconos-originales`.
+
+Para preparación de producción:
+
+```powershell
+composer install --no-dev --optimize-autoloader
+APP_DEBUG=false php artisan optimize
+```
+
+En Laragon, habilite OPcache en `php.ini`:
+
+```ini
+opcache.enable=1
+opcache.memory_consumption=128
+opcache.validate_timestamps=1
+```
+
+Antes de ejecutar pruebas, limpie las cachés con `php artisan optimize:clear`.
+
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).

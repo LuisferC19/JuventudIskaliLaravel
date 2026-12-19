@@ -68,17 +68,17 @@
       <div class="two-col">
         <div class="card">
           <div class="card-header"><h3>Niveles de gamificación</h3></div>
-          <div style="overflow-x:auto;">
+          <div class="module-table-wrap">
             <table>
-              <thead><tr><th>ID</th><th>Nombre</th><th>Pts mínimos</th><th>Pts máximos</th><th>Descripción</th></tr></thead>
+              <thead><tr><th class="col-nowrap">ID</th><th>Nombre</th><th class="col-nowrap">Pts mínimos</th><th class="col-nowrap">Pts máximos</th><th>Descripción</th></tr></thead>
               <tbody>
                 @forelse ($niveles as $nivel)
                   <tr>
-                    <td>#N{{ $nivel->id_nivel }}</td>
+                    <td class="col-nowrap">#N{{ $nivel->id_nivel }}</td>
                     <td><span class="badge badge-gray">{{ $nivel->nombre }}</span></td>
                     <td>{{ number_format($nivel->puntos_minimos) }}</td>
                     <td>{{ number_format($nivel->puntos_maximos) }}</td>
-                    <td>{{ $nivel->descripcion ?: '—' }}</td>
+                    <td class="col-texto">{{ $nivel->descripcion ?: '—' }}</td>
                   </tr>
                 @empty
                   <tr><td colspan="5" style="text-align:center;color:var(--muted);">No hay niveles configurados.</td></tr>
@@ -100,11 +100,11 @@
                 @endif
                 <div class="ins-name">{{ $insignia->nombre }}</div>
                 <div class="ins-pts">+{{ number_format($insignia->puntos_otorgados) }} pts</div>
-                @if ($insignia->descripcion)<div style="font-size:11px;color:var(--muted);">{{ $insignia->descripcion }}</div>@endif
+                @if ($insignia->descripcion)<div style="font-size:var(--fs-xs);color:var(--muted);">{{ $insignia->descripcion }}</div>@endif
                 <div class="ins-status"><span class="badge badge-green">Activa</span></div>
               </div>
             @empty
-              <p style="color:var(--muted);font-size:13px;">No hay insignias activas.</p>
+              <p style="color:var(--muted);font-size:var(--fs-sm);">No hay insignias activas.</p>
             @endforelse
           </div>
         </div>
@@ -116,28 +116,28 @@
           @can('permiso', ['reconocimientos', 'crear'])
             <button type="button" class="btn btn-primary btn-sm btn-registrar" onclick="document.getElementById('modal-diploma').style.display='flex'">Emitir diploma</button>
           @endcan
-          <select id="filtro-tipo-reconocimiento" aria-label="Filtrar reconocimientos" style="padding:6px 12px;border:1px solid var(--border);border-radius:6px;font-size:13px;">
+          <select id="filtro-tipo-reconocimiento" aria-label="Filtrar reconocimientos" style="padding:6px 12px;border:1px solid var(--border);border-radius:6px;font-size:var(--fs-sm);">
             <option value="">Todos los tipos</option>
             @foreach (['diploma', 'carta', 'certificado', 'voluntario_mes', 'mayor_asistencia', 'mayor_entregas', 'donador_destacado', 'otro'] as $tipo)
               <option value="{{ $tipo }}">{{ str_replace('_', ' ', ucfirst($tipo)) }}</option>
             @endforeach
           </select>
         </div>
-        <div style="overflow-x:auto;">
+        <div class="module-table-wrap">
           <table id="tabla-reconocimientos">
-            <thead><tr><th>ID</th><th>Folio</th><th>Nivel</th><th>Tipo</th><th>Receptor</th><th>Descripción</th><th>Campaña</th><th>Emitido por</th><th>Fecha</th><th>PDF</th></tr></thead>
+            <thead><tr><th class="col-nowrap">ID</th><th class="col-nowrap">Folio</th><th>Nivel</th><th>Tipo</th><th>Receptor</th><th>Descripción</th><th>Campaña</th><th>Emitido por</th><th class="col-nowrap">Fecha</th><th>PDF</th></tr></thead>
             <tbody>
               @forelse ($reconocimientos as $reconocimiento)
                 <tr data-tipo="{{ $reconocimiento->tipo }}">
-                  <td>#RC{{ $reconocimiento->id_reconocimiento }}</td>
-                  <td><strong>{{ $reconocimiento->folio ?: '—' }}</strong></td>
+                  <td class="col-nowrap">#RC{{ $reconocimiento->id_reconocimiento }}</td>
+                  <td class="col-nowrap"><strong>{{ $reconocimiento->folio ?: '—' }}</strong></td>
                   <td>{{ $reconocimiento->nivel ?: 'Voluntariado' }}</td>
                   <td><span class="badge badge-blue">{{ str_replace('_', ' ', ucfirst($reconocimiento->tipo)) }}</span></td>
-                  <td>{{ $reconocimiento->receptor }}</td>
-                  <td>{{ $reconocimiento->descripcion ?: '—' }}</td>
-                  <td>{{ $reconocimiento->campana ?: '—' }}</td>
+                  <td class="col-texto">{{ $reconocimiento->receptor }}</td>
+                  <td class="col-texto">{{ $reconocimiento->descripcion ?: '—' }}</td>
+                  <td class="col-texto">{{ $reconocimiento->campana ?: '—' }}</td>
                   <td>{{ $reconocimiento->emisor ?: '—' }}</td>
-                  <td>{{ \Illuminate\Support\Carbon::parse($reconocimiento->fecha_emision)->format('Y-m-d') }}</td>
+                  <td class="col-nowrap">{{ \Illuminate\Support\Carbon::parse($reconocimiento->fecha_emision)->format('Y-m-d') }}</td>
                   <td>
                     @can('permiso', ['reconocimientos', 'ver'])
                       <a class="btn btn-secondary btn-sm btn-comprobante" href="{{ route('reconocimientos.pdf', $reconocimiento->id_reconocimiento) }}" target="_blank">PDF</a>
@@ -165,7 +165,7 @@
               <button type="button" class="btn btn-primary btn-sm btn-aprobar" onclick="document.getElementById('modal-reconocer-voluntario').style.display='flex'">Reconocer</button>
             @endcan
           </div>
-          <div style="overflow-x:auto;">
+          <div class="module-table-wrap">
             <table>
               <thead><tr><th>Voluntario</th><th>Zona</th><th>Bolsa 1</th><th>Bolsa 2</th><th>Faltas</th><th>Estado</th></tr></thead>
               <tbody>
@@ -205,14 +205,14 @@
               <button type="button" class="btn btn-primary btn-registrar" onclick="abrirModalPremio()">Nuevo premio</button>
             @endcan
           </div>
-          <div style="overflow-x:auto;">
+          <div class="module-table-wrap">
             <table>
               <thead><tr><th>Premio</th><th>Descripción</th><th>Costo</th><th>Stock</th><th>Estado</th><th>Acciones</th></tr></thead>
               <tbody>
                 @forelse ($premios as $premio)
                   <tr>
-                    <td>{{ $premio->nombre }}</td>
-                    <td>{{ $premio->descripcion ?: '—' }}</td>
+                    <td class="col-texto">{{ $premio->nombre }}</td>
+                    <td class="col-texto">{{ $premio->descripcion ?: '—' }}</td>
                     <td>{{ number_format($premio->costo_puntos) }} pts</td>
                     <td>{{ number_format($premio->stock) }}</td>
                     <td><span class="badge {{ $premio->activo ? 'badge-green' : 'badge-gray' }}">{{ $premio->activo ? 'Activo' : 'Inactivo' }}</span></td>
@@ -278,13 +278,13 @@
         </div>
         <div class="card">
           <div class="card-header"><h3>Historial de canjes</h3></div>
-          <div style="overflow-x:auto;">
+          <div class="module-table-wrap">
             <table>
-              <thead><tr><th>Fecha</th><th>Voluntario</th><th>Premio</th><th>Puntos</th><th>Estado</th><th>Acciones</th></tr></thead>
+              <thead><tr><th class="col-nowrap">Fecha</th><th>Voluntario</th><th>Premio</th><th class="col-nowrap">Puntos</th><th>Estado</th><th>Acciones</th></tr></thead>
               <tbody>
                 @forelse ($canjes as $canje)
                   <tr>
-                    <td>{{ \Illuminate\Support\Carbon::parse($canje->fecha_solicitud)->format('Y-m-d H:i') }}</td>
+                    <td class="col-nowrap">{{ \Illuminate\Support\Carbon::parse($canje->fecha_solicitud)->format('Y-m-d H:i') }}</td>
                     <td>{{ trim($canje->voluntario_nombre.' '.$canje->voluntario_apellido) }}</td>
                     <td>{{ $canje->premio_nombre }}</td>
                     <td>{{ number_format($canje->puntos_usados) }}</td>
@@ -363,15 +363,15 @@
 
         <div class="card">
           <div class="card-header"><h3>Ausencias sin penalizar</h3></div>
-          <div style="overflow-x:auto;">
+          <div class="module-table-wrap">
             <table>
-              <thead><tr><th>Voluntario</th><th>Actividad</th><th>Fecha</th><th>Acción</th></tr></thead>
+              <thead><tr><th>Voluntario</th><th>Actividad</th><th class="col-nowrap">Fecha</th><th>Acción</th></tr></thead>
               <tbody>
                 @forelse ($ausenciasPendientes as $ausencia)
                   <tr>
                     <td>{{ trim($ausencia->voluntario_nombre.' '.$ausencia->voluntario_apellido) }}</td>
-                    <td>{{ $ausencia->actividad_titulo }}</td>
-                    <td>{{ \Illuminate\Support\Carbon::parse($ausencia->fecha_inicio)->format('Y-m-d') }}</td>
+                    <td class="col-texto">{{ $ausencia->actividad_titulo }}</td>
+                    <td class="col-nowrap">{{ \Illuminate\Support\Carbon::parse($ausencia->fecha_inicio)->format('Y-m-d') }}</td>
                     <td>
                       <form method="POST" action="{{ route('gamificacion.penalizaciones.store') }}">
                         @csrf
@@ -392,18 +392,18 @@
 
         <div class="card">
           <div class="card-header"><h3>Historial de penalizaciones</h3></div>
-          <div style="overflow-x:auto;">
+          <div class="module-table-wrap">
             <table>
-              <thead><tr><th>Fecha</th><th>Voluntario</th><th>Actividad</th><th>Tipo</th><th>Puntos descontados</th><th>Motivo</th><th>Registró</th><th>Estado</th><th>Acción</th></tr></thead>
+              <thead><tr><th class="col-nowrap">Fecha</th><th>Voluntario</th><th>Actividad</th><th>Tipo</th><th class="col-nowrap">Puntos descontados</th><th>Motivo</th><th>Registró</th><th>Estado</th><th>Acción</th></tr></thead>
               <tbody>
                 @forelse ($penalizaciones as $penalizacion)
                   <tr @if ($penalizacion->anulada) style="color:var(--muted);background:#f3f4f6;" @endif>
-                    <td>{{ \Illuminate\Support\Carbon::parse($penalizacion->fecha)->format('Y-m-d H:i') }}</td>
+                    <td class="col-nowrap">{{ \Illuminate\Support\Carbon::parse($penalizacion->fecha)->format('Y-m-d H:i') }}</td>
                     <td>{{ trim($penalizacion->voluntario_nombre.' '.$penalizacion->voluntario_apellido) }}</td>
-                    <td>{{ $penalizacion->actividad_titulo }}</td>
+                    <td class="col-texto">{{ $penalizacion->actividad_titulo }}</td>
                     <td>{{ $penalizacion->tipo === 'retardo' ? 'Retardo' : 'Inasistencia injustificada' }}</td>
                     <td>{{ number_format($penalizacion->puntos_descontados) }}</td>
-                    <td>{{ $penalizacion->motivo ?: '—' }}</td>
+                    <td class="col-texto">{{ $penalizacion->motivo ?: '—' }}</td>
                     <td>{{ trim(($penalizacion->registra_nombre ?? '').' '.($penalizacion->registra_apellido ?? '')) ?: '—' }}</td>
                     <td>{{ $penalizacion->anulada ? 'Anulada' : 'Activa' }}</td>
                     <td>
@@ -488,14 +488,14 @@
             <h3>Campamentos</h3>
             <button type="button" class="btn btn-primary btn-registrar" onclick="abrirModalCampamento()">Nuevo campamento</button>
           </div>
-          <div style="overflow-x:auto;">
+          <div class="module-table-wrap">
             <table>
-              <thead><tr><th>Nombre</th><th>Fechas</th><th>Zona</th><th>Cupo</th><th>Umbral</th><th>Estado</th><th>Califican</th><th>Acción</th></tr></thead>
+              <thead><tr><th>Nombre</th><th class="col-nowrap">Fechas</th><th>Zona</th><th class="col-nowrap">Cupo</th><th class="col-nowrap">Umbral</th><th>Estado</th><th>Califican</th><th>Acción</th></tr></thead>
               <tbody>
                 @forelse ($campamentos as $campamento)
                   <tr>
-                    <td>{{ $campamento->nombre }}</td>
-                    <td>{{ \Illuminate\Support\Carbon::parse($campamento->fecha_inicio)->format('Y-m-d') }}@if ($campamento->fecha_fin) – {{ \Illuminate\Support\Carbon::parse($campamento->fecha_fin)->format('Y-m-d') }}@endif</td>
+                    <td class="col-texto">{{ $campamento->nombre }}</td>
+                    <td class="col-nowrap">{{ \Illuminate\Support\Carbon::parse($campamento->fecha_inicio)->format('Y-m-d') }}@if ($campamento->fecha_fin) – {{ \Illuminate\Support\Carbon::parse($campamento->fecha_fin)->format('Y-m-d') }}@endif</td>
                     <td>{{ str_replace('_', ' ', ucfirst($campamento->zona)) }}</td>
                     <td>{{ $campamento->cupo ?? 'Sin límite' }}</td>
                     <td>{{ $campamento->umbral_puntos }} pts</td>
@@ -633,7 +633,7 @@
       <button type="button" class="modal-close" onclick="cerrarModalVoluntariosCampamento()" aria-label="Cerrar">×</button>
     </div>
     <div class="modal-body">
-      <div style="overflow-x:auto;">
+      <div class="module-table-wrap">
         <table>
           <thead><tr><th>Voluntario</th><th>Zona</th><th>Bolsa 1</th><th>Bolsa 2</th></tr></thead>
           <tbody id="lista-voluntarios-campamento"></tbody>

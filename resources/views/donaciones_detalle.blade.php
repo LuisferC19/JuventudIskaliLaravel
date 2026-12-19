@@ -5,7 +5,7 @@
 <div style="display:flex;width:100%;"><div class="main">
   @include('partials.topbar')
   <div class="content" style="padding:24px;">
-    <div class="card" style="max-width:900px;">
+    <div class="card form-card" style="max-width:960px;">
       <div class="card-header"><h3>Donación #{{ $donacion->id_donacion }}</h3><a class="btn btn-secondary" href="{{ route('donaciones.index') }}">Volver</a></div>
       <div class="card-body" style="padding:24px;">
         <div class="form-grid">

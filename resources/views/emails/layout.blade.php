@@ -13,7 +13,7 @@
           <tr><td style="height:8px;background-color:#00909A;font-size:0;line-height:0;">&nbsp;</td></tr>
           <tr>
             <td align="center" style="padding:24px 24px 8px;">
-              @php($logoPath = public_path('img/logo-iskali.png'))
+              @php($logoPath = resource_path('img/logos-sellos-firmas-iskali/'.config('iskali.institucion.logo')))
               @if (is_file($logoPath) && isset($message))
                 <img src="{{ $message->embed($logoPath) }}" width="180" alt="Juventud Iskali" style="display:block;width:180px;max-width:100%;height:auto;border:0;">
               @else

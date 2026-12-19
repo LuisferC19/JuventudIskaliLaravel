@@ -24,24 +24,30 @@
     ],
   ];
 @endphp
-<nav class="sidebar">
+<button class="sidebar-overlay" id="sidebar-overlay" type="button" aria-label="Cerrar menú" aria-hidden="true" tabindex="-1"></button>
+<nav class="sidebar" id="sidebar" aria-label="Navegación principal" aria-hidden="true" inert>
+  <button class="sidebar-close" id="sidebar-close" type="button" aria-label="Cerrar menú" title="Cerrar menú">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <path d="M18 6 6 18M6 6l12 12"></path>
+    </svg>
+  </button>
   <div class="sidebar-logo">
-    <img src="{{ asset('img/Mascota_Iski_1.jpeg') }}" alt="Iskali" style="width:40px;height:40px;border-radius:50%;object-fit:cover;margin-bottom:8px">
+    <img src="{{ asset('img/Mascota_Iski_1.jpeg') }}" width="40" height="40" alt="Iskali" style="width:40px;height:40px;border-radius:50%;object-fit:cover;margin-bottom:8px">
     <span>Juventud Iskali</span>
     <small>Sistema Integral</small>
   </div>
   <div class="nav-section">
     @if (auth()->user()->esRol('donador') && auth()->user()->tienePermiso('donations.view_own'))
       <div class="nav-label">Principal</div>
-      <a class="nav-item {{ request()->routeIs('donador.portal') ? 'active' : '' }}" href="{{ route('donador.portal') }}">
-        <img src="{{ asset('iconos/patrocinador.png') }}" alt="" style="width:20px;height:20px;">
+      <a class="nav-item {{ request()->routeIs('donador.portal') ? 'active' : '' }}" href="{{ route('donador.portal') }}" @if (request()->routeIs('donador.portal')) aria-current="page" @endif>
+        <img src="{{ asset('iconos/patrocinador.png') }}" width="20" height="20" alt="" style="width:20px;height:20px;">
         Mi portal de donador
       </a>
     @endif
     @can('permiso', ['dashboard', 'ver'])
       <div class="nav-label">Principal</div>
-      <a class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">
-        <img src="{{ asset('iconos/Dashboard.png') }}" alt="Dashboard" style="width:20px;height:20px;">
+      <a class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif>
+        <img src="{{ asset('iconos/Dashboard.png') }}" width="20" height="20" alt="Dashboard" style="width:20px;height:20px;">
         Dashboard
       </a>
     @endcan
@@ -52,26 +58,19 @@
           fn ($datos, $modulo) => auth()->user()->can('permiso', [$modulo, 'ver']),
           ARRAY_FILTER_USE_BOTH
         );
-        $mostrarHistorial = $seccion === 'Extras' && auth()->user()->can('permiso', ['usuarios', 'ver']);
       @endphp
-      @if (count($modulosVisibles) || $mostrarHistorial)
+      @if (count($modulosVisibles))
         <div class="nav-label">{{ $seccion }}</div>
         @foreach ($modulosVisibles as $modulo => [$etiqueta, $icono])
           @can('permiso', [$modulo, 'ver'])
-            <a class="nav-item {{ request()->routeIs($modulo.'.*') ? 'active' : '' }}" href="{{ $modulo === 'cms' ? route('cms.banners.index') : route($modulo.'.index') }}">
-              <img src="{{ asset('iconos/'.$icono) }}" alt="{{ $etiqueta }}" style="width:20px;height:20px;">
+            <a class="nav-item {{ request()->routeIs($modulo.'.*') ? 'active' : '' }}" href="{{ $modulo === 'cms' ? route('cms.banners.index') : route($modulo.'.index') }}" @if (request()->routeIs($modulo.'.*')) aria-current="page" @endif>
+              <img src="{{ asset('iconos/'.$icono) }}" width="20" height="20" alt="" style="width:20px;height:20px;">
               {{ $etiqueta }}
             </a>
           @endcan
         @endforeach
       @endif
     @endforeach
-    @can('permiso', ['usuarios', 'ver'])
-      <a class="nav-item" href="#" onclick="showToast('Módulo Historial en construcción'); return false;">
-        <img src="{{ asset('iconos/Historial_De_Acesso.png') }}" alt="Historial accesos" style="width:20px;height:20px;">
-        Historial accesos
-      </a>
-    @endcan
   </div>
   <div class="sidebar-bottom">
     <div class="user-chip">

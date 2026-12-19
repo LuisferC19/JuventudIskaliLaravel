@@ -24,7 +24,10 @@ class PublicacionRequest extends FormRequest
             'alt' => ['required','string','max:150'],
             'categoria' => ['required',Rule::in(['social','ambiental'])],
             'fecha_jornada' => ['nullable','date','before_or_equal:today'],
-            'sin_menores_confirmado' => ['accepted'],
+            'sin_menores_confirmado' => [
+                $this->isMethod('post') || $this->hasFile('imagen') ? 'required' : 'sometimes',
+                'accepted',
+            ],
         ];
     }
 }

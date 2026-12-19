@@ -89,7 +89,7 @@
     if (!el) {
       el = document.createElement('div');
       el.className = 'field-error';
-      el.style.cssText = 'font-size:11px;color:#f44336;margin-top:5px;display:none;';
+      el.style.cssText = 'color:#f44336;margin-top:5px;display:none;';
       input.parentNode.appendChild(el);
     }
     return el;
@@ -248,12 +248,20 @@
 
     forms.forEach(form => {
       const fields = form.querySelectorAll('input[data-rules], select[data-rules], textarea[data-rules]');
+      const reviewedFields = new WeakSet();
+      let submitted = false;
 
       fields.forEach(input => {
-        // Validación en tiempo real
-        input.addEventListener('input',  () => validateField(input));
-        input.addEventListener('blur',   () => validateField(input));
-        input.addEventListener('change', () => validateField(input));
+        input.addEventListener('input', () => {
+          if (reviewedFields.has(input) || submitted) validateField(input);
+        });
+        input.addEventListener('blur', () => {
+          reviewedFields.add(input);
+          validateField(input);
+        });
+        input.addEventListener('change', () => {
+          if (reviewedFields.has(input) || submitted) validateField(input);
+        });
 
         // Bloquear teclas no permitidas
         blockInvalidKeys(input);
@@ -261,6 +269,7 @@
 
       // Validación al enviar
       form.addEventListener('submit', function(e) {
+        submitted = true;
         let valid = true;
         fields.forEach(input => {
           if (!validateField(input)) valid = false;

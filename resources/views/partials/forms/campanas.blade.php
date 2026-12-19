@@ -2,7 +2,7 @@
   <div class="main">
     @include('partials.topbar')
     <div class="content" style="padding:24px;">
-      <div class="card" style="max-width:760px;">
+      <div class="card form-card" style="max-width:960px;">
         <div class="card-header"><h3>{{ $modoEdicion ? 'Editar campaña' : 'Nueva campaña' }}</h3></div>
         <div class="card-body" style="padding:24px;">
           <form method="POST" action="{{ $modoEdicion ? route('campanas.update', $campana->id_campana) : route('campanas.store') }}" data-validate="true">

@@ -22,18 +22,19 @@
       </div>
       <div class="module-table-wrap">
       <table id="tabla-entregas" class="module-table module-table-entregas">
-        <thead><tr><th>ID</th><th>Donación</th><th>Beneficiario</th><th>Cantidad</th><th>Fecha entrega</th><th>Responsable</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <thead><tr><th class="col-nowrap">ID</th><th>Donación</th><th>Beneficiario</th><th class="col-nowrap">Cantidad</th><th class="col-nowrap">Fecha entrega</th><th>Responsable</th><th>Estado</th><th class="col-nowrap">Acciones</th></tr></thead>
         <tbody>
           @forelse ($entregas as $entrega)
             <tr>
-              <td>#{{ $entrega->id_entrega }}</td>
-              <td>{{ $entrega->tipo_donacion }} {{ $entrega->tipo_bien ? '· '.$entrega->tipo_bien : '' }} · {{ $entrega->donador }} · {{ $entrega->campana }}</td>
-              <td>{{ trim($entrega->beneficiario) }}</td>
-              <td>{{ $entrega->cantidad_entregada }} {{ $entrega->unidad_medida }}</td>
-              <td>{{ $entrega->fecha_entrega }}</td>
+              <td class="col-nowrap">#{{ $entrega->id_entrega }}</td>
+              <td class="col-texto">{{ $entrega->tipo_donacion }} {{ $entrega->tipo_bien ? '· '.$entrega->tipo_bien : '' }} · {{ $entrega->donador }} · {{ $entrega->campana }}</td>
+              <td class="col-texto">{{ trim($entrega->beneficiario) }}</td>
+              <td class="col-nowrap">{{ $entrega->cantidad_entregada }} {{ $entrega->unidad_medida }}</td>
+              <td class="col-nowrap">{{ $entrega->fecha_entrega }}</td>
               <td>{{ trim($entrega->responsable) }}</td>
               <td><span class="badge {{ $entrega->estado === 'completada' ? 'badge-green' : ($entrega->estado === 'cancelada' ? 'badge-red' : ($entrega->estado === 'en_proceso' ? 'badge-blue' : 'badge-amber')) }}">{{ ucfirst(str_replace('_', ' ', $entrega->estado)) }}</span></td>
-              <td class="module-actions">
+              <td class="entregas-actions-cell">
+                <div class="table-actions">
                 <a class="btn btn-secondary btn-sm btn-ver" href="{{ url('/entregas/'.$entrega->id_entrega) }}">Ver</a>
                 <a class="btn btn-secondary btn-sm btn-comprobante" href="{{ route('entregas.comprobante', $entrega->id_entrega) }}">Comprobante</a>
                 @if (in_array($entrega->estado, ['programada', 'en_proceso'], true) && usuarioPuede('entregas', 'editar'))
@@ -56,6 +57,7 @@
                     @csrf @method('DELETE')<button class="btn btn-secondary btn-sm btn-eliminar" type="submit">Eliminar</button>
                   </form>
                 @endif
+                </div>
               </td>
             </tr>
           @empty

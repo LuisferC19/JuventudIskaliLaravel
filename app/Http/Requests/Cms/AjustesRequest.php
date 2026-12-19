@@ -4,6 +4,7 @@ namespace App\Http\Requests\Cms;
 use App\Services\CmsService;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class AjustesRequest extends FormRequest
 {
@@ -13,7 +14,8 @@ class AjustesRequest extends FormRequest
         $datos=[];
         foreach (array_keys($this->all()) as $clave) {
             if (in_array($clave, CmsService::CLAVES_PERMITIDAS, true)) {
-                $datos[$clave] = trim(strip_tags((string)$this->input($clave))) ?: null;
+                $valor = (string) $this->input($clave);
+                $datos[$clave] = $valor === '' ? null : trim(strip_tags($valor));
             }
         }
         $this->replace($datos);
@@ -25,7 +27,28 @@ class AjustesRequest extends FormRequest
             'sitio_descripcion' => ['nullable','string','max:300'],
             'hero_texto' => ['nullable','string','max:500'],
             'nosotros_texto' => ['nullable','string','max:5000'],
-            'mostrar_cifras' => ['sometimes','boolean'],
+            'mostrar_cifras' => ['sometimes', Rule::in(['0','1'])],
+            'hero_titulo' => ['nullable','string','max:500', function (string $attribute, mixed $value, Closure $fail): void {
+                $lineas = preg_split('/\R/', (string) $value) ?: [];
+                if (count($lineas) > 3) {
+                    $fail('El título del H1 puede tener como máximo 3 líneas.');
+                    return;
+                }
+                foreach ($lineas as $linea) {
+                    if (mb_strlen(trim($linea)) > 40) {
+                        $fail('Cada línea del título del H1 puede tener como máximo 40 caracteres.');
+                        return;
+                    }
+                }
+            }],
+            'titulo_nosotros' => ['nullable','string','max:120'],
+            'titulo_hacemos' => ['nullable','string','max:120'],
+            'titulo_historia' => ['nullable','string','max:120'],
+            'titulo_noticias' => ['nullable','string','max:120'],
+            'titulo_ayudar' => ['nullable','string','max:120'],
+            'titulo_acopios' => ['nullable','string','max:120'],
+            'titulo_aliados' => ['nullable','string','max:120'],
+            'titulo_redes' => ['nullable','string','max:120'],
             'contacto_whatsapp' => ['nullable','regex:/^[0-9]{10,13}$/'],
             'whatsapp_mensaje' => ['nullable','string','max:160'],
             'contacto_direccion' => ['nullable','string','max:200'],

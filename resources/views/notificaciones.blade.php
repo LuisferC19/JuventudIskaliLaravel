@@ -34,17 +34,17 @@
           @endif
           @endcan
         </div>
-        <div style="overflow-x:auto;">
-          <table>
+        <div class="module-table-wrap">
+          <table class="notifications-table">
             <thead>
               <tr>
-                <th style="width:70px;">Leída</th>
-                <th>Tipo</th>
+                <th class="col-nowrap">Leída</th>
+                <th class="col-nowrap">Tipo</th>
                 <th>Asunto</th>
                 <th>Mensaje</th>
-                <th>Canal</th>
-                <th>Fecha</th>
-                <th>Acción</th>
+                <th class="col-nowrap">Canal</th>
+                <th class="col-nowrap">Fecha</th>
+                <th class="col-nowrap">Acción</th>
               </tr>
             </thead>
             <tbody>
@@ -52,28 +52,28 @@
                 <tr @if (!$notificacion->leida) style="background:rgba(10,175,160,.05);" @endif>
                   <td>
                     @if ($notificacion->leida)
-                      <span style="font-size:11px;color:var(--muted);">Leída</span>
+                      <span class="notification-read-label col-nowrap">Leída</span>
                     @else
                       <span class="badge badge-teal">Nueva</span>
                     @endif
                   </td>
-                  <td><span class="badge badge-gray" style="text-transform:capitalize;">{{ $notificacion->tipo }}</span></td>
-                  <td><strong>{{ $notificacion->asunto }}</strong></td>
-                  <td style="max-width:300px;color:var(--muted);font-size:13px;">{{ $notificacion->mensaje }}</td>
-                  <td><span style="font-size:11px;background:var(--border);padding:2px 6px;border-radius:4px;">{{ str_replace(',', ', ', $notificacion->canal) }}</span></td>
-                  <td style="font-size:12px;color:var(--muted);white-space:nowrap;">{{ \Illuminate\Support\Carbon::parse($notificacion->fecha_envio)->format('d/m/Y H:i') }}</td>
-                  <td>
+                  <td class="col-nowrap"><span class="badge badge-gray" style="text-transform:capitalize;">{{ $notificacion->tipo }}</span></td>
+                  <td class="col-texto"><strong>{{ $notificacion->asunto }}</strong></td>
+                  <td class="col-texto notification-message" style="color:var(--muted);font-size:var(--fs-sm);">{{ $notificacion->mensaje }}</td>
+                  <td class="col-nowrap"><span class="notification-channel">{{ str_replace(',', ', ', $notificacion->canal) }}</span></td>
+                  <td class="col-nowrap" style="font-size:var(--fs-xs);color:var(--muted);">{{ \Illuminate\Support\Carbon::parse($notificacion->fecha_envio)->format('d/m/Y H:i') }}</td>
+                  <td class="col-nowrap">
                     @if (!$notificacion->leida)
                       @can('permiso', ['notificaciones', 'editar'])
                       <form method="POST" action="{{ route('notificaciones.leer', $notificacion->id_notificacion) }}">
                         @csrf
-                        <button class="btn btn-xs btn-secondary btn-completar" type="submit">Marcar leída</button>
+                        <button class="btn btn-sm btn-secondary btn-completar" type="submit">Marcar leída</button>
                       </form>
                       @else
-                        <span style="font-size:11px;color:var(--muted);">—</span>
+                        <span class="notification-read-label">—</span>
                       @endcan
                     @else
-                      <span style="font-size:11px;color:var(--muted);">—</span>
+                      <span class="notification-read-label">—</span>
                     @endif
                   </td>
                 </tr>

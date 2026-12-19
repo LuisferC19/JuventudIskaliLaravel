@@ -8,7 +8,7 @@
   <div class="main">
     @include('partials.topbar')
     <div class="content" style="padding:24px;">
-      <div class="card" style="max-width:900px;">
+      <div class="card form-card" style="max-width:960px;">
         <div class="card-header"><h3>{{ $modoEdicion ? 'Editar donación pendiente' : 'Nueva donación' }}</h3></div>
         <div class="card-body" style="padding:24px;">
           <form method="POST" action="{{ $modoEdicion ? route('donaciones.update', $donacion->id_donacion) : route('donaciones.store') }}" id="form-donacion" data-validate="true">
@@ -52,7 +52,7 @@
               </div>
             </div>
             <div id="especie-fields" style="background:rgba(10,175,160,.04);border:1px solid rgba(10,175,160,.12);border-radius:10px;padding:20px;margin:20px 0;">
-              <div style="font-size:12px;font-weight:600;color:var(--primary);letter-spacing:.5px;text-transform:uppercase;margin-bottom:16px;">Detalle de donación en especie</div>
+              <div style="font-size:var(--fs-xs);font-weight:600;color:var(--primary);letter-spacing:.5px;text-transform:uppercase;margin-bottom:16px;">Detalle de donación en especie</div>
               <div class="form-grid">
                 <div class="form-group">
                   <label for="producto">Producto donado *</label>

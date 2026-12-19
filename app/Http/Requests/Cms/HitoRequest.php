@@ -34,6 +34,12 @@ class HitoRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['anio.unique' => 'Ya existe un hito registrado para ese año.', 'alt.required_with' => 'El texto alternativo es obligatorio cuando hay una imagen.'];
+        return [
+            'anio.unique' => 'Ya existe un hito registrado para ese año.',
+            'imagen.image' => 'La imagen debe ser un archivo de imagen válido.',
+            'imagen.mimes' => 'La imagen debe tener formato JPG, PNG o WebP.',
+            'imagen.max' => 'La imagen no puede superar los 4 MB.',
+            'alt.required_with' => 'El texto alternativo es obligatorio cuando hay una imagen.',
+        ];
     }
 }

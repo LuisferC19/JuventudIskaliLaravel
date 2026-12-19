@@ -102,10 +102,12 @@ class NotificacionService
 
     public function donacionNueva(int $idDonacion, string $donador, string $campana): void
     {
+        $donador = trim($donador) ?: 'un donador anónimo';
+
         $this->notificarAdministradores(
             'donacion',
             'Nueva donación registrada',
-            'Donación de '.trim($donador).' para la campaña '.$campana.'.',
+            'Donación de '.$donador.' para la campaña '.$campana.'.',
             'donacion',
             $idDonacion
         );

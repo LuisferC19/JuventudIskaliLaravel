@@ -1,14 +1,13 @@
-<div class="inventory-table-scroll">
 <table class="inventory-movements-table">
   <thead>
     <tr>
       <th>Movimiento</th>
       <th>Tipo de bien</th>
-      <th>Cantidad</th>
+      <th class="col-nowrap">Cantidad</th>
       <th>Anterior → Posterior</th>
       <th>Referencia / motivo</th>
       <th>Usuario</th>
-      <th>Fecha</th>
+      <th class="col-nowrap">Fecha</th>
       @if ($historial && usuarioPuede('inventario', 'editar'))
         <th>Acciones</th>
       @endif
@@ -33,8 +32,8 @@
             {{ ucfirst($tipoMovimiento) }}
           </span>
         </td>
-        <td>{{ $movimiento->tipo_bien }}</td>
-        <td><strong class="movement-quantity movement-quantity--{{ $tipoMovimiento }}">{{ $signoMovimiento }}{{ number_format(abs((float) $movimiento->cantidad), 2) }}</strong> {{ $movimiento->unidad_medida }}</td>
+        <td class="col-texto">{{ $movimiento->tipo_bien }}</td>
+        <td class="col-nowrap"><strong class="movement-quantity movement-quantity--{{ $tipoMovimiento }}">{{ $signoMovimiento }}{{ number_format(abs((float) $movimiento->cantidad), 2) }}</strong> {{ $movimiento->unidad_medida }}</td>
         <td>
           <span class="movement-balance">
             {{ number_format((float) $movimiento->cantidad_anterior, 2) }}
@@ -42,12 +41,12 @@
             {{ number_format((float) $movimiento->cantidad_posterior, 2) }}
           </span>
         </td>
-        <td>
+        <td class="col-texto">
           <div class="movement-reference">{{ ucfirst(str_replace('_', ' ', $movimiento->tipo_referencia)) }}{{ $movimiento->id_referencia !== null ? ' #' . $movimiento->id_referencia : '' }}</div>
           <div class="movement-motive">{{ $movimiento->motivo ?: '—' }}</div>
         </td>
         <td>{{ $movimiento->usuario ?: '—' }}</td>
-        <td>{{ $movimiento->fecha }}</td>
+        <td class="col-nowrap">{{ $movimiento->fecha }}</td>
         @if ($historial && usuarioPuede('inventario', 'editar'))
           <td>
             @if ($movimiento->puede_revertirse_ajuste)
@@ -66,4 +65,3 @@
     @endforelse
   </tbody>
 </table>
-</div>

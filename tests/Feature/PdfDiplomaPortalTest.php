@@ -373,6 +373,7 @@ class PdfDiplomaPortalTest extends TestCase
         $response = $this->actingAs($directiva)->get(route('reconocimientos.pdf', $reconocimiento->id_reconocimiento));
         $response->assertOk();
         $this->assertSame('application/pdf', $response->headers->get('Content-Type'));
+        $this->assertPdfEmbedsImage($response->getContent());
     }
 
     public function test_directiva_can_download_a_pdf_report(): void
@@ -405,6 +406,7 @@ class PdfDiplomaPortalTest extends TestCase
         $response->assertOk();
         $this->assertSame('application/pdf', $response->headers->get('Content-Type'));
         $this->assertStringStartsWith('%PDF-', $response->getContent());
+        $this->assertPdfEmbedsImage($response->getContent());
     }
 
     public function test_login_redirects_a_donor_to_the_donor_portal(): void
@@ -452,6 +454,7 @@ class PdfDiplomaPortalTest extends TestCase
         $entregaPdf->assertOk();
         $this->assertSame('application/pdf', $entregaPdf->headers->get('Content-Type'));
         $this->assertSame(1, preg_match_all('/\/Type\s*\/Page\b/', $entregaPdf->getContent()));
+        $this->assertPdfEmbedsImage($entregaPdf->getContent());
 
         $donador = $this->crearUsuario(9, ['donations.create']);
         DB::table('donadores')->insert(['id_donador' => 9, 'id_usuario' => null, 'tipo_donante' => 'persona']);
@@ -474,6 +477,7 @@ class PdfDiplomaPortalTest extends TestCase
         $constanciaPdf->assertOk();
         $this->assertSame('application/pdf', $constanciaPdf->headers->get('Content-Type'));
         $this->assertSame(1, preg_match_all('/\/Type\s*\/Page\b/', $constanciaPdf->getContent()));
+        $this->assertPdfEmbedsImage($constanciaPdf->getContent());
     }
 
     public function test_donor_can_download_only_their_own_donation_receipt(): void
@@ -507,7 +511,9 @@ class PdfDiplomaPortalTest extends TestCase
         $response = $this->actingAs($usuario)->get(route('voluntarios.tarjeta', 1));
         $response->assertOk();
         $this->assertSame('application/pdf', $response->headers->get('Content-Type'));
-        $this->assertStringStartsWith('%PDF-', $response->streamedContent());
+        $pdf = $response->streamedContent();
+        $this->assertStringStartsWith('%PDF-', $pdf);
+        $this->assertPdfEmbedsImage($pdf);
 
         $html = view('pdf.tarjeta_cumpleanos', [
             'nombre' => 'Prueba Usuario',
@@ -537,5 +543,10 @@ class PdfDiplomaPortalTest extends TestCase
         }
 
         return $usuario;
+    }
+
+    private function assertPdfEmbedsImage(string $pdf): void
+    {
+        $this->assertStringContainsString('/Subtype /Image', $pdf);
     }
 }

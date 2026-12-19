@@ -1,17 +1,24 @@
 <header class="topbar">
+  @unless (request()->routeIs('portal.donador'))
+    <button class="sidebar-toggle" id="menu-toggle" type="button" aria-label="Alternar menú" aria-expanded="false" aria-controls="sidebar" title="Alternar menú">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 6h16M4 12h16M4 18h16"></path>
+      </svg>
+    </button>
+  @endunless
   <div class="topbar-title">@yield('page-title', 'Juventud Iskali')</div>
   <div class="topbar-actions">
     <a class="topbar-button" href="{{ auth()->user()->esRol('donador') ? route('donador.portal') : route('dashboard') }}" aria-label="Inicio">
-      <img src="{{ asset('iconos/Dashboard.png') }}" alt="" style="width:16px;height:16px;">
+      <img src="{{ asset('iconos/Dashboard.png') }}" width="16" height="16" alt="" style="width:16px;height:16px;">
       Inicio
     </a>
-    <span style="font-size:11px;color:var(--muted);">{{ now()->locale('es')->isoFormat('ddd DD MMM YYYY') }}</span>
+    <span style="font-size:var(--fs-xs);color:var(--muted);">{{ now()->locale('es')->isoFormat('ddd DD MMM YYYY') }}</span>
     <span aria-hidden="true" style="width:1px;height:16px;background:var(--border);"></span>
     @can('permiso', ['notificaciones', 'ver'])
       <div style="position:relative;">
         <button class="topbar-button" id="notificaciones-toggle" type="button" aria-label="Notificaciones" aria-expanded="false">
-          <img src="{{ asset('iconos/notificacion.png') }}" alt="" style="width:16px;height:16px;">
-          <span id="notificaciones-contador" @if ($notificacionesNoLeidas === 0) hidden @endif style="position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;background:var(--danger);border-radius:50%;border:1.5px solid #fff;display:{{ $notificacionesNoLeidas === 0 ? 'none' : 'flex' }};align-items:center;justify-content:center;font-size:10px;color:#fff;font-weight:700;">{{ min($notificacionesNoLeidas, 9) }}</span>
+          <img src="{{ asset('iconos/notificacion.png') }}" width="16" height="16" alt="" style="width:16px;height:16px;">
+          <span id="notificaciones-contador" @if ($notificacionesNoLeidas === 0) hidden @endif style="position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;background:var(--danger);border-radius:50%;border:1.5px solid #fff;display:{{ $notificacionesNoLeidas === 0 ? 'none' : 'flex' }};align-items:center;justify-content:center;font-size:var(--fs-xs);color:#fff;font-weight:600;">{{ min($notificacionesNoLeidas, 9) }}</span>
         </button>
         <div id="notificaciones-dropdown" hidden style="position:absolute;right:0;top:calc(100% + 8px);z-index:1000;width:min(360px,90vw);max-height:420px;overflow:auto;background:#fff;border:1px solid var(--border,#d0ecea);border-radius:10px;box-shadow:0 12px 32px rgba(10,30,28,.16);padding:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
@@ -20,7 +27,7 @@
               <button type="button" id="notificaciones-leer-todas" class="btn btn-secondary btn-sm">Marcar todas leídas</button>
             @endcan
           </div>
-          <div id="notificaciones-lista" style="font-size:12px;color:var(--muted);">Cargando...</div>
+          <div id="notificaciones-lista" style="font-size:var(--fs-xs);color:var(--muted);">Cargando...</div>
           <a href="{{ route('notificaciones.index') }}" style="display:block;margin-top:10px;">Ver todas</a>
         </div>
       </div>
@@ -122,11 +129,11 @@
     <form method="POST" action="{{ route('logout') }}" style="margin:0;">
       @csrf
       <button class="topbar-button topbar-logout" type="submit" aria-label="Cerrar sesión" title="Cerrar sesión">
-        <img src="{{ asset('iconos/cerrar_sesion_puerta.png') }}" alt="" style="width:16px;height:16px;">
+        <img src="{{ asset('iconos/cerrar_sesion_puerta.png') }}" width="16" height="16" alt="" style="width:16px;height:16px;">
         <span>Salir</span>
       </button>
     </form>
-    <div style="width:28px;height:28px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;font-weight:600;" title="{{ $nombreCompleto }}">
+    <div style="width:28px;height:28px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:var(--fs-xs);color:#fff;font-weight:600;" title="{{ $nombreCompleto }}">
       {{ $iniciales }}
     </div>
   </div>

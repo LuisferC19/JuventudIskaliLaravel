@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -10,7 +11,14 @@ class DashboardService
 {
     private const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
-    public function datos(): array
+    public function datos(?int $usuarioId = null): array
+    {
+        $clave = 'dashboard:v1:'.($usuarioId ?: 'anonimo');
+
+        return Cache::remember($clave, 60, fn (): array => $this->consultarDatos());
+    }
+
+    private function consultarDatos(): array
     {
         $inventario = $this->valor(fn () => DB::table('inventario')->count());
 
@@ -121,6 +129,8 @@ class DashboardService
             ->whereYear('d.fecha_recepcion', now()->year)
             ->sum('de.cantidad'));
 
+        $actividadReciente = $this->actividadReciente();
+
         return [
             'kpis' => [
                 'articulos_total' => $articulosTotal,
@@ -141,8 +151,56 @@ class DashboardService
                 'roles' => ['labels' => $rolesLabels, 'data' => $rolesValues, 'demo' => $rolesDemo],
             ],
             'campanas_activas' => $campanasActivas,
+            'actividad_reciente' => $actividadReciente,
             'anio' => now()->year,
         ];
+    }
+
+    private function actividadReciente(): array
+    {
+        $eventos = collect();
+        $fuentes = [
+            ['donaciones', 'created_at', 'Donación registrada', '#1A7A5E'],
+            ['beneficiarios', 'created_at', 'Nuevo beneficiario', '#1A7A5E'],
+            ['donadores', 'created_at', 'Nuevo donador registrado', '#993556'],
+        ];
+
+        foreach ($fuentes as [$tabla, $fecha, $etiqueta, $color]) {
+            $eventos = $eventos->concat(DB::table($tabla)
+                ->whereNotNull($fecha)
+                ->orderByDesc($fecha)
+                ->limit(5)
+                ->get([$fecha])
+                ->map(fn ($fila): array => ['texto' => $etiqueta, 'fecha' => $fila->{$fecha}, 'color' => $color]));
+        }
+
+        $eventos = $eventos->concat(DB::table('entregas')
+            ->where('estado', 'completada')
+            ->orderByDesc('fecha_entrega')
+            ->limit(5)
+            ->get(['id_entrega', 'fecha_entrega'])
+            ->map(fn ($fila): array => [
+                'texto' => 'Entrega completada #' . $fila->id_entrega,
+                'fecha' => $fila->fecha_entrega,
+                'color' => '#3B6FD4',
+            ]));
+
+        return $eventos->sortByDesc('fecha')->take(6)->map(function (array $evento): array {
+            $fecha = Carbon::parse($evento['fecha']);
+            $segundos = max(0, now()->getTimestamp() - $fecha->getTimestamp());
+            $minutos = (int) floor($segundos / 60);
+            $horas = (int) floor($minutos / 60);
+            $dias = (int) floor($horas / 24);
+            $evento['tiempo'] = match (true) {
+                $segundos < 60 => 'hace unos segundos',
+                $minutos < 60 => "hace {$minutos} min",
+                $horas < 24 => "hace {$horas} h",
+                $dias <= 7 => "hace {$dias} días",
+                default => $fecha->format('d/m/Y'),
+            };
+            unset($evento['fecha']);
+            return $evento;
+        })->values()->all();
     }
 
     private function seriePorClave(callable $consulta, array $keys, array $demoValues, ?array $labels = null): array

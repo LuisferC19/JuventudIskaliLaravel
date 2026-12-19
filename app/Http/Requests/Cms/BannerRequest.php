@@ -23,7 +23,7 @@ class BannerRequest extends FormRequest
         return [
             'titulo' => ['required','string','max:150'],
             'texto' => ['nullable','string','max:300'],
-            'imagen' => ['nullable','image','mimes:jpg,jpeg,png,webp','max:4096','dimensions:min_width=1200'],
+            'imagen' => ['nullable','image','mimes:jpg,jpeg,png,webp','max:4096','dimensions:min_width=600'],
             'alt' => ['nullable','string','max:150','required_with:imagen'],
             'boton_texto' => ['nullable','string','max:40'],
             'boton_url' => ['nullable','string','max:255', function (string $a, mixed $v, Closure $f) {
@@ -33,6 +33,16 @@ class BannerRequest extends FormRequest
             'activo' => ['sometimes','boolean'],
             'visible_desde' => ['nullable','date'],
             'visible_hasta' => ['nullable','date','after_or_equal:visible_desde'],
+        ];
+    }
+    public function messages(): array
+    {
+        return [
+            'imagen.image' => 'La imagen debe ser un archivo de imagen válido.',
+            'imagen.mimes' => 'La imagen debe tener formato JPG, PNG o WebP.',
+            'imagen.max' => 'La imagen no puede superar los 4 MB.',
+            'imagen.dimensions' => 'La imagen debe tener al menos 600 píxeles de ancho.',
+            'alt.required_with' => 'El texto alternativo es obligatorio cuando se elige una imagen.',
         ];
     }
 }

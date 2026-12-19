@@ -25,7 +25,7 @@
 <body>
 <div class="pagina">
   <table class="cintas"><tr><td></td><td></td></tr></table>
-  @php($logo = imagen_base64('img/logo.jpeg'))
+  @php($logo = recurso_iskali_base64(config('iskali.institucion.logo')))
   @if ($logo)<img class="logo" src="{{ $logo }}" alt="Colectivo Juventud Iskali">@else<div class="fallback"><div class="fallback-juv">- JUVENTUD -</div><div class="fallback-isk">ISKALI</div></div>@endif
   <h1>Constancia de recepción de donación en especie</h1>
   <div class="folio">{{ $donacion->folio }}</div>

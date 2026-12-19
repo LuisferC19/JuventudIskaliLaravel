@@ -22,12 +22,14 @@
     .cifras strong { display:block;color:#00909A;font-family:Fredoka,Poppins,sans-serif;font-size:7mm;line-height:8mm; }
     .cifras span { color:#6b6b7a;font-size:2.8mm;letter-spacing:.3mm;text-transform:uppercase; }
     .qr { position:absolute;left:168mm;top:150mm;width:20mm;height:20mm; }
+    .sello { position:absolute;left:108mm;top:150mm;width:22mm;height:22mm; }
     .fecha { position:absolute;left:138mm;top:173mm;width:80mm;color:#6b6b7a;font-size:3.1mm; }
     .folio { position:absolute;left:138mm;top:178mm;width:80mm;color:#2B2B3A;font-weight:600;font-size:4.2mm;letter-spacing:.8mm; }
     .autenticidad { position:absolute;left:138mm;top:184mm;width:80mm;color:#6b6b7a;font-size:2.5mm; }
     .lema { position:absolute;left:100mm;top:190mm;width:97mm;color:#00909A;font-family:Fredoka,Poppins,sans-serif;font-size:2.9mm;letter-spacing:1mm; }
     .firma { position:absolute;top:171mm;width:62mm;text-align:center;color:#2B2B3A; }
     .firma.una { left:36mm; }.firma.dos { left:199mm; }
+    .firma img { display:block;max-width:45mm;max-height:10mm;margin:0 auto 1mm; }
     .firma .linea { border-top:.4mm solid #2B2B3A;padding-top:1mm;font-size:3.2mm;font-weight:600; }
     .firma .nombre-firma { color:#6b6b7a;font-size:3mm; }
   </style>
@@ -52,14 +54,18 @@
       <td><strong>{{ $reconocimiento->periodo }}</strong><span>Periodo</span></td>
     </tr>
   </table>
+  @php($sello = recurso_iskali_base64(config('iskali.institucion.sello')))
+  @if ($sello)<img class="sello" src="{{ $sello }}" alt="Sello de prueba">@endif
   <img class="qr" src="{{ qr_base64(route('verificar.diploma', $reconocimiento->folio)) }}" alt="Código QR de verificación">
   <div class="fecha c">Emitido el {{ \Illuminate\Support\Carbon::parse($reconocimiento->fecha_emision)->locale('es')->translatedFormat('j \d\e F \d\e Y') }}</div>
   <div class="folio c">{{ $reconocimiento->folio }}</div>
   <div class="autenticidad c">Verifique su autenticidad escaneando el código QR</div>
   <div class="lema c">{{ config('iskali.institucion.lema') }}</div>
   @foreach (config('iskali.institucion.firmas') as $indice => $firma)
+    @php($firmaImagen = recurso_iskali_base64($firma['imagen']))
     <div class="firma {{ $indice === 0 ? 'una' : 'dos' }}">
-      <div style="height:12mm;"></div><div class="linea">{{ $firma['cargo'] }}</div><div class="nombre-firma">{{ $firma['nombre'] }}</div>
+      @if ($firmaImagen)<img src="{{ $firmaImagen }}" alt="">@else<div style="height:12mm;"></div>@endif
+      <div class="linea">{{ $firma['cargo'] }}</div><div class="nombre-firma">{{ $firma['nombre'] }}</div>
     </div>
   @endforeach
 </div>

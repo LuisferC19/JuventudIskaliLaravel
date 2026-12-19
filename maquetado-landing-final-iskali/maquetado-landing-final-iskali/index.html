@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Juventud Iskali · Colectivo juvenil de servicio y cuidado del ambiente</title>
+<meta name="description" content="Colectivo juvenil de servicio y cuidado del ambiente en San Martín Texmelucan y Tlaxcala. Únete como voluntario o dona en especie.">
+<meta name="theme-color" content="#057A6F">
+<!-- Tipografía Nunito (la misma de la landing actual). En el proyecto real se autoaloja. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/landing.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<!-- Atributos data-ruta = ruta de Laravel a la que se conecta cada enlace (ver README). -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21s-7-4.35-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.65 12 21 12 21z"/></symbol>
+<symbol id="leaf" viewBox="0 0 24 24"><path d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15"/><path d="M5 19c2-5 5-8 9-10"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></symbol>
+<symbol id="hand" viewBox="0 0 24 24"><path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V11m0-4.5a1.5 1.5 0 0 1 3 0V11m0-3a1.5 1.5 0 0 1 3 0v6a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-3l-2-3a1.5 1.5 0 0 1 2.4-1.8L8 15"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><path d="M5 5h14v15H5zM5 9h14M9 3v4M15 3v4"/></symbol>
+<symbol id="gift" viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C10 7 8 6 8 4.5S10 3 12 7zM12 7c2 0 4-1 4-2.5S14 3 12 7z"/></symbol>
+<symbol id="shirt" viewBox="0 0 24 24"><path d="M8 3 3 6l2 4 3-1v11h8V9l3 1 2-4-5-3a4 4 0 0 1-8 0z"/></symbol>
+<symbol id="pill" viewBox="0 0 24 24"><path d="M10.5 3.5a4.95 4.95 0 0 1 7 7l-7 7a4.95 4.95 0 0 1-7-7z"/><path d="m8 8 8 8"/></symbol>
+<symbol id="pencil" viewBox="0 0 24 24"><path d="m4 20 1-4L16 5l3 3L8 19zM14 7l3 3"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+<symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M17 11a2.5 2.5 0 1 0 0-5M21 20a5 5 0 0 0-4-4.9"/></symbol>
+<symbol id="store" viewBox="0 0 24 24"><path d="m3 9 1.5-5h15L21 9M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M5 12v8h14v-8"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+<symbol id="mail" viewBox="0 0 24 24"><path d="M3 6h18v12H3z"/><path d="m3 7 9 7 9-7"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+</defs></svg>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<div class="progress" aria-hidden="true"><i></i></div>
+<header class="nav">
+  <div class="wrap--wide">
+    <a class="brand" href="#inicio" aria-label="Juventud Iskali, ir al inicio"><img src="assets/img/logo-iskali.png" alt="Juventud Iskali" width="84" height="54"></a>
+    <nav class="menu" id="menu" aria-label="Principal"><a href="#inicio">Inicio</a><a href="#nosotros">Quiénes somos</a><a href="#actividades">Actividades</a><a href="#ayudar">Cómo ayudar</a><a href="#acopios">Acopios</a>
+      <span class="menu__acc">
+        <a class="btn btn--login" href="login.html" data-ruta="route('login')"><svg class="i" aria-hidden="true"><use href="#user"/></svg> Iniciar sesión</a>
+        <a class="btn btn--mag" href="registro.html" data-ruta="route('registro')">Únete</a>
+      </span>
+    </nav>
+    <button class="nav__toggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><svg class="i" aria-hidden="true"><use href="#menu"/></svg></button>
+  </div>
+</header>
+
+<main id="contenido">
+<section id="inicio" class="hero">
+  <span class="shape shape--teal" aria-hidden="true" data-speed=".06"></span>
+  <span class="shape shape--sun" aria-hidden="true" data-speed=".14"></span>
+  <span class="shape shape--lila" aria-hidden="true" data-speed=".1"></span>
+  <div class="wrap--wide hero__in">
+    <h1 class="hero__h1">
+      <span class="line l1"><span>Nadie puede hacerlo todo,</span></span>
+      <span class="line l2"><span>pero todos podemos</span></span>
+      <span class="line l3"><span>hacer algo.</span></span>
+    </h1>
+    <p class="lead hero__lead">Colectivo juvenil de servicio y cuidado del ambiente en San Martín Texmelucan y Tlaxcala.</p>
+    <div class="hero__cta">
+      <a class="btn btn--mag btn--lg" href="registro.html" data-ruta="route('registro')">Únete <svg class="i i--go" aria-hidden="true"><use href="#arrow"/></svg></a>
+      <a class="btn btn--line btn--lg" href="#acopios">Cómo donar en especie</a>
+    </div>
+    <div class="quick" aria-label="Accesos rápidos">
+      <a class="chip" href="registro.html?tipo=voluntario"><svg class="i" aria-hidden="true"><use href="#users"/></svg> Crear cuenta de voluntario</a>
+      <a class="chip" href="#acopios"><svg class="i" aria-hidden="true"><use href="#pin"/></svg> Puntos de acopio</a>
+      <a class="chip" href="#actividades"><svg class="i" aria-hidden="true"><use href="#cal"/></svg> Actividades</a>
+      <a class="chip" href="#redes"><svg class="i" aria-hidden="true"><use href="#phone"/></svg> WhatsApp y redes</a>
+    </div>
+  </div>
+  <div class="hero__iski-wrap"><img class="hero__iski floaty" src="assets/img/mascota-iski-1.png" alt="Iski, la mascota del colectivo, saludando" width="300" height="380"></div>
+  <a class="scrollcue" href="#nosotros" aria-label="Seguir bajando"><span>Baja y conócenos</span><svg class="i" aria-hidden="true"><use href="#arrow"/></svg></a>
+</section>
+<div class="cinta" aria-hidden="true"><div class="cinta__track"><span>Servicio</span><svg class="i" aria-hidden="true"><use href="#heart"/></svg><span>Cuidado del ambiente</span><svg class="i" aria-hidden="true"><use href="#leaf"/></svg><span>Inclusión</span><svg class="i" aria-hidden="true"><use href="#hand"/></svg><span>Formación juvenil</span><svg class="i" aria-hidden="true"><use href="#book"/></svg><span>Acompañar sin juzgar</span><svg class="i" aria-hidden="true"><use href="#users"/></svg><span>Servicio</span><svg class="i" aria-hidden="true"><use href="#heart"/></svg><span>Cuidado del ambiente</span><svg class="i" aria-hidden="true"><use href="#leaf"/></svg><span>Inclusión</span><svg class="i" aria-hidden="true"><use href="#hand"/></svg><span>Formación juvenil</span><svg class="i" aria-hidden="true"><use href="#book"/></svg><span>Acompañar sin juzgar</span><svg class="i" aria-hidden="true"><use href="#users"/></svg></div></div>
+<section class="cifras" aria-label="Nuestro impacto">
+  <svg class="wave" viewBox="0 0 1440 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34C240 4 480 64 720 34s480-30 720 0v30H0z"/></svg>
+  <div class="wrap cifras__grid">
+    <div class="cifra"><b data-count="48">48</b><span>voluntarias y voluntarios activos</span></div>
+    <div class="cifra"><b data-count="320">320</b><span>familias apoyadas</span></div>
+    <div class="cifra"><b data-count="1250">1,250</b><span>artículos recibidos</span></div>
+    <div class="cifra"><b data-count="3">3</b><span>campañas activas ahora</span></div>
+  </div>
+  <p class="wrap demo-note" style="color:#E6F7F5">Cifras de ejemplo: en el sistema se leen de la base de datos (solo totales, nunca datos personales).</p>
+</section>
+<section id="nosotros" class="section nosotros">
+  <span class="deco" style="width:340px;height:340px;background:var(--lavanda);right:-120px;top:-100px" aria-hidden="true" data-speed=".05"></span>
+  <div class="wrap">
+    <div class="nosotros__top">
+      <h2 data-reveal>Jóvenes que se organizan para que <span class="u">nadie se quede atrás.</span></h2>
+      <div data-reveal>
+        <p class="lead">Desarrollamos actividades de servicio a favor de la sociedad y de protección ambiental, en San Martín Texmelucan y Tlaxcala.</p>
+      </div>
+    </div>
+    <div class="pilares">
+      <article class="pilar pilar--1" data-tilt data-reveal="scale"><span class="ico ico--teal"><svg class="i" aria-hidden="true"><use href="#heart"/></svg></span><h3>Lo que nos mueve</h3><p>Creemos que cada persona puede aportar algo y que, juntas y juntos, llegamos más lejos.</p></article>
+      <article class="pilar pilar--2" data-tilt data-reveal="scale"><span class="ico ico--mag"><svg class="i" aria-hidden="true"><use href="#hand"/></svg></span><h3>Acompañar sin invadir ni juzgar</h3><p>Lenguaje digno, escucha activa y respeto a los procesos de cada persona.</p></article>
+      <article class="pilar pilar--3" data-tilt data-reveal="scale"><span class="ico ico--lila"><svg class="i" aria-hidden="true"><use href="#pin"/></svg></span><h3>Dónde estamos</h3><p><span class="zona zona--smt">SMT</span>San Martín Texmelucan, Puebla</p><p style="margin-top:.4rem"><span class="zona zona--tlx">TLX</span>Tlaxcala</p></article>
+      <article class="pilar pilar--4" data-tilt data-reveal="scale"><span class="ico ico--sun"><svg class="i" aria-hidden="true"><use href="#users"/></svg></span><h3>Quiénes participan</h3><p>Voluntariado, colaboradores con sus negocios y donadores que aportan en especie.</p></article>
+    </div>
+  </div>
+</section>
+<section class="section hacemos dots" data-scroller>
+  <svg class="wave" style="color:var(--lavanda)" viewBox="0 0 1440 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34C240 4 480 64 720 34s480-30 720 0v30H0z"/></svg>
+  <div class="wrap--wide hacemos__top">
+    <h2 data-reveal>Lo que <span class="u">hacemos.</span></h2>
+    <div class="hacemos__btn"><button class="btn btn--line" data-dir="-1" aria-label="Anterior"><svg class="i" aria-hidden="true"><use href="#left"/></svg></button><button class="btn btn--line" data-dir="1" aria-label="Siguiente"><svg class="i" aria-hidden="true"><use href="#right"/></svg></button></div>
+  </div>
+  <div class="strip" data-track tabindex="0" aria-label="Ejes de trabajo, desliza para ver más"><article class="eje" tabindex="0">
+        <figure class="eje__img"><div class="eje__crop"><img class="ph" src="assets/img/imagen-prueba.jpg" alt="" loading="lazy" width="800" height="500" style="object-position:18% 30%"></div><span class="ico ico--mag"><svg class="i" aria-hidden="true"><use href="#heart"/></svg></span></figure>
+        <div class="eje__body"><h3>Equidad y grupos vulnerados</h3><p>Acompañamos a personas y familias en situación vulnerable, con respeto y sin juzgar.</p><ul><li>Un juguete, una sonrisa</li><li>Manos amigas (donación de ropa)</li><li>Ropa a centros de rehabilitación</li><li>Asesoramiento y enlace con albergue</li><li>Visitas a hospitales</li><li class="more">y 2 más…</li></ul></div></article><article class="eje" tabindex="0">
+        <figure class="eje__img"><div class="eje__crop"><img class="ph" src="assets/img/imagen-prueba.jpg" alt="" loading="lazy" width="800" height="500" style="object-position:82% 22%"></div><span class="ico ico--teal"><svg class="i" aria-hidden="true"><use href="#leaf"/></svg></span></figure>
+        <div class="eje__body"><h3>Medio ambiente</h3><p>Cuidamos el entorno con acciones concretas y educación ambiental.</p><ul><li>Una tapita, un granito de arena</li><li>Reforestaciones</li><li>Limpieza de calles</li><li>Taller de huertos y reciclaje</li><li>Recolecta de colillas</li><li class="more">y 4 más…</li></ul></div></article><article class="eje" tabindex="0">
+        <figure class="eje__img"><div class="eje__crop"><img class="ph" src="assets/img/imagen-prueba.jpg" alt="" loading="lazy" width="800" height="500" style="object-position:50% 34%"></div><span class="ico ico--lila"><svg class="i" aria-hidden="true"><use href="#hand"/></svg></span></figure>
+        <div class="eje__body"><h3>Inclusión</h3><p>Abrimos espacios donde todas las personas participan: lengua de señas, braille y arte.</p><ul><li>Concierto inclusivo</li><li>Café para todos</li><li>Talleres de braille y LSM</li><li>Notas que levantan</li><li>Murales conscientes</li></ul></div></article><article class="eje" tabindex="0">
+        <figure class="eje__img"><div class="eje__crop"><img class="ph" src="assets/img/imagen-prueba.jpg" alt="" loading="lazy" width="800" height="500" style="object-position:10% 18%"></div><span class="ico ico--sun"><svg class="i" aria-hidden="true"><use href="#book"/></svg></span></figure>
+        <div class="eje__body"><h3>Formación juvenil</h3><p>Formamos jóvenes líderes que se escuchan, se cuidan y actúan.</p><ul><li>Hablemos de salud mental</li><li>Pláticas «Carta al planeta»</li><li>Formación de liderazgo</li><li>Espacios para la expresión juvenil</li><li>Dinámicas de integración y aprendizaje</li></ul></div></article></div>
+</section>
+<section class="historia">
+  <div class="wrap">
+    <h2 data-reveal>Nuestra historia, año con año.</h2>
+    <div class="timeline" data-reveal>
+      <div class="tl__rail" aria-hidden="true"><i class="tl__fill"></i></div>
+      <div class="tl__years" role="group" aria-label="Años"><button class="tl__year" data-year="2021" data-title="Primeras actividades" data-text="Texto de ejemplo: aquí va el hito más importante de 2021. La directiva lo edita desde el CMS." aria-pressed="false"><i></i><span>2021</span></button><button class="tl__year" data-year="2022" data-title="El equipo crece" data-text="Texto de ejemplo: aquí va el hito más importante de 2022. La directiva lo edita desde el CMS." aria-pressed="false"><i></i><span>2022</span></button><button class="tl__year" data-year="2023" data-title="Más comunidades" data-text="Texto de ejemplo: aquí va el hito más importante de 2023. La directiva lo edita desde el CMS." aria-pressed="false"><i></i><span>2023</span></button><button class="tl__year" data-year="2024" data-title="Nuevos proyectos" data-text="Texto de ejemplo: aquí va el hito más importante de 2024. La directiva lo edita desde el CMS." aria-pressed="false"><i></i><span>2024</span></button><button class="tl__year" data-year="2025" data-title="Voluntariado en dos regiones" data-text="Texto de ejemplo: aquí va el hito más importante de 2025. La directiva lo edita desde el CMS." aria-pressed="false"><i></i><span>2025</span></button><button class="tl__year" data-year="2026" data-title="Hoy" data-text="Texto de ejemplo: aquí va el hito más importante de 2026. La directiva lo edita desde el CMS." aria-pressed="false"><i></i><span>2026</span></button></div>
+      <div class="tl__pane" aria-live="polite">
+        <figure class="tl__fig"><img class="ph" src="assets/img/imagen-prueba.jpg" alt="" loading="lazy" width="900" height="506"></figure>
+        <div class="tl__txt"><p class="tl__y" id="tl-year"></p><h3 id="tl-title"></h3><p id="tl-text"></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="actividades" class="section noticias">
+  <div class="wrap noticias__grid">
+    <div class="noticias__main" data-scroller>
+      <div class="noticias__head"><h2 data-reveal>Noticias y <span class="u">actividades</span></h2>
+        <div class="noticias__btn"><button class="btn btn--line" data-dir="-1" aria-label="Anterior"><svg class="i" aria-hidden="true"><use href="#left"/></svg></button><button class="btn btn--line" data-dir="1" aria-label="Siguiente"><svg class="i" aria-hidden="true"><use href="#right"/></svg></button></div></div>
+      <div class="slides" data-track tabindex="0" aria-label="Noticias, desliza para ver más"><div class="slide"><button class="news" data-modal data-title="Más de 150 juguetes en Antorcha Campesina" data-date="6 de enero" data-text="El 6 de enero repartimos más de 150 juguetes en dos colonias de la comunidad de Antorcha Campesina, gracias a los donativos que juntamos durante todo el año." style="--x:20%;--y:40%"><img class="ph" src="assets/img/imagen-prueba.jpg" alt="" loading="lazy" width="640" height="360"><span class="news__cap"><b>Más de 150 juguetes en Antorcha Campesina</b><small>6 de enero</small></span></button></div><div class="slide"><button class="news" data-modal data-title="Reforestación comunitaria" data-date="Ejemplo" data-text="Jornada de siembra de árboles con voluntariado de San Martín Texmelucan. Texto de ejemplo: la directiva lo edita desde el CMS." style="--x:80%;--y:30%"><img class="ph" src="assets/img/imagen-prueba.jpg" alt="" loading="lazy" width="640" height="360"><span class="news__cap"><b>Reforestación comunitaria</b><small>Ejemplo</small></span></button></div><div class="slide"><button class="news" data-modal data-title="Taller de lengua de señas mexicana" data-date="Ejemplo" data-text="Taller abierto para aprender las primeras señas y hablar de inclusión. Texto de ejemplo editable desde el CMS." style="--x:50%;--y:80%"><img class="ph" src="assets/img/imagen-prueba.jpg" alt="" loading="lazy" width="640" height="360"><span class="news__cap"><b>Taller de lengua de señas mexicana</b><small>Ejemplo</small></span></button></div><div class="slide"><button class="news" data-modal data-title="Trueque de libros" data-date="Ejemplo" data-text="Intercambiamos libros y regalamos nuevas lecturas a la comunidad. Texto de ejemplo editable desde el CMS." style="--x:10%;--y:70%"><img class="ph" src="assets/img/imagen-prueba.jpg" alt="" loading="lazy" width="640" height="360"><span class="news__cap"><b>Trueque de libros</b><small>Ejemplo</small></span></button></div><div class="slide"><button class="news" data-modal data-title="Una tapita, un granito de arena" data-date="Ejemplo" data-text="Recolectamos tapitas para una buena causa. Texto de ejemplo editable desde el CMS." style="--x:70%;--y:20%"><img class="ph" src="assets/img/imagen-prueba.jpg" alt="" loading="lazy" width="640" height="360"><span class="news__cap"><b>Una tapita, un granito de arena</b><small>Ejemplo</small></span></button></div><div class="slide"><button class="news" data-modal data-title="Concierto inclusivo" data-date="Ejemplo" data-text="Música y convivencia para que todas las personas participen. Texto de ejemplo editable desde el CMS." style="--x:35%;--y:55%"><img class="ph" src="assets/img/imagen-prueba.jpg" alt="" loading="lazy" width="640" height="360"><span class="news__cap"><b>Concierto inclusivo</b><small>Ejemplo</small></span></button></div></div>
+    </div>
+    <aside class="calendario card" aria-labelledby="cal-t" data-reveal="right">
+      <h3 id="cal-t">Diciembre 2026</h3>
+      <div class="cal"><span class="cal__h" aria-hidden="true">L</span><span class="cal__h" aria-hidden="true">M</span><span class="cal__h" aria-hidden="true">M</span><span class="cal__h" aria-hidden="true">J</span><span class="cal__h" aria-hidden="true">V</span><span class="cal__h" aria-hidden="true">S</span><span class="cal__h" aria-hidden="true">D</span><span></span><span class="cal__day">1</span><span class="cal__day">2</span><span class="cal__day">3</span><span class="cal__day">4</span><span class="cal__day">5</span><span class="cal__day">6</span><span class="cal__day">7</span><span class="cal__day">8</span><span class="cal__day">9</span><span class="cal__day">10</span><span class="cal__day">11</span><span class="cal__day">12</span><span class="cal__day">13</span><span class="cal__day">14</span><span class="cal__day">15</span><span class="cal__day">16</span><span class="cal__day">17</span><span class="cal__day">18</span><button class="cal__day cal__day--ev is-sel" data-event="Reforestación comunitaria" data-date="19 de diciembre" data-zona="San Martín Texmelucan" aria-label="19 de diciembre: Reforestación comunitaria">19</button><button class="cal__day cal__day--ev" data-event="Donación de despensas" data-date="20 de diciembre" data-zona="Tlaxcala" aria-label="20 de diciembre: Donación de despensas">20</button><span class="cal__day">21</span><span class="cal__day">22</span><span class="cal__day">23</span><span class="cal__day">24</span><span class="cal__day">25</span><span class="cal__day">26</span><span class="cal__day">27</span><span class="cal__day">28</span><span class="cal__day">29</span><span class="cal__day">30</span><span class="cal__day">31</span></div>
+      <div class="cal__detail" id="cal-detail">
+        <b data-t>Reforestación comunitaria</b>
+        <small><span data-d>19 de diciembre</span> · <span data-z>San Martín Texmelucan</span></small>
+        <p class="loc"><svg class="i" aria-hidden="true"><use href="#lock"/></svg><span>El punto de encuentro se muestra a las personas voluntarias al iniciar sesión.</span></p>
+        <a class="btn btn--teal" href="#ayudar">Quiero participar</a>
+      </div>
+    </aside>
+  </div>
+</section>
+<section id="ayudar" class="section ayudar dots">
+  <span class="deco" style="width:260px;height:260px;background:rgba(251,191,36,.35);left:-90px;bottom:40px" aria-hidden="true" data-speed=".04"></span>
+  <div class="wrap">
+    <div class="sec-head"><h2 data-reveal>Hay un lugar <span class="u">para ti.</span></h2></div>
+    <div class="tabs" role="tablist" aria-label="Formas de ayudar">
+      <button class="tab" role="tab" id="tab-ay-v" aria-controls="pn-ay-v" aria-selected="true" tabindex="0">Voluntariado</button>
+      <button class="tab" role="tab" id="tab-ay-d" aria-controls="pn-ay-d" aria-selected="false" tabindex="-1">Dona en especie</button>
+      <button class="tab" role="tab" id="tab-ay-c" aria-controls="pn-ay-c" aria-selected="false" tabindex="-1">Colaborador</button>
+    </div>
+    <div class="panel ay" role="tabpanel" id="pn-ay-v" aria-labelledby="tab-ay-v">
+      <div><h3>Aporta tus manos y tu conocimiento</h3>
+        <ul class="checks">
+          <li><svg class="i" aria-hidden="true"><use href="#check"/></svg> Desde los 15 años. De 15 a 17 se necesita la autorización de tu mamá, papá o tutor.</li>
+          <li><svg class="i" aria-hidden="true"><use href="#check"/></svg> Tu solicitud entra a una lista de espera y te avisamos por correo.</li>
+          <li><svg class="i" aria-hidden="true"><use href="#check"/></svg> Al ser aprobada(o) recibes inducción y capacitación.</li>
+          <li><svg class="i" aria-hidden="true"><use href="#check"/></svg> Al terminar tus capacitaciones eres voluntaria(o) activa(o).</li></ul></div>
+      <div class="card ay__card">
+        <h4 style="margin:0">Así funciona</h4>
+        <ol class="mini-steps"><li>Crea tu cuenta y verifica tu correo.</li><li>Quedas en lista de espera hasta la siguiente convocatoria.</li><li>Te aprueban, te capacitas y empiezas a participar.</li></ol>
+        <div class="ay__btns"><a class="btn btn--mag btn--lg" href="registro.html?tipo=voluntario" data-ruta="route('registro', ['tipo'=>'voluntario'])">Crear cuenta de voluntario <svg class="i i--go" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+        <p class="note">¿Ya tienes cuenta? <a href="login.html">Iniciar sesión</a></p>
+      </div>
+    </div>
+    <div class="panel ay" role="tabpanel" id="pn-ay-d" aria-labelledby="tab-ay-d" hidden>
+      <div><h3>Recibimos donativos en especie</h3>
+        <p>Alimentos no perecederos, ropa y calzado, medicamentos e higiene, útiles y materiales. <b>No pedimos dinero ni datos bancarios.</b></p>
+        <ul class="checks">
+          <li><svg class="i" aria-hidden="true"><use href="#check"/></svg> Puedes donar sin cuenta, como donador anónimo (sin diploma).</li>
+          <li><svg class="i" aria-hidden="true"><use href="#check"/></svg> Con tu cuenta de donador ves tu historial, tu nivel y descargas tu diploma.</li>
+          <li><svg class="i" aria-hidden="true"><use href="#check"/></svg> Si donas primero, Tesorería te invita por correo a crear tu cuenta.</li></ul></div>
+      <div class="card ay__card">
+        <div class="ay__btns">
+          <a class="btn btn--mag" href="registro.html?tipo=donador" data-ruta="route('registro', ['tipo'=>'donador'])">Crear cuenta de donador <svg class="i i--go" aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="btn btn--teal" href="#acopios">Ver puntos de acopio <svg class="i" aria-hidden="true"><use href="#pin"/></svg></a>
+          <a class="btn btn--line" href="login.html">Ya doné: iniciar sesión <svg class="i" aria-hidden="true"><use href="#user"/></svg></a>
+        </div>
+      </div>
+    </div>
+    <div class="panel ay" role="tabpanel" id="pn-ay-c" aria-labelledby="tab-ay-c" hidden>
+      <div><h3>Sé centro de acopio o intermediario</h3>
+        <p>Si tienes un negocio, poco tiempo y muchas ganas, ayúdanos a llegar a más personas en tu comunidad.</p>
+        <ul class="checks"><li><svg class="i" aria-hidden="true"><use href="#check"/></svg> Tu logo en nuestra red de colaboradores.</li><li><svg class="i" aria-hidden="true"><use href="#check"/></svg> Diploma con folio y nivel de mecenazgo.</li></ul></div>
+      <div class="card ay__card"><div class="ay__btns"><a class="btn btn--mag btn--lg" href="#redes">Escríbenos por WhatsApp <svg class="i i--go" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+        <p class="note">Nos ponemos de acuerdo contigo y registramos a tu negocio como aliado.</p></div>
+    </div>
+  </div>
+</section>
+<section id="acopios" class="section acopios">
+  <svg class="wave" style="color:var(--teal-dark)" viewBox="0 0 1440 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34C240 4 480 64 720 34s480-30 720 0v30H0z"/></svg>
+  <div class="wrap acopios__grid">
+    <div data-reveal="left">
+      <h2>Acopios: qué recibimos y dónde.</h2>
+      <ul class="cats"><li class="cat"><span class="ico ico--sun" style="margin:0"><svg class="i" aria-hidden="true"><use href="#store"/></svg></span><div><h4>Alimentos no perecederos</h4><p class="muted" style="margin:0">Arroz, frijol, enlatados, aceite, leche en polvo.</p></div></li><li class="cat"><span class="ico ico--sun" style="margin:0"><svg class="i" aria-hidden="true"><use href="#shirt"/></svg></span><div><h4>Ropa y calzado</h4><p class="muted" style="margin:0">Prendas limpias y en buen estado para todas las edades.</p></div></li><li class="cat"><span class="ico ico--sun" style="margin:0"><svg class="i" aria-hidden="true"><use href="#pill"/></svg></span><div><h4>Medicamentos e higiene</h4><p class="muted" style="margin:0">Primeros auxilios y medicamentos que no estén caducados.</p></div></li><li class="cat"><span class="ico ico--sun" style="margin:0"><svg class="i" aria-hidden="true"><use href="#pencil"/></svg></span><div><h4>Útiles y materiales</h4><p class="muted" style="margin:0">Material escolar y herramientas para talleres.</p></div></li></ul>
+    </div>
+    <div class="map" data-reveal="right">
+      <div class="chips" data-filter-group role="group" aria-label="Filtrar por región" style="display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap">
+        <button class="chip" data-filter="all" aria-pressed="true">Todos</button>
+        <button class="chip" data-filter="smt" aria-pressed="false">San Martín Texmelucan</button>
+        <button class="chip" data-filter="tlx" aria-pressed="false">Tlaxcala</button>
+      </div>
+      <svg viewBox="0 0 520 330" role="img" aria-label="Mapa ilustrativo con los puntos de acopio de Puebla y Tlaxcala">
+        <path d="M30 210c20-60 90-90 150-80 40-50 120-60 170-20 60-10 130 30 130 90 0 70-70 110-150 105-60 20-130 10-170-30-60 0-150-10-130-65z" fill="#C8EFEB"/>
+        <path d="M250 60c40-20 100-10 120 30 20 40-10 80-60 90-50 6-110-20-110-60 0-30 20-48 50-60z" fill="#E4DAFD" opacity=".9"/>
+        <g class="pin" data-zona="smt"><circle class="dot" cx="150" cy="210" r="11" fill="#057A6F"/><circle cx="150" cy="210" r="22" fill="#057A6F" opacity=".18"><animate attributeName="r" values="14;26;14" dur="2.6s" repeatCount="indefinite"/></circle><text x="150" y="252" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="14" fill="#1A2E2C">San Martín Texmelucan</text></g>
+        <g class="pin" data-zona="tlx"><circle class="dot" cx="330" cy="120" r="11" fill="#7C3AED"/><circle cx="330" cy="120" r="22" fill="#7C3AED" opacity=".18"><animate attributeName="r" values="14;26;14" dur="2.6s" begin=".8s" repeatCount="indefinite"/></circle><text x="330" y="162" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="14" fill="#1A2E2C">Tlaxcala</text></g>
+      </svg>
+      <p class="demo-note">Mapa ilustrativo. En el sistema se usa un mapa real con los puntos que captura la directiva en el CMS.</p>
+      <div class="puntos">
+        <article class="card punto" data-zona="smt"><span class="zona zona--smt">SMT</span><h4>Punto de acopio San Martín Texmelucan</h4><p class="muted" style="margin:0">Dirección y horario (se editan en el CMS).</p></article>
+        <article class="card punto" data-zona="tlx"><span class="zona zona--tlx">TLX</span><h4>Punto de acopio Tlaxcala</h4><p class="muted" style="margin:0">Dirección y horario (se editan en el CMS).</p></article>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="aliados" class="section aliados">
+  <div class="wrap">
+    <h2 data-reveal>Gracias a quienes <span class="u">caminan con nosotros.</span></h2>
+    <div class="marquee" aria-label="Logos de aliados y colaboradores"><div class="marquee__track"><div class="logo-card"><img src="assets/img/aliado-1.jpg" alt="Logo de aliado 1" loading="lazy" width="110" height="110"></div><div class="logo-card"><img src="assets/img/aliado-2.jpg" alt="Logo de aliado 2" loading="lazy" width="110" height="110"></div><div class="logo-card"><img src="assets/img/aliado-3.jpg" alt="Logo de aliado 3" loading="lazy" width="110" height="110"></div><div class="logo-card"><img src="assets/img/aliado-4.jpg" alt="Logo de aliado 4" loading="lazy" width="110" height="110"></div><div class="logo-card"><img src="assets/img/aliado-5.jpg" alt="Logo de aliado 5" loading="lazy" width="110" height="110"></div><div class="logo-card"><img src="assets/img/aliado-6.jpg" alt="Logo de aliado 6" loading="lazy" width="110" height="110"></div><div class="logo-card"><img src="assets/img/aliado-7.jpg" alt="Logo de aliado 7" loading="lazy" width="110" height="110"></div><div class="logo-card"><img src="assets/img/aliado-8.jpg" alt="Logo de aliado 8" loading="lazy" width="110" height="110"></div><div class="logo-card"><img src="assets/img/aliado-9.jpg" alt="Logo de aliado 9" loading="lazy" width="110" height="110"></div><div class="logo-card"><img src="assets/img/aliado-10.jpg" alt="Logo de aliado 10" loading="lazy" width="110" height="110"></div></div></div>
+    <button class="pause" type="button" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#pause"/></svg><span>Pausar</span></button>
+  </div>
+</section>
+<section id="redes" class="section redes">
+  <svg class="wave" style="color:var(--texto)" viewBox="0 0 1440 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34C240 4 480 64 720 34s480-30 720 0v30H0z"/></svg>
+  <div class="wrap">
+    <h2 data-reveal>Síguenos y entérate primero.</h2>
+    <div class="redes__grid">
+      <a class="red red--ig" href="#" data-reveal="scale"><b>Instagram</b><span>@juventud_iskali</span></a>
+      <a class="red red--tt" href="#" data-reveal="scale"><b>TikTok</b><span>Juventud Iskali</span></a>
+      <a class="red red--fb" href="#" data-reveal="scale"><b>Facebook</b><span>Juventud.iskali</span></a>
+      <a class="red red--wa" href="#" data-reveal="scale"><b>WhatsApp</b><span>Escríbenos directamente</span></a>
+    </div>
+  </div>
+</section>
+</main>
+<dialog id="noticia" aria-labelledby="dlg-title">
+  <button class="dlg__close" aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="#close"/></svg></button>
+  <div class="dlg__img"><img class="ph" src="assets/img/imagen-prueba.jpg" alt=""></div>
+  <div class="dlg__body">
+    <p class="muted" id="dlg-date" style="margin:0 0 .3rem;font-weight:800"></p>
+    <h3 id="dlg-title"></h3>
+    <p id="dlg-text" style="margin:0"></p>
+  </div>
+</dialog>
+
+<footer class="foot" id="contacto">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div>
+        <div class="foot__logo"><img src="assets/img/logo-iskali.png" alt="Juventud Iskali" width="93" height="60"></div>
+        <p>Colectivo juvenil que hace servicio a favor de la sociedad y protege el ambiente, en San Martín Texmelucan y Tlaxcala.</p>
+      </div>
+      <div><h4>Navega</h4><ul><li><a href="#inicio">Inicio</a></li><li><a href="#nosotros">Quiénes somos</a></li><li><a href="#actividades">Actividades</a></li><li><a href="#ayudar">Cómo ayudar</a></li><li><a href="#acopios">Acopios</a></li><li><a href="#aliados">Colaboradores</a></li></ul></div>
+      <div><h4>Tu cuenta</h4><ul><li><a href="login.html">Iniciar sesión</a></li><li><a href="registro.html?tipo=voluntario">Crear cuenta de voluntario</a></li><li><a href="registro.html?tipo=donador">Crear cuenta de donador</a></li></ul></div>
+      <div><h4>Contacto</h4><ul><li><a href="#">WhatsApp institucional</a></li><li><a href="#">correo@dominio.org</a></li><li>Dirección de la sede (CMS)</li></ul></div>
+    </div>
+    <small>© 2026 Colectivo Juventud Iskali · <a href="#">Aviso de Privacidad</a> · Solo recibimos donaciones en especie (sin dinero ni datos bancarios).</small>
+  </div>
+</footer>
+<a class="wa" href="#" aria-label="Escríbenos por WhatsApp"><svg class="i" aria-hidden="true"><use href="#phone"/></svg><span>WhatsApp</span></a>
+<button class="totop" aria-label="Volver arriba"><svg class="i" aria-hidden="true"><use href="#up"/></svg></button>
+<div class="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/js/landing.js" defer></script>
+</body>
+</html>

@@ -5,7 +5,7 @@
 <div style="display:flex;width:100%;"><div class="main">
   @include('partials.topbar')
   <div class="content" style="padding:24px;">
-    <div class="card" style="max-width:800px;">
+    <div class="card form-card" style="max-width:960px;">
       <div class="card-header"><h3>{{ $modoEdicion ? 'Editar entrega' : 'Nueva entrega' }}</h3></div>
       <div class="card-body" style="padding:24px;">
         <form method="POST" action="{{ $modoEdicion ? route('entregas.update', $entrega->id_entrega) : route('entregas.store') }}" data-validate="true">

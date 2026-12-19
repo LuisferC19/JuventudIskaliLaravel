@@ -7,6 +7,8 @@ use App\Models\CmsBanner;
 use App\Services\CmsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 class BannerController extends Controller
 {
@@ -15,20 +17,27 @@ class BannerController extends Controller
     public function store(BannerRequest $request)
     {
         $datos=$request->validated(); unset($datos['imagen']);
+        $nueva=null;
         if ($request->hasFile('imagen')) {
-            $datos['imagen']=$this->cms->guardarImagen($request->file('imagen'),'banners',1920);
+            try { $nueva=$this->cms->guardarImagen($request->file('imagen'),'banners',1920); } catch (RuntimeException $e) { return back()->withInput()->withErrors(['imagen'=>$e->getMessage()]); }
+            $datos['imagen']=$nueva;
         } else {
             $datos['imagen']=null;
         }
         $datos['activo']=$request->boolean('activo'); $datos['orden']=CmsBanner::max('orden')+1; $datos['id_usuario']=$request->user()->id_usuario;
-        CmsBanner::create($datos); $this->cms->invalidar();
+        try { DB::transaction(fn () => CmsBanner::create($datos)); } catch (\Throwable $e) { if ($nueva) $this->cms->eliminarImagen($nueva); throw $e; }
+        $this->cms->invalidar();
         return redirect()->route('cms.banners.index')->with('success','Banner creado correctamente.');
     }
     public function update(BannerRequest $request, int $banner)
     {
         $item=CmsBanner::findOrFail($banner); $datos=$request->validated(); unset($datos['imagen']);
-        if ($request->hasFile('imagen')) { $nueva=$this->cms->guardarImagen($request->file('imagen'),'banners',1920); $this->cms->eliminarImagen($item->imagen); $datos['imagen']=$nueva; }
-        $datos['activo']=$request->boolean('activo'); $item->update($datos); $this->cms->invalidar();
+        $nueva=null; $vieja=$item->imagen;
+        if ($request->hasFile('imagen')) { try { $nueva=$this->cms->guardarImagen($request->file('imagen'),'banners',1920); } catch (RuntimeException $e) { return back()->withInput()->withErrors(['imagen'=>$e->getMessage()]); } $datos['imagen']=$nueva; }
+        $datos['activo']=$request->boolean('activo');
+        try { DB::transaction(fn () => $item->update($datos)); } catch (\Throwable $e) { if ($nueva) $this->cms->eliminarImagen($nueva); throw $e; }
+        $this->cms->invalidar();
+        if ($nueva) $this->cms->eliminarImagen($vieja);
         return redirect()->route('cms.banners.index')->with('success','Banner actualizado correctamente.');
     }
     public function destroy(int $banner)

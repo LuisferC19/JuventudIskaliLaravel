@@ -40,12 +40,12 @@
           <table id="tabla-usuarios" class="module-table module-table-usuarios">
             <thead>
               <tr style="background:var(--surface,#f5f5f5);border-bottom:2px solid var(--border,#ddd);">
-                <th>ID</th>
+                <th class="col-nowrap">ID</th>
                 <th>Nombre completo</th>
                 <th>Correo electrónico</th>
                 <th>Rol</th>
                 <th>Estado</th>
-                <th>Creado</th>
+                <th class="col-nowrap">Creado</th>
                 <th>Acciones</th>
               </tr>
             </thead>
@@ -61,8 +61,8 @@
                   };
                 @endphp
                 <tr>
-                  <td>#{{ $usuario->id_usuario }}</td>
-                  <td class="module-primary-cell">
+                  <td class="col-nowrap">#{{ $usuario->id_usuario }}</td>
+                  <td class="module-primary-cell col-texto">
                     <div class="usuario-identity">
                       <div class="usuario-avatar">
                         {{ strtoupper(substr($usuario->nombre ?? '', 0, 1) . substr($usuario->apellido ?? '', 0, 1)) }}
@@ -70,14 +70,14 @@
                       <strong>{{ $nombre ?: '—' }}</strong>
                     </div>
                   </td>
-                  <td>{{ $usuario->email }}</td>
+                  <td class="col-texto">{{ $usuario->email }}</td>
                   <td>
                     <span class="badge badge-blue">{{ $usuario->rol ?? 'Sin rol' }}</span>
                   </td>
                   <td>
                     <span class="badge {{ $badgeEstatus }}">{{ ucfirst(strtolower($usuario->estatus)) }}</span>
                   </td>
-                  <td>{{ $usuario->created_at ? \Illuminate\Support\Carbon::parse($usuario->created_at)->format('d/m/Y') : '—' }}</td>
+                  <td class="col-nowrap">{{ $usuario->created_at ? \Illuminate\Support\Carbon::parse($usuario->created_at)->format('d/m/Y') : '—' }}</td>
                   <td class="module-actions">
                     @can('permiso', ['usuarios', 'editar'])
                       <a class="btn btn-secondary btn-sm btn-editar" href="{{ route('usuarios.edit', $usuario->id_usuario) }}">Editar</a>

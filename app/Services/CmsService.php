@@ -15,6 +15,8 @@ class CmsService
         'sitio_titulo','sitio_descripcion','hero_texto','nosotros_texto','mostrar_cifras',
         'contacto_whatsapp','whatsapp_mensaje','contacto_direccion','contacto_correo','contacto_horario',
         'red_facebook','red_instagram','red_tiktok','aviso_privacidad',
+        'hero_titulo','titulo_nosotros','titulo_hacemos','titulo_historia','titulo_noticias',
+        'titulo_ayudar','titulo_acopios','titulo_aliados','titulo_redes',
     ];
 
     public function ajuste(string $clave, ?string $default = null): ?string
@@ -49,7 +51,7 @@ class CmsService
     public function imagenUrl(?string $ruta): ?string
     {
         if (! $ruta) return null;
-        return str_starts_with($ruta, 'img/') ? asset($ruta) : Storage::disk('public')->url($ruta);
+        return str_starts_with($ruta, 'img/') ? asset($ruta) : '/storage/'.ltrim($ruta, '/');
     }
 
     public function guardarImagen(UploadedFile $archivo, string $carpeta, int $maxAncho, int $calidad = 85): string

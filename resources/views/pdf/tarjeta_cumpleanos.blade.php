@@ -26,10 +26,11 @@
     .nombre{position:absolute;left:8mm;top:54mm;width:126mm;color:#00909A;font-family:"Dancing Script",Poppins,serif;font-size:11mm;font-weight:bold;line-height:14mm}
     .fecha{position:absolute;left:42mm;top:70mm;width:58mm;padding:1mm 0;border-radius:5mm;background:#CDEFF0;color:#00909A;font-size:3.4mm;font-weight:600;line-height:4.5mm;letter-spacing:.5mm;text-transform:uppercase}
     .mensaje{position:absolute;left:12mm;top:80mm;width:100mm;height:21mm;font-size:2.9mm;line-height:4mm}
-    .firma{position:absolute;left:8mm;top:102mm;width:40mm;color:#2B2B3A;font-size:2.8mm;text-align:center}
+    .firma{position:absolute;left:6mm;top:99mm;width:50mm;color:#2B2B3A;font-size:2.8mm;text-align:center}
+    .firma-img{display:block;width:35mm;max-height:10mm;margin:0 auto 1mm;object-fit:contain}
     .firma-nombre{font-family:"Dancing Script",Poppins,serif;font-size:4mm}
     .sede{position:absolute;right:8mm;top:102mm;width:34mm;color:#6b6b7a;font-size:2.8mm;text-align:center}
-    .lema{position:absolute;left:43mm;top:110mm;width:56mm;color:#00909A;font-family:Fredoka,Poppins,sans-serif;font-size:2.5mm;letter-spacing:.6mm}
+    .lema{position:absolute;left:43mm;top:122mm;width:56mm;color:#00909A;font-family:Fredoka,Poppins,sans-serif;font-size:2.5mm;letter-spacing:.6mm}
     .mascota{position:absolute;left:150mm;top:108mm;width:15mm;height:15mm}
   </style>
 </head>
@@ -41,18 +42,24 @@
   <div class="confeti c1"></div><div class="confeti c2"></div><div class="confeti c3"></div><div class="confeti c4"></div><div class="confeti c5"></div>
   <div class="hoja">
     <div class="logo">
-      @php($logo = imagen_base64('img/logo.jpeg'))
+      @php($logo = recurso_iskali_base64(config('iskali.institucion.logo')))
       @if ($logo)<img class="logo-img" src="{{ $logo }}" alt="Colectivo Juventud Iskali">@else<div class="logo-juv">- JUVENTUD -</div><div class="logo-isk">ISKALI</div>@endif
     </div>
     <div class="titulo c">¡Feliz <span>cumple!</span></div>
     <div class="nombre c">{{ $nombre }}</div>
     <div class="fecha c">{{ $fecha }}</div>
     <div class="mensaje c">{{ $mensaje }}</div>
-    <div class="firma"><div class="firma-nombre">{{ config('iskali.institucion.firmas.0.nombre') }}</div>Presidenta · Juventud Iskali</div>
+    @php($firmaPresidenta = config('iskali.institucion.firmas.0'))
+    @php($imagenFirmaPresidenta = recurso_iskali_base64($firmaPresidenta['imagen']))
+    <div class="firma">
+      @if ($imagenFirmaPresidenta)<img class="firma-img" src="{{ $imagenFirmaPresidenta }}" alt="">@endif
+      <div class="firma-nombre">{{ $firmaPresidenta['nombre'] }}</div>
+      {{ $firmaPresidenta['cargo'] }} · Juventud Iskali
+    </div>
     <div class="sede">{{ $sede }}<br>Tu equipo Iskali</div>
     <div class="lema c">{{ config('iskali.institucion.lema') }}</div>
   </div>
-  @php($mascota = imagen_base64('img/Mascota_Iski_1.jpeg'))
+  @php($mascota = recurso_iskali_base64('mascota-iski.png'))
   @if ($mascota)<img class="mascota" src="{{ $mascota }}" alt="">@endif
 </div>
 </body>

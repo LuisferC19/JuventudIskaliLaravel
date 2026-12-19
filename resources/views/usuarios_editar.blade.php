@@ -11,13 +11,13 @@
     <div class="content">
 
       <!-- Breadcrumb -->
-      <div style="margin-bottom:16px;font-size:13px;color:var(--muted,#999);">
+      <div style="margin-bottom:16px;font-size:var(--fs-sm);color:var(--muted,#999);">
         <a href="{{ route('usuarios.index') }}" style="color:var(--primary);">Usuarios</a>
         <span style="margin:0 8px;">›</span>
         <span>Editar Usuario</span>
       </div>
 
-      <div class="card" style="max-width:640px;">
+      <div class="card form-card" style="max-width:960px;">
 
         <div class="card-header">
           <h3>
@@ -29,7 +29,7 @@
 
                       <!-- Información del usuario actual -->
             <div style="background:var(--surface,#f5f5f5);padding:14px 16px;border-radius:8px;
-                        margin-bottom:24px;font-size:13px;color:var(--muted,#666);">
+                        margin-bottom:24px;font-size:var(--fs-sm);color:var(--muted,#666);">
               <strong style="color:var(--text);">ID:</strong> #{{ $usuario->id_usuario }}              &nbsp;·&nbsp;
               <strong style="color:var(--text);">Creado:</strong>
               {{ $usuario->created_at?->format('d/m/Y') ?? '—' }}                          </div>
@@ -115,7 +115,7 @@
                        data-msg_required="La contraseña es obligatoria."
                        data-msg_min="La contraseña debe tener al menos 6 caracteres.">
                 <div class="field-error">@error('password'){{ $message }}@enderror</div>
-                                  <small style="color:var(--muted,#999);font-size:11px;margin-top:4px;display:block;">
+                                  <small style="color:var(--muted,#999);font-size:var(--fs-xs);margin-top:4px;display:block;">
                     Solo ingresa si deseas cambiar la contraseña actual.
                   </small>
                               </div>

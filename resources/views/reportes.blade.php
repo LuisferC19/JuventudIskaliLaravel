@@ -5,7 +5,7 @@
 <div class="main">
   @include('partials.topbar')
   <div class="content">
-    <div class="card" style="max-width:760px;">
+    <div class="card form-card" style="max-width:960px;">
       <div class="card-header"><h3>Generar reporte ejecutivo</h3></div>
       <form method="GET" action="{{ route('reportes.generar') }}" target="_blank" style="padding:18px;">
         @csrf

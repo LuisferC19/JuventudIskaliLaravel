@@ -38,18 +38,19 @@
           </div>
         </div>
 
-        <table id="tabla-campanas">
+        <div class="module-table-wrap">
+        <table id="tabla-campanas" class="campaigns-table">
           <thead>
             <tr>
-              <th>ID</th>
+              <th class="col-nowrap">ID</th>
               <th>Nombre</th>
-              <th>Tipo meta</th>
-              <th>Meta de acopio</th>
-              <th>Inicio</th>
-              <th>Cierre</th>
-              <th>Estado</th>
+              <th class="col-nowrap">Tipo meta</th>
+              <th class="col-nowrap">Meta de acopio</th>
+              <th class="col-nowrap">Inicio</th>
+              <th class="col-nowrap">Cierre</th>
+              <th class="col-nowrap">Estado</th>
               <th>Creada por</th>
-              <th></th>
+              <th class="col-nowrap"></th>
             </tr>
           </thead>
           <tbody>
@@ -70,19 +71,20 @@
                 ][$campana->estado] ?? [];
               @endphp
               <tr>
-                <td>#C{{ str_pad((string) $campana->id_campana, 3, '0', STR_PAD_LEFT) }}</td>
-                <td>{{ $campana->nombre }}</td>
-                <td>{{ ucfirst($campana->tipo_meta) }}</td>
-                <td>{{ number_format((float) $campana->meta_cantidad, 2) }}</td>
-                <td>{{ $campana->fecha_inicio->format('Y-m-d') }}</td>
-                <td>{{ $campana->fecha_cierre->format('Y-m-d') }}</td>
-                <td><span class="badge {{ $badgeEstado }}">{{ ucfirst($campana->estado) }}</span></td>
-                <td>{{ trim(($campana->creador->nombre ?? '') . ' ' . ($campana->creador->apellido ?? '')) ?: '—' }}</td>
-                <td>
+                <td class="col-nowrap">#C{{ str_pad((string) $campana->id_campana, 3, '0', STR_PAD_LEFT) }}</td>
+                <td class="col-texto">{{ $campana->nombre }}</td>
+                <td class="col-nowrap">{{ ucfirst($campana->tipo_meta) }}</td>
+                <td class="col-nowrap">{{ number_format((float) $campana->meta_cantidad, 2) }}</td>
+                <td class="col-nowrap">{{ $campana->fecha_inicio->format('Y-m-d') }}</td>
+                <td class="col-nowrap">{{ $campana->fecha_cierre->format('Y-m-d') }}</td>
+                <td class="col-nowrap"><span class="badge {{ $badgeEstado }}">{{ ucfirst($campana->estado) }}</span></td>
+                <td class="col-texto">{{ trim(($campana->creador->nombre ?? '') . ' ' . ($campana->creador->apellido ?? '')) ?: '—' }}</td>
+                <td class="campaign-table-actions">
+                  <div class="table-actions">
                   @if (usuarioPuede('campanas', 'editar'))
                     <a class="btn btn-secondary btn-sm btn-editar" href="{{ route('campanas.edit', $campana->id_campana) }}">Editar</a>
                     @if ($transiciones)
-                      <form method="POST" action="{{ route('campanas.cambiarEstado', $campana->id_campana) }}" style="display:inline-flex;gap:4px;align-items:center;">
+                      <form method="POST" action="{{ route('campanas.cambiarEstado', $campana->id_campana) }}">
                         @csrf
                         <select name="estado" aria-label="Nuevo estado para {{ $campana->nombre }}" required>
                           @foreach ($transiciones as $transicion)
@@ -94,12 +96,13 @@
                     @endif
                   @endif
                   @if ($campana->estado === 'borrador' && usuarioPuede('campanas', 'eliminar'))
-                    <form method="POST" action="{{ route('campanas.destroy', $campana->id_campana) }}" style="display:inline;" onsubmit="return confirm('¿Eliminar esta campaña en borrador?')">
+                    <form method="POST" action="{{ route('campanas.destroy', $campana->id_campana) }}" onsubmit="return confirm('¿Eliminar esta campaña en borrador?')">
                       @csrf
                       @method('DELETE')
                       <button type="submit" class="btn btn-secondary btn-sm btn-eliminar">Eliminar</button>
                     </form>
                   @endif
+                  </div>
                 </td>
               </tr>
             @empty
@@ -107,38 +110,41 @@
             @endforelse
           </tbody>
         </table>
+        </div>
       </div>
 
       <div class="card">
         <div class="card-header"><h3>Avances recientes</h3></div>
-        <table>
+        <div class="module-table-wrap">
+        <table class="campaign-advances-table">
           <thead>
             <tr>
-              <th>ID</th>
+              <th class="col-nowrap">ID</th>
               <th>Campaña</th>
-              <th>Avance %</th>
-              <th>Cantidad acopiada</th>
+              <th class="col-nowrap">Avance %</th>
+              <th class="col-nowrap">Cantidad acopiada</th>
               <th>Descripción</th>
               <th>Reportado por</th>
-              <th>Fecha</th>
+              <th class="col-nowrap">Fecha</th>
             </tr>
           </thead>
           <tbody>
             @forelse ($avances as $avance)
               <tr>
-                <td>#AV{{ str_pad((string) $avance->id_avance, 3, '0', STR_PAD_LEFT) }}</td>
-                <td>{{ $avance->nombre_campana ?? '—' }}</td>
-                <td><b style="color:var(--accent);">{{ number_format((float) $avance->porcentaje_avance, 2) }}%</b></td>
-                <td>{{ number_format((float) $avance->cantidad_acopiada, 2) }}</td>
-                <td>{{ $avance->descripcion ?? '—' }}</td>
-                <td>{{ $avance->reportado_por ?: '—' }}</td>
-                <td>{{ \Illuminate\Support\Carbon::parse($avance->fecha_registro)->format('Y-m-d') }}</td>
+                <td class="col-nowrap">#AV{{ str_pad((string) $avance->id_avance, 3, '0', STR_PAD_LEFT) }}</td>
+                <td class="col-texto">{{ $avance->nombre_campana ?? '—' }}</td>
+                <td class="col-nowrap"><b style="color:var(--accent);">{{ number_format((float) $avance->porcentaje_avance, 2) }}%</b></td>
+                <td class="col-nowrap">{{ number_format((float) $avance->cantidad_acopiada, 2) }}</td>
+                <td class="col-texto">{{ $avance->descripcion ?? '—' }}</td>
+                <td class="col-texto">{{ $avance->reportado_por ?: '—' }}</td>
+                <td class="col-nowrap">{{ \Illuminate\Support\Carbon::parse($avance->fecha_registro)->format('Y-m-d') }}</td>
               </tr>
             @empty
               <tr><td colspan="7">Aún no hay avances registrados.</td></tr>
             @endforelse
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   </div>

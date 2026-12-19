@@ -27,9 +27,17 @@ use App\Http\Controllers\Cms\AliadoController;
 use App\Http\Controllers\Cms\AjusteController;
 use App\Http\Controllers\Cms\EjeController;
 use App\Http\Controllers\Cms\HitoController;
+use App\Http\Controllers\LandingController;
+use App\Services\CmsService;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'landing')->name('landing');
+Route::get('/', LandingController::class)->name('landing');
+Route::get('/aviso-de-privacidad', function (CmsService $cms) {
+    return view('landing.privacidad', [
+        'texto' => $cms->ajuste('aviso_privacidad', ''),
+        'ajustes' => $cms->ajustes(['sitio_titulo']),
+    ]);
+})->name('aviso.privacidad');
 
 Route::get('/login', [AuthController::class, 'index'])->name('login');
 Route::post('/login', [AuthController::class, 'authenticate'])->name('login.authenticate');

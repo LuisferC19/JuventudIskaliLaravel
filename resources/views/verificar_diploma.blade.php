@@ -14,7 +14,7 @@
 </head>
 <body>
 <main>
-  @php($logo = imagen_base64('img/logo-iskali.png'))
+  @php($logo = recurso_iskali_base64(config('iskali.institucion.logo')))
   @if ($logo)<img src="{{ $logo }}" alt="Colectivo Juventud Iskali">@else<h2 style="color:#00909A;">ISKALI</h2>@endif
   @if ($reconocimiento)
     <h1>Diploma auténtico</h1>

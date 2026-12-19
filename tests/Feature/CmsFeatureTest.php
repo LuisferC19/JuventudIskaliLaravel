@@ -12,6 +12,10 @@ use Illuminate\Support\Facades\Schema;
 use App\Models\CmsEje;
 use App\Models\CmsHito;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Validator;
+use App\Http\Requests\Cms\BannerRequest;
+use App\Models\CmsAjuste;
+use App\Services\LandingService;
 use Tests\TestCase;
 
 class CmsFeatureTest extends TestCase
@@ -72,5 +76,40 @@ class CmsFeatureTest extends TestCase
         $this->assertSame(2026, $hito->anio);
         app(CmsService::class)->invalidar();
         $this->assertSame(1, app(CmsService::class)->version());
+    }
+
+    public function test_imagen_url_es_relativa_y_titulo_resaltado_escapa_html(): void
+    {
+        config(['app.url' => 'https://dominio-configurado.test']);
+        $this->assertSame('/storage/cms/x.jpg', app(CmsService::class)->imagenUrl('cms/x.jpg'));
+        $this->assertSame('Lo que <span class="u">hacemos.</span>', titulo_resaltado('Lo que *hacemos.*'));
+        $this->assertStringContainsString('&lt;script&gt;', titulo_resaltado('<script>alert(1)</script>'));
+    }
+
+    public function test_mostrar_cifras_cero_y_titulos_se_guardan(): void
+    {
+        app(CmsService::class)->guardarAjustes([
+            'mostrar_cifras' => '0',
+            'hero_titulo' => 'Título personalizado',
+            'titulo_nosotros' => 'Nosotros personalizado',
+        ]);
+        $this->assertSame('0', CmsAjuste::where('clave', 'mostrar_cifras')->value('valor'));
+        $this->assertSame('Título personalizado', CmsAjuste::where('clave', 'hero_titulo')->value('valor'));
+        $ajustes = app(LandingService::class)->datos()['ajustes'];
+        $this->assertSame('Título personalizado', $ajustes['hero_titulo']);
+        $this->assertSame('Nosotros personalizado', $ajustes['titulo_nosotros']);
+    }
+
+    public function test_banner_de_300_px_falla_validacion(): void
+    {
+        $imagen = UploadedFile::fake()->image('banner.jpg', 300, 100);
+        $validator = Validator::make([
+            'titulo' => 'Banner',
+            'imagen' => $imagen,
+            'alt' => 'Descripción',
+        ], (new BannerRequest)->rules());
+
+        $this->assertTrue($validator->fails());
+        $this->assertArrayHasKey('imagen', $validator->errors()->toArray());
     }
 }

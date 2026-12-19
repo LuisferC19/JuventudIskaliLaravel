@@ -8,6 +8,8 @@ use App\Services\CmsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 class PublicacionController extends Controller
 {
@@ -22,16 +24,23 @@ class PublicacionController extends Controller
     public function store(PublicacionRequest $request)
     {
         $datos=$request->validated(); unset($datos['imagen'],$datos['sin_menores_confirmado']);
-        $datos['imagen']=$this->cms->guardarImagen($request->file('imagen'),'publicaciones',1600);
+        $nueva=null;
+        try { $nueva=$this->cms->guardarImagen($request->file('imagen'),'publicaciones',1600); } catch (RuntimeException $e) { return back()->withInput()->withErrors(['imagen'=>$e->getMessage()]); }
+        $datos['imagen']=$nueva;
         $datos['sin_menores_confirmado']=1; $datos['activo']=$request->boolean('activo',true); $datos['destacado']=$request->boolean('destacado',false); $datos['id_usuario']=$request->user()->id_usuario;
-        $item=CmsPublicacion::create($datos); Log::info('RN-PRIV-01 confirmada para publicación CMS',['usuario_id'=>$request->user()->id_usuario,'publicacion_id'=>$item->id_publicacion]); $this->cms->invalidar();
+        try { $item=DB::transaction(fn () => CmsPublicacion::create($datos)); } catch (\Throwable $e) { $this->cms->eliminarImagen($nueva); throw $e; }
+        Log::info('RN-PRIV-01 confirmada para publicación CMS',['usuario_id'=>$request->user()->id_usuario,'publicacion_id'=>$item->id_publicacion]); $this->cms->invalidar();
         return redirect()->route('cms.publicaciones.index')->with('success','Publicación creada correctamente.');
     }
     public function update(PublicacionRequest $request,int $publicacion)
     {
         $item=CmsPublicacion::findOrFail($publicacion); $datos=$request->validated(); unset($datos['imagen'],$datos['sin_menores_confirmado']);
-        if($request->hasFile('imagen')) {$nueva=$this->cms->guardarImagen($request->file('imagen'),'publicaciones',1600); $this->cms->eliminarImagen($item->imagen); $datos['imagen']=$nueva;}
-        $datos['sin_menores_confirmado']=1; $datos['activo']=$request->boolean('activo',$item->activo); $item->update($datos); $this->cms->invalidar();
+        $nueva=null; $vieja=$item->imagen;
+        if($request->hasFile('imagen')) { try { $nueva=$this->cms->guardarImagen($request->file('imagen'),'publicaciones',1600); } catch (RuntimeException $e) { return back()->withInput()->withErrors(['imagen'=>$e->getMessage()]); } $datos['imagen']=$nueva; $datos['sin_menores_confirmado']=1; }
+        $datos['activo']=$request->boolean('activo',$item->activo);
+        try { DB::transaction(fn () => $item->update($datos)); } catch (\Throwable $e) { if ($nueva) $this->cms->eliminarImagen($nueva); throw $e; }
+        if ($nueva) { $this->cms->eliminarImagen($vieja); Log::info('RN-PRIV-01 confirmada para publicación CMS',['usuario_id'=>$request->user()->id_usuario,'publicacion_id'=>$item->id_publicacion]); }
+        $this->cms->invalidar();
         return redirect()->route('cms.publicaciones.index')->with('success','Publicación actualizada correctamente.');
     }
     public function destroy(int $publicacion)

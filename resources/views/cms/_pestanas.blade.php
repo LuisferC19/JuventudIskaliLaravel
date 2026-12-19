@@ -7,3 +7,7 @@
   <a class="{{ $active === 'aliados' ? 'active' : '' }}" href="{{ route('cms.aliados.index') }}" @if ($active === 'aliados') aria-current="page" @endif>Aliados</a>
   <a class="{{ $active === 'ajustes' ? 'active' : '' }}" href="{{ route('cms.ajustes.index') }}" @if ($active === 'ajustes') aria-current="page" @endif>Textos y contacto</a>
 </nav>
+@include('cms._errores')
+@if (usuarioPuede('cms','editar') && !file_exists(public_path('storage')))
+  <div class="alert alert-warning" role="alert">Falta ejecutar <strong>php artisan storage:link</strong>; las imágenes subidas no se verán.</div>
+@endif

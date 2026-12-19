@@ -1,19 +1,25 @@
 <?php
 
 return [
+    'landing' => [
+        'registro_donador_activo' => false,
+    ],
     'institucion' => [
         'nombre' => 'Colectivo Juventud Iskali',
         'lema' => 'JUNTOS SUMAMOS ESFUERZOS',
+        'logo' => 'logo-iskali.png',
+        'logo_cuadrado' => 'logo-iskali-cuadrado.png',
+        'sello' => 'sello-oficial.png',
         'firmas' => [
             [
                 'cargo' => 'Presidenta',
                 'nombre' => env('ISKALI_FIRMA1_NOMBRE', 'Jessica García Hernandez'),
-                'imagen' => 'img/firmas/firma1.png',
+                'imagen' => 'firma-presidenta.png',
             ],
             [
                 'cargo' => 'Vicepresidenta',
                 'nombre' => env('ISKALI_FIRMA2_NOMBRE', 'Nombre de la Vicepresidenta'),
-                'imagen' => 'img/firmas/firma2.png',
+                'imagen' => 'firma-vicepresidenta.png',
             ],
         ],
     ],
