@@ -36,16 +36,18 @@ class HitoController extends Controller
     public function update(HitoRequest $request, CmsHito $hito)
     {
         $datos = $request->validated();
-        unset($datos['imagen']);
+        unset($datos['imagen'], $datos['quitar_imagen']);
         $nueva = null;
         $vieja = $hito->imagen;
-        if ($request->hasFile('imagen')) {
+        if ($request->boolean('quitar_imagen')) {
+            $datos['imagen'] = null;
+        } elseif ($request->hasFile('imagen')) {
             try { $nueva = $this->cms->guardarImagen($request->file('imagen'), 'hitos', 900); } catch (RuntimeException $e) { return back()->withInput()->withErrors(['imagen'=>$e->getMessage()]); }
             $datos['imagen'] = $nueva;
         }
         $datos['activo'] = $request->boolean('activo');
         try { DB::transaction(fn () => $hito->update($datos)); } catch (\Throwable $e) { if ($nueva) $this->cms->eliminarImagen($nueva); throw $e; }
-        if ($nueva) $this->cms->eliminarImagen($vieja);
+        if ($nueva || $request->boolean('quitar_imagen')) $this->cms->eliminarImagen($vieja);
         $this->cms->invalidar();
         return redirect()->route('cms.hitos.index')->with('success', 'Hito actualizado correctamente.');
     }

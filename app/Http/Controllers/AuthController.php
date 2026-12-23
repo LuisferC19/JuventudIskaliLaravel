@@ -27,6 +27,8 @@ class AuthController extends Controller
 
     private const LOGIN_DECAY_SECONDS = 900;
 
+    private const FAKE_PASSWORD_HASH = '$2y$12$DPlpj81GLtSJtwqyTHm1C.WPdTcWxgd5MK72qEhxx.NBza8.ThqEW';
+
     public function index(CmsService $cms): Response|RedirectResponse
     {
         if (Auth::check()) {
@@ -34,17 +36,17 @@ class AuthController extends Controller
         }
 
         try {
-            $contactoWhatsapp = trim((string) $cms->ajuste('contacto_whatsapp', '2481602590'));
-            $contactoCorreo = trim((string) $cms->ajuste('contacto_correo', 'Fernandocort7@gmail.com'));
+            $contactoWhatsapp = trim((string) $cms->ajuste('contacto_whatsapp', (string) config('iskali.contacto.whatsapp')));
+            $contactoCorreo = trim((string) $cms->ajuste('contacto_correo', (string) config('iskali.contacto.correo')));
         } catch (Throwable) {
-            $contactoWhatsapp = '2481602590';
-            $contactoCorreo = 'Fernandocort7@gmail.com';
+            $contactoWhatsapp = (string) config('iskali.contacto.whatsapp');
+            $contactoCorreo = (string) config('iskali.contacto.correo');
         }
 
         return response()
             ->view('login', [
-                'contactoWhatsapp' => $contactoWhatsapp !== '' ? $contactoWhatsapp : '2481602590',
-                'contactoCorreo' => $contactoCorreo !== '' ? $contactoCorreo : 'Fernandocort7@gmail.com',
+                'contactoWhatsapp' => $contactoWhatsapp !== '' ? $contactoWhatsapp : (string) config('iskali.contacto.whatsapp'),
+                'contactoCorreo' => $contactoCorreo !== '' ? $contactoCorreo : (string) config('iskali.contacto.correo'),
             ])
             ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
             ->header('Pragma', 'no-cache')
@@ -53,9 +55,19 @@ class AuthController extends Controller
 
     public function authenticate(Request $request): RedirectResponse
     {
+        $request->merge([
+            'email' => mb_strtolower(trim((string) $request->input('email'))),
+        ]);
+
         $credenciales = $request->validate([
             'email' => ['required', 'email', 'max:150'],
-            'password' => ['required', 'string'],
+            'password' => ['required', 'string', 'max:255'],
+        ], [
+            'email.required' => 'El correo electrónico es obligatorio.',
+            'email.email' => 'Ingresa un correo electrónico válido.',
+            'email.max' => 'El correo electrónico no puede superar 150 caracteres.',
+            'password.required' => 'La contraseña es obligatoria.',
+            'password.max' => 'La contraseña no puede superar 255 caracteres.',
         ]);
 
         $email = mb_strtolower(trim($credenciales['email']));
@@ -88,6 +100,7 @@ class AuthController extends Controller
         }
 
         if (! $usuario) {
+            Hash::check((string) $credenciales['password'], self::FAKE_PASSWORD_HASH);
             RateLimiter::hit($rateLimitKey, self::LOGIN_DECAY_SECONDS);
             $intentosRestantes = RateLimiter::remaining($rateLimitKey, self::LOGIN_MAX_ATTEMPTS);
             $mensaje = $intentosRestantes === 0
@@ -380,12 +393,15 @@ class AuthController extends Controller
             }
         }
 
-        return $redirect;
+        return $redirect->with('email_enviado', $datos['email']);
     }
 
-    public function formularioRestablecer(string $token): View
+    public function formularioRestablecer(string $token): View|RedirectResponse
     {
-        abort_unless($this->tokenRecuperacionValido($token), 404, 'El enlace de recuperación no es válido o ya expiró.');
+        if (! $this->tokenRecuperacionValido($token)) {
+            return redirect()->route('recuperar_password')
+                ->withErrors(['token' => 'El enlace de recuperación no es válido o ya expiró.']);
+        }
 
         return view('restablecer_password', compact('token'));
     }

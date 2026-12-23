@@ -1,115 +1,100 @@
 @extends('layouts.app')
 @section('title', 'Registro | Juventud Iskali')
+@section('body-class', 'auth-iski')
 @section('content')
-<div class="login-container" style="max-width:480px;">
-  <div class="login-header">
-    <div class="login-brand">Juventud Iskali<span>.</span></div>
-    <h1 class="login-title">Crear cuenta</h1>
-    <p class="login-subtitle">Únete al equipo de Fundación Iskali</p>
+<main class="iski-auth">
+  <span class="iski-auth__shape iski-auth__shape--one"></span>
+  <span class="iski-auth__shape iski-auth__shape--two"></span>
+  <span class="iski-auth__shape iski-auth__shape--three"></span>
+  <button type="button" class="iski-theme" aria-label="Cambiar tema">◐</button>
+
+  <div class="iski-auth__column">
+    <div class="iski-mascot-wrap">
+      <p class="iski-bubble">¡Vamos! Son pocos pasos.</p>
+      <img class="iski-mascot" src="{{ asset('img/landing/mascota-iski-1.png') }}" alt="Iski, mascota de Juventud Iskali">
+    </div>
+
+    <section class="iski-card" aria-labelledby="register-title">
+      <h1 id="register-title">Únete como voluntaria o voluntario</h1>
+      <p class="iski-lead">Llena tu solicitud; la Directiva la revisa antes de activar tu cuenta.</p>
+
+      @if (session('success'))
+        <div class="iski-notice" role="status">{{ session('success') }}</div>
+      @endif
+
+      @if ($errors->any())
+        <div class="iski-error" role="alert">
+          <strong>No pudimos enviar tu solicitud</strong>
+          <div>Revisa los campos marcados y vuelve a intentarlo.</div>
+        </div>
+      @endif
+
+      <form method="POST" action="{{ route('registro.store') }}" id="registerForm" class="iski-form">
+        @csrf
+        <div class="iski-row">
+          <div class="iski-field">
+            <label for="nombre">Nombre(s)</label>
+            <input type="text" id="nombre" name="nombre" value="{{ old('nombre') }}" maxlength="100" autocomplete="given-name" required @error('nombre') aria-invalid="true" @enderror>
+            @error('nombre')<span class="iski-field-error">{{ $message }}</span>@enderror
+          </div>
+          <div class="iski-field">
+            <label for="apellido">Apellido(s)</label>
+            <input type="text" id="apellido" name="apellido" value="{{ old('apellido') }}" maxlength="100" autocomplete="family-name" required @error('apellido') aria-invalid="true" @enderror>
+            @error('apellido')<span class="iski-field-error">{{ $message }}</span>@enderror
+          </div>
+        </div>
+
+        <div class="iski-field">
+          <label for="email">Correo electrónico</label>
+          <input type="email" id="email" name="email" value="{{ old('email') }}" maxlength="150" autocomplete="email" required @error('email') aria-invalid="true" @enderror>
+          @error('email')<span class="iski-field-error">{{ $message }}</span>@enderror
+        </div>
+
+        <div class="iski-row">
+          <div class="iski-field">
+            <label for="fecha_nacimiento">Fecha de nacimiento</label>
+            <input type="date" id="fecha_nacimiento" name="fecha_nacimiento" value="{{ old('fecha_nacimiento') }}" max="{{ now()->toDateString() }}" autocomplete="bday" required @error('fecha_nacimiento') aria-invalid="true" @enderror>
+            @error('fecha_nacimiento')<span class="iski-field-error">{{ $message }}</span>@enderror
+          </div>
+          <div class="iski-field">
+            <label for="telefono_contacto">Teléfono (opcional)</label>
+            <input type="tel" id="telefono_contacto" name="telefono_contacto" value="{{ old('telefono_contacto') }}" maxlength="20" autocomplete="tel" inputmode="tel">
+          </div>
+        </div>
+
+        <div class="iski-field">
+          <label for="zona_asignada">¿En qué zona quieres participar?</label>
+          <select id="zona_asignada" name="zona_asignada" required @error('zona_asignada') aria-invalid="true" @enderror>
+            <option value="">Selecciona una zona...</option>
+            <option value="san_martin" @selected(old('zona_asignada') === 'san_martin')>San Martín Texmelucan</option>
+            <option value="tlaxcala" @selected(old('zona_asignada') === 'tlaxcala')>Tlaxcala</option>
+          </select>
+          @error('zona_asignada')<span class="iski-field-error">{{ $message }}</span>@enderror
+        </div>
+
+        <div class="iski-row">
+          <div class="iski-field">
+            <label for="password">Contraseña</label>
+            <div class="iski-password">
+              <input type="password" id="password" name="password" autocomplete="new-password" required @error('password') aria-invalid="true" @enderror>
+              <button class="iski-password-toggle" type="button" aria-label="Mostrar contraseña">Mostrar</button>
+            </div>
+            @error('password')<span class="iski-field-error">{{ $message }}</span>@enderror
+          </div>
+          <div class="iski-field">
+            <label for="password_confirm">Confirmar contraseña</label>
+            <input type="password" id="password_confirm" name="password_confirm" autocomplete="new-password" required @error('password_confirm') aria-invalid="true" @enderror>
+            @error('password_confirm')<span class="iski-field-error">{{ $message }}</span>@enderror
+          </div>
+        </div>
+        <small class="iski-caps" role="status">La tecla Bloq Mayús está activada.</small>
+
+        <button type="submit" class="iski-submit" data-label="Solicitar acceso">Solicitar acceso</button>
+      </form>
+
+      <p class="iski-pie">¿Ya tienes cuenta? <a href="{{ route('login') }}">Inicia sesión</a></p>
+      <p class="iski-pie iski-back"><a href="{{ route('landing') }}">← Volver al inicio</a></p>
+    </section>
   </div>
-
-  <div class="register-note">
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
-      <circle cx="8" cy="8" r="6"/>
-      <path d="M8 6V8M8 10V10.5"/>
-    </svg>
-    <span>El acceso al sistema es aprobado por un administrador. Al registrarte, tu cuenta quedará pendiente de activación.</span>
-  </div>
-
-  
-  
-  @if (session('success'))
-    <div class="success-message" role="status">
-      <span class="success-icon" aria-hidden="true">✓</span>
-      <div class="notice-text">{{ session('success') }}</div>
-    </div>
-  @endif
-
-  <form method="POST" action="{{ route('registro.store') }}" id="registerForm">
-    @csrf
-    
-    <div class="form-row">
-      <div class="form-group">
-        <label class="form-label" for="nombre">Nombre(s)</label>
-        <input type="text" id="nombre" name="nombre" class="form-input" value="{{ old('nombre') }}" placeholder="Ana" maxlength="100" required>
-        @error('nombre')<div class="error-message">{{ $message }}</div>@enderror
-      </div>
-      <div class="form-group">
-        <label class="form-label" for="apellido">Apellido(s)</label>
-        <input type="text" id="apellido" name="apellido" class="form-input" value="{{ old('apellido') }}" placeholder="García" maxlength="100" required>
-        @error('apellido')<div class="error-message">{{ $message }}</div>@enderror
-      </div>
-    </div>
-
-    <div class="form-group">
-      <label class="form-label" for="email">Correo Electrónico</label>
-      <input type="email" id="email" name="email" class="form-input" value="{{ old('email') }}" placeholder="tu@correo.com" maxlength="150" required>
-      @error('email')<div class="error-message">{{ $message }}</div>@enderror
-    </div>
-
-    <div class="form-group">
-      <label class="form-label" for="fecha_nacimiento">Fecha de nacimiento</label>
-      <input type="date" id="fecha_nacimiento" name="fecha_nacimiento" class="form-input" value="{{ old('fecha_nacimiento') }}" max="{{ now()->toDateString() }}" required>
-      @error('fecha_nacimiento')<div class="error-message">{{ $message }}</div>@enderror
-    </div>
-
-    <div class="form-group">
-      <label class="form-label" for="telefono_contacto">Teléfono (opcional)</label>
-      <input type="tel" id="telefono_contacto" name="telefono_contacto" class="form-input" value="{{ old('telefono_contacto') }}" maxlength="20">
-      @error('telefono_contacto')<div class="error-message">{{ $message }}</div>@enderror
-    </div>
-
-    <div class="form-group">
-      <label class="form-label" for="zona_asignada">¿En qué zona quieres participar?</label>
-      <select id="zona_asignada" name="zona_asignada" class="form-input" required>
-        <option value="">Selecciona una zona...</option>
-        <option value="san_martin" @selected(old('zona_asignada') === 'san_martin')>San Martín Texmelucan</option>
-        <option value="tlaxcala" @selected(old('zona_asignada') === 'tlaxcala')>Tlaxcala</option>
-      </select>
-      @error('zona_asignada')<div class="error-message">{{ $message }}</div>@enderror
-    </div>
-
-    <div class="form-group">
-      <label class="form-label" for="password">Contraseña</label>
-      <input type="password" id="password" name="password" class="form-input" placeholder="Mínimo 8 caracteres" required>
-      @error('password')<div class="error-message">{{ $message }}</div>@enderror
-      <p class="password-hint">Usa al menos 8 caracteres, una mayúscula y un número.</p>
-    </div>
-
-    <div class="form-group">
-      <label class="form-label" for="password_confirm">Confirmar contraseña</label>
-      <input type="password" id="password_confirm" name="password_confirm" class="form-input" placeholder="Repite tu contraseña" required>
-      @error('password_confirm')<div class="error-message">{{ $message }}</div>@enderror
-    </div>
-
-    <button type="submit" class="btn-login">Solicitar acceso</button>
-
-    <p class="login-link-note">¿Ya tienes cuenta? <a href="{{ route('login') }}">Inicia sesión</a></p>
-  </form>
-
-  <div class="login-footer">
-    <a href="{{ route('landing') }}">← Volver al inicio</a>
-  </div>
-</div>
-
-<div id="passwordMismatchNotice" class="success-message password-mismatch" role="alert" style="display:none;">
-  <span class="error-icon" aria-hidden="true">!</span>
-  <div class="error-text">
-    <strong>Las contraseñas no coinciden</strong>
-    <span>Revisa ambos campos antes de continuar.</span>
-  </div>
-</div>
-
-<script>
-document.getElementById('registerForm')?.addEventListener('submit', function(e) {
-  const pwd = document.getElementById('password').value;
-  const confirm = document.getElementById('password_confirm').value;
-  if (pwd !== confirm) {
-    e.preventDefault();
-    const notice = document.getElementById('passwordMismatchNotice');
-    notice.style.display = 'flex';
-    notice.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
-});
-</script>
+</main>
 @endsection

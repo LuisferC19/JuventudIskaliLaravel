@@ -27,4 +27,14 @@ class AliadoRequest extends FormRequest
             'activo' => ['sometimes','boolean'],
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+            'logo.image' => 'El logo debe ser un archivo de imagen válido.',
+            'logo.mimes' => 'El logo debe tener formato JPG, PNG o WebP.',
+            'logo.uploaded' => 'No se pudo subir el logo. Revisa que pese menos de 4 MB y que el servidor permita archivos de ese tamaño.',
+            'logo.max' => 'El logo no puede superar los 2 MB.',
+        ];
+    }
 }

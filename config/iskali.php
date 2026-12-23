@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'contacto' => [
+        'correo' => env('ISKALI_CONTACTO_CORREO', 'Fernandocort7@gmail.com'),
+        'whatsapp' => env('ISKALI_CONTACTO_WHATSAPP', '2481602590'),
+    ],
     'landing' => [
         'registro_donador_activo' => false,
     ],

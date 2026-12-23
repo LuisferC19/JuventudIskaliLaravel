@@ -215,6 +215,46 @@ class AuthLoginTest extends TestCase
         $this->assertSame(5, $usuario->fresh()->intentos_fallidos);
     }
 
+    public function test_login_normaliza_correo_con_mayusculas_y_espacios(): void
+    {
+        $usuario = $this->crearUsuario(password_hash('correct-password', PASSWORD_BCRYPT));
+
+        $this->post(route('login.authenticate'), [
+            'email' => '  LOGIN@EXAMPLE.TEST  ',
+            'password' => 'correct-password',
+        ])->assertRedirect(route('dashboard'));
+
+        $this->assertAuthenticatedAs($usuario);
+    }
+
+    public function test_login_rechaza_contrasena_mayor_a_255_caracteres(): void
+    {
+        $this->from(route('login'))
+            ->post(route('login.authenticate'), [
+                'email' => 'login@example.test',
+                'password' => str_repeat('a', 256),
+            ])
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors([
+                'password' => 'La contraseña no puede superar 255 caracteres.',
+            ]);
+    }
+
+    public function test_login_tiene_limite_por_ip(): void
+    {
+        for ($intento = 0; $intento < 20; $intento++) {
+            $this->post(route('login.authenticate'), [
+                'email' => 'unknown@example.test',
+                'password' => 'incorrect-password',
+            ]);
+        }
+
+        $this->post(route('login.authenticate'), [
+            'email' => 'unknown@example.test',
+            'password' => 'incorrect-password',
+        ])->assertStatus(429);
+    }
+
     private function crearUsuario(string $hash): Usuario
     {
         return Usuario::create([

@@ -68,6 +68,12 @@ class PublicAccountFlowTest extends TestCase
             $table->string('user_agent', 255)->nullable();
             $table->boolean('exitoso')->default(true);
         });
+        Schema::create('cms_ajustes', function ($table): void {
+            $table->string('clave', 60)->primary();
+            $table->text('valor')->nullable();
+            $table->string('grupo', 30);
+            $table->timestamp('updated_at')->nullable();
+        });
         Schema::create('notificaciones', function ($table): void {
             $table->increments('id_notificacion');
             $table->unsignedInteger('id_usuario')->nullable();
@@ -181,6 +187,45 @@ class PublicAccountFlowTest extends TestCase
         $this->assertSame(1, DB::table('recuperacion_contrasena')->count());
     }
 
+    public function test_recovery_page_renders_the_csrf_protected_request_form(): void
+    {
+        $this->get(route('recuperar_password'))
+            ->assertOk()
+            ->assertSee('name="_token"', false)
+            ->assertSee('name="email"', false)
+            ->assertSee('action="'.route('recuperar_password.store').'"', false)
+            ->assertSee('x-data="recuperarForm(JSON.parse(', false);
+    }
+
+    public function test_recovery_form_renders_server_email_validation_errors(): void
+    {
+        $this->from(route('recuperar_password'))
+            ->post(route('recuperar_password.store'), ['email' => 'no-es-correo'])
+            ->assertRedirect(route('recuperar_password'))
+            ->assertSessionHasErrors('email');
+
+        $this->get(route('recuperar_password'))
+            ->assertOk()
+            ->assertSee('The email field must be a valid email address.');
+    }
+
+    public function test_recovery_throttle_redirects_with_a_limit_error(): void
+    {
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $this->post(route('recuperar_password.store'), [
+                'email' => 'persona@example.test',
+            ])->assertRedirect(route('recuperar_password'))
+                ->assertSessionHas('success');
+        }
+
+        $response = $this->post(route('recuperar_password.store'), ['email' => 'persona@example.test']);
+        $response->assertRedirect(route('recuperar_password'))
+            ->assertSessionHasErrors([
+                'limite' => 'Demasiadas solicitudes. Espera un minuto antes de pedir otro enlace.',
+            ])
+            ->assertSessionHas('_old_input.email', 'persona@example.test');
+    }
+
     public function test_approval_provisions_a_missing_volunteer_profile(): void
     {
         DB::table('usuarios')->insert([
@@ -229,12 +274,15 @@ class PublicAccountFlowTest extends TestCase
         $this->get(route('recuperar_password.reset', str_repeat('a', 64)))
             ->assertOk()
             ->assertSee('Restablecer contraseña')
-            ->assertSee('Login_Styles', false);
+            ->assertSee('name="password_confirm"', false)
+            ->assertSee('name="_token"', false)
+            ->assertSee(':data-estado="iskiEstado"', false);
 
         $this->post(route('recuperar_password.update', str_repeat('a', 64)), [
             'password' => 'Password2',
             'password_confirm' => 'Password2',
-        ])->assertRedirect(route('login'));
+        ])->assertRedirect(route('login'))
+            ->assertSessionHas('success', 'La contraseña se actualizó correctamente. Ya puedes iniciar sesión.');
 
         $this->assertTrue(Hash::check('Password2', DB::table('usuarios')->where('id_usuario', 1)->value('contrasena_hash')));
         $this->assertDatabaseHas('recuperacion_contrasena', [
@@ -242,8 +290,89 @@ class PublicAccountFlowTest extends TestCase
             'usado' => true,
         ]);
 
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('La contraseña se actualizó correctamente. Ya puedes iniciar sesión.');
+
         $this->get(route('recuperar_password.reset', str_repeat('a', 64)))
-            ->assertNotFound();
+            ->assertRedirect(route('recuperar_password'))
+            ->assertSessionHasErrors('token');
+    }
+
+    public function test_invalid_recovery_passwords_show_server_validation_errors(): void
+    {
+        $token = str_repeat('b', 64);
+        DB::table('recuperacion_contrasena')->insert([
+            'id_usuario' => 1,
+            'token' => $token,
+            'fecha_solicitud' => now(),
+            'fecha_expiracion' => now()->addHour(),
+            'usado' => false,
+        ]);
+        DB::table('usuarios')->insert([
+            'id_usuario' => 1,
+            'id_rol' => 3,
+            'nombre' => 'Ana',
+            'apellido' => 'García',
+            'email' => 'ana@example.test',
+            'contrasena_hash' => Hash::make('Password1'),
+            'estatus' => 'ACTIVO',
+        ]);
+
+        $invalidInputs = [
+            [['password' => 'short', 'password_confirm' => 'short'], 'password'],
+            [['password' => 'password1', 'password_confirm' => 'password1'], 'password'],
+            [['password' => 'Password', 'password_confirm' => 'Password'], 'password'],
+            [['password' => 'Password1', 'password_confirm' => 'Password2'], 'password_confirm'],
+        ];
+
+        foreach ($invalidInputs as [$input, $error]) {
+            $this->from(route('recuperar_password.reset', $token))
+                ->post(route('recuperar_password.update', $token), $input)
+                ->assertRedirect(route('recuperar_password.reset', $token))
+                ->assertSessionHasErrors($error);
+        }
+
+        $this->assertTrue(Hash::check(
+            'Password1',
+            DB::table('usuarios')->where('id_usuario', 1)->value('contrasena_hash')
+        ));
+        $this->assertDatabaseHas('recuperacion_contrasena', ['token' => $token, 'usado' => false]);
+    }
+
+    public function test_expired_and_unknown_recovery_tokens_redirect_with_an_error(): void
+    {
+        DB::table('usuarios')->insert([
+            'id_usuario' => 1,
+            'id_rol' => 3,
+            'nombre' => 'Ana',
+            'apellido' => 'García',
+            'email' => 'ana@example.test',
+            'contrasena_hash' => Hash::make('Password1'),
+            'estatus' => 'ACTIVO',
+        ]);
+        DB::table('recuperacion_contrasena')->insert([
+            [
+                'id_usuario' => 1,
+                'token' => str_repeat('c', 64),
+                'fecha_solicitud' => now()->subHours(2),
+                'fecha_expiracion' => now()->subHour(),
+                'usado' => false,
+            ],
+            [
+                'id_usuario' => 1,
+                'token' => str_repeat('d', 64),
+                'fecha_solicitud' => now(),
+                'fecha_expiracion' => now()->addHour(),
+                'usado' => true,
+            ],
+        ]);
+
+        foreach ([str_repeat('c', 64), str_repeat('d', 64), str_repeat('e', 64)] as $token) {
+            $this->get(route('recuperar_password.reset', $token))
+                ->assertRedirect(route('recuperar_password'))
+                ->assertSessionHasErrors('token');
+        }
     }
 
     public function test_fifth_failed_login_notifies_administrators(): void

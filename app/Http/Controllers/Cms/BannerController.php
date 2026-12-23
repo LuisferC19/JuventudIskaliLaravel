@@ -31,13 +31,18 @@ class BannerController extends Controller
     }
     public function update(BannerRequest $request, int $banner)
     {
-        $item=CmsBanner::findOrFail($banner); $datos=$request->validated(); unset($datos['imagen']);
+        $item=CmsBanner::findOrFail($banner); $datos=$request->validated(); unset($datos['imagen'], $datos['quitar_imagen']);
         $nueva=null; $vieja=$item->imagen;
-        if ($request->hasFile('imagen')) { try { $nueva=$this->cms->guardarImagen($request->file('imagen'),'banners',1920); } catch (RuntimeException $e) { return back()->withInput()->withErrors(['imagen'=>$e->getMessage()]); } $datos['imagen']=$nueva; }
+        if ($request->boolean('quitar_imagen')) {
+            $datos['imagen'] = null;
+        } elseif ($request->hasFile('imagen')) {
+            try { $nueva=$this->cms->guardarImagen($request->file('imagen'),'banners',1920); } catch (RuntimeException $e) { return back()->withInput()->withErrors(['imagen'=>$e->getMessage()]); }
+            $datos['imagen']=$nueva;
+        }
         $datos['activo']=$request->boolean('activo');
         try { DB::transaction(fn () => $item->update($datos)); } catch (\Throwable $e) { if ($nueva) $this->cms->eliminarImagen($nueva); throw $e; }
         $this->cms->invalidar();
-        if ($nueva) $this->cms->eliminarImagen($vieja);
+        if ($nueva || $request->boolean('quitar_imagen')) $this->cms->eliminarImagen($vieja);
         return redirect()->route('cms.banners.index')->with('success','Banner actualizado correctamente.');
     }
     public function destroy(int $banner)

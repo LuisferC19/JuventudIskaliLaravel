@@ -4,6 +4,8 @@ use App\Http\Middleware\VerificarPermiso;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
+use Illuminate\Http\Request;
 
 require_once __DIR__.'/../app/Support/helpers.php';
 
@@ -20,5 +22,13 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        $exceptions->render(function (ThrottleRequestsException $exception, Request $request) {
+            if ($request->routeIs('recuperar_password.store')) {
+                return redirect()->route('recuperar_password')
+                    ->withErrors([
+                        'limite' => 'Demasiadas solicitudes. Espera un minuto antes de pedir otro enlace.',
+                    ])
+                    ->withInput();
+            }
+        });
     })->create();

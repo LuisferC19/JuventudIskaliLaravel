@@ -1,7 +1,12 @@
 import '../css/ModulosAdmi.css';
+import '../css/panel-formularios.css';
 import '../css/cms.css';
 import './AppSistema.js';
 import './Validaciones.js';
+
+if (document.body.classList.contains('ui-panel')) {
+  import('./ui/index.js');
+}
 
 (function () {
   'use strict';

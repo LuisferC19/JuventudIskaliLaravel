@@ -1,0 +1,477 @@
+@import './Auth_Iski.css';
+@import '@fontsource-variable/nunito';
+
+:root {
+  --auth-recovery-ease: cubic-bezier(.22, .8, .24, 1);
+}
+
+body.auth-recovery {
+  min-height: 100vh;
+  margin: 0;
+  font-family: Nunito, "Segoe UI", sans-serif;
+}
+
+.b {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 4.5rem 1rem 3rem;
+  overflow: hidden;
+  background: var(--iski-bg);
+  transition: background .3s;
+}
+
+.b__asoma {
+  position: relative;
+  height: 10.6rem;
+}
+
+.b__iski {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 16rem;
+  height: 10.6rem;
+  margin-left: -8rem;
+  clip-path: inset(-300px -300px 0 -300px);
+}
+
+.b__asoma .iski-bubble {
+  right: calc(50% + 8.3rem);
+  width: min(12.5rem, 34vw);
+  text-align: right;
+}
+
+.b__tarjeta h1,
+.b__tarjeta .iski-lead {
+  text-align: center;
+}
+
+.campo {
+  margin-bottom: 1.1rem;
+}
+
+.campo__input {
+  position: relative;
+}
+
+.campo__input input {
+  padding-right: 3.4rem;
+}
+
+.campo__msg {
+  margin: .4rem 0 0;
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+.campo__msg--aviso {
+  color: #8A5A00;
+}
+
+.ojo {
+  display: grid;
+  width: 2.6rem;
+  height: 2.6rem;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--iski-muted);
+  cursor: pointer;
+}
+
+.ojo:hover {
+  background: var(--iski-bg);
+}
+
+.ojo svg {
+  width: 1.3rem;
+  height: 1.3rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  width: 100%;
+  height: 3.4rem;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 900;
+  text-decoration: none;
+  transition: transform .15s, background .15s, box-shadow .15s;
+}
+
+.btn--primario {
+  position: relative;
+  overflow: hidden;
+  background: var(--iski-magenta);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(194, 24, 91, .28);
+}
+
+.btn--primario:hover:not(:disabled) {
+  background: #A3134A;
+  transform: translateY(-1px);
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+.cargando {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+}
+
+.spinner {
+  width: 1.1em;
+  height: 1.1em;
+  border: 3px solid rgba(255, 255, 255, .4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: auth-spinner .7s linear infinite;
+}
+
+@keyframes auth-spinner {
+  to { transform: rotate(360deg); }
+}
+
+.aviso {
+  display: flex;
+  gap: .8rem;
+  margin: 0 0 1.2rem;
+}
+
+.aviso__ico {
+  flex: none;
+  display: grid;
+  width: 1.8rem;
+  height: 1.8rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--iski-magenta);
+  color: #fff;
+  font-weight: 900;
+}
+
+.aviso strong,
+.aviso span:not(.aviso__ico) {
+  display: block;
+}
+
+.aviso--pausada {
+  border-color: #F5D77A;
+  background: #FFF8E1;
+  color: #5C4100;
+}
+
+.aviso--pausada .aviso__ico {
+  background: #8A5A00;
+}
+
+.iski-field-error {
+  color: var(--iski-magenta);
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+.iski-support p {
+  margin: 0 0 .6rem;
+  font-weight: 800;
+}
+
+.iski-support-actions a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+}
+
+.iski-support-actions svg {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.iski-pie .enlace {
+  color: var(--iski-teal-dark);
+}
+
+.enlace {
+  color: var(--iski-teal-dark);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.enlace:hover {
+  color: var(--iski-magenta);
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .b {
+    padding: 4.5rem .75rem 2rem;
+  }
+}
+
+/* =================== Recovery-only styles =================== */
+.b__col{width:min(28rem,100%)}
+.b__tarjeta{overflow:hidden}
+.b__tarjeta::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:linear-gradient(90deg,var(--iski-teal),var(--iski-lilac),var(--iski-magenta));background-size:200% 100%;animation:cinta 6s linear infinite}
+@keyframes cinta{to{background-position:200% 0}}
+
+/* indicador de pasos */
+.pasos{display:flex;align-items:flex-start;margin:0 0 1.4rem;padding:0;list-style:none}
+.pasos li{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:.35rem;text-align:center;font-size:.78rem;font-weight:800;color:var(--iski-muted)}
+.pasos li::before{content:"";position:absolute;top:.95rem;left:calc(-50% + 1.1rem);right:calc(50% + 1.1rem);height:3px;border-radius:9px;background:var(--iski-border)}
+.pasos li:first-child::before{display:none}
+.pasos li::after{content:"";position:absolute;top:.95rem;left:calc(-50% + 1.1rem);right:calc(50% + 1.1rem);height:3px;border-radius:9px;background:var(--iski-teal);transform:scaleX(0);transform-origin:left;transition:transform .6s var(--auth-recovery-ease)}
+.pasos li:first-child::after{display:none}
+.pasos li.hecho::after,.pasos li.actual::after{transform:scaleX(1)}
+.pasos__n{position:relative;z-index:1;display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;border:2px solid var(--iski-border);background:var(--iski-card);font-size:.9rem;font-weight:900;transition:all .35s var(--auth-recovery-ease)}
+.pasos li.actual .pasos__n{border-color:var(--iski-teal-dark);background:var(--iski-teal-dark);color:#fff;box-shadow:0 0 0 5px rgba(10,175,160,.2);animation:latido 2.4s ease-in-out infinite}
+.pasos li.hecho .pasos__n{border-color:var(--iski-teal);background:var(--iski-teal);color:#fff;animation:pop .45s var(--auth-recovery-ease)}
+.pasos li.actual,.pasos li.hecho{color:var(--iski-text)}
+.pasos__n svg{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;animation:trazo .5s .1s var(--auth-recovery-ease) both}
+@keyframes latido{50%{box-shadow:0 0 0 9px rgba(10,175,160,.08)}}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes trazo{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+@media (max-width:380px){.pasos li{font-size:.7rem}}
+
+/* panel de cada paso */
+.panel{animation:pasoEntra .55s var(--auth-recovery-ease) both}
+@keyframes pasoEntra{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.panel>*{animation:sube .5s var(--auth-recovery-ease) both}
+.panel>*:nth-child(2){animation-delay:.05s}.panel>*:nth-child(3){animation-delay:.1s}.panel>*:nth-child(4){animation-delay:.15s}.panel>*:nth-child(5){animation-delay:.2s}.panel>*:nth-child(6){animation-delay:.25s}
+@keyframes sube{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* insignia animada */
+.insignia{position:relative;width:4.6rem;height:4.6rem;margin:0 auto 1rem;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#E8FBF8,#EFE9FF);color:var(--iski-teal-dark);box-shadow:inset 0 0 0 2px var(--iski-border),0 10px 30px rgba(5,122,111,.14)}
+.insignia::before,.insignia::after{content:"";position:absolute;inset:-.5rem;border-radius:50%;border:2px solid var(--iski-teal);opacity:0;animation:onda 2.8s ease-out infinite}
+.insignia::after{animation-delay:1.4s}
+@keyframes onda{0%{transform:scale(.8);opacity:.5}100%{transform:scale(1.35);opacity:0}}
+.insignia svg{width:2.3rem;height:2.3rem;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.insignia--llave svg{animation:llave 3.2s ease-in-out infinite;transform-origin:50% 50%}
+@keyframes llave{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-14deg)}80%{transform:rotate(12deg)}90%{transform:rotate(-6deg)}}
+.insignia--candado .arco{transform-origin:70% 100%;animation:candado 3.4s ease-in-out infinite}
+@keyframes candado{0%,55%{transform:translateY(-3px) rotate(-12deg)}70%,100%{transform:none}}
+/* sobre animado */
+.sobre{display:block;width:3rem;height:3rem;overflow:visible}
+.sobre .carta{animation:carta 3.4s var(--auth-recovery-ease) infinite}
+.sobre .tapa{transform-origin:50% 28%;animation:tapa 3.4s var(--auth-recovery-ease) infinite}
+@keyframes tapa{0%,12%{transform:scaleY(1)}30%,70%{transform:scaleY(-1)}88%,100%{transform:scaleY(1)}}
+@keyframes carta{0%,12%{transform:translateY(0)}35%,65%{transform:translateY(-6px)}88%,100%{transform:translateY(0)}}
+
+h1.t{margin-bottom:.45rem}
+.lead strong{color:var(--iski-text)}
+
+/* correo confirmado */
+.chip-correo{display:flex;align-items:center;justify-content:center;gap:.5rem;margin:0 auto 1.1rem;padding:.55rem .9rem;width:max-content;max-width:100%;border:2px solid var(--iski-border);border-radius:99px;background:var(--iski-bg);font-weight:800;font-size:.95rem;overflow-wrap:anywhere}
+.chip-correo svg{flex:none;width:1.1rem;height:1.1rem;fill:none;stroke:var(--iski-teal-dark);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vigencia{display:flex;align-items:center;gap:.7rem;margin:0 0 1.1rem;padding:.8rem 1rem;border-radius:16px;background:#E8FBF8;border:2px solid #9BE3DA;color:#05544C;font-size:.95rem;font-weight:700;line-height:1.35}
+.vigencia svg{flex:none;width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.consejos{margin:0 0 1.2rem;padding:0;list-style:none;display:grid;gap:.5rem;color:var(--iski-muted);font-size:.95rem}
+.consejos li{display:flex;gap:.6rem;align-items:flex-start}
+.consejos li::before{content:"";flex:none;width:.5rem;height:.5rem;margin-top:.55rem;border-radius:50%;background:var(--iski-teal)}
+
+/* reenvío con anillo */
+.reenvio{display:flex;align-items:center;justify-content:center;gap:.8rem;margin:0 0 .4rem}
+.anillo{position:relative;flex:none;width:2.8rem;height:2.8rem}
+.anillo svg{width:100%;height:100%;transform:rotate(-90deg)}
+.anillo circle{fill:none;stroke-width:4}
+.anillo .pista{stroke:var(--iski-border)}
+.anillo .prog{stroke:var(--iski-teal);stroke-linecap:round;stroke-dasharray:100;transition:stroke-dashoffset 1s linear}
+.anillo b{position:absolute;inset:0;display:grid;place-items:center;font-size:.72rem;font-weight:900;font-variant-numeric:tabular-nums}
+.btn--sec{background:transparent;color:var(--iski-teal-dark);border:2px solid var(--iski-teal-dark);height:3rem;width:auto;padding:0 1.2rem;box-shadow:none}
+.btn--sec:hover:not(:disabled){background:var(--iski-bg)}
+.btn--sec:disabled{opacity:.5}
+.btn svg.fl{width:1.2rem;height:1.2rem;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--auth-recovery-ease)}
+.btn:hover:not(:disabled) svg.fl{transform:translateX(4px)}
+.btn--primario{position:relative;overflow:hidden}
+.btn--primario::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);transform:translateX(-120%)}
+.btn--primario:hover:not(:disabled)::after{animation:brillo .9s var(--auth-recovery-ease)}
+@keyframes brillo{to{transform:translateX(120%)}}
+.btn--ghost{background:none;border:0;box-shadow:none;height:auto;width:auto;color:var(--iski-teal-dark);font-weight:800;text-decoration:underline;text-underline-offset:3px;padding:.3rem .5rem}
+
+/* campos con ícono */
+.campo__input--ico input{padding-left:3rem!important}
+.campo__ico{position:absolute;left:1rem;top:50%;width:1.3rem;height:1.3rem;transform:translateY(-50%);fill:none;stroke:var(--iski-muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;transition:stroke .2s}
+.campo__input--ico:focus-within .campo__ico{stroke:var(--iski-teal-dark)}
+.campo__ok{position:absolute;right:.9rem;top:50%;width:1.4rem;height:1.4rem;transform:translateY(-50%);border-radius:50%;background:var(--iski-teal);display:grid;place-items:center;animation:pop .4s var(--auth-recovery-ease)}
+.campo__ok svg{width:.9rem;height:.9rem;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.campo__input--ico.con-ok input{padding-right:3rem!important}
+.campo--error .campo__input input,.campo--error>input{animation:none}
+[data-intento=true] .campo--error input{animation:sacudir .4s}
+
+/* medidor de fuerza + reglas */
+.fuerza{margin:.6rem 0 0}
+.fuerza__barras{display:grid;grid-template-columns:repeat(4,1fr);gap:.35rem}
+.fuerza__barras i{height:.45rem;border-radius:99px;background:rgba(0,0,0,.1);transition:background .3s,transform .3s var(--auth-recovery-ease)}
+.fuerza[data-n="1"] i:nth-child(-n+1){background:var(--iski-magenta)}
+.fuerza[data-n="2"] i:nth-child(-n+2){background:#F59E0B}
+.fuerza[data-n="3"] i:nth-child(-n+3){background:#84CC16}
+.fuerza[data-n="4"] i:nth-child(-n+4){background:var(--iski-teal)}
+.fuerza__barras i.on{transform:scaleY(1.35)}
+.fuerza__txt{display:flex;justify-content:space-between;margin:.4rem 0 0;font-size:.85rem;font-weight:800;color:var(--iski-muted)}
+.reglas{display:flex;flex-wrap:wrap;gap:.45rem;margin:.7rem 0 0;padding:0;list-style:none}
+.reglas li{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .7rem .3rem .45rem;border:2px solid var(--iski-border);border-radius:99px;font-size:.85rem;font-weight:800;color:var(--iski-muted);transition:all .3s var(--auth-recovery-ease)}
+.reglas li i{display:grid;place-items:center;width:1.15rem;height:1.15rem;border-radius:50%;background:var(--iski-border);transition:background .3s}
+.reglas li i svg{width:.7rem;height:.7rem;fill:none;stroke:#fff;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.4);transition:all .3s var(--auth-recovery-ease)}
+.reglas li.ok{border-color:var(--iski-teal);background:#E8FBF8;color:#05544C;animation:pop .4s var(--auth-recovery-ease)}
+.reglas li.ok i{background:var(--iski-teal)}
+.reglas li.ok i svg{opacity:1;transform:none}
+.coincide{display:inline-flex;align-items:center;gap:.35rem;margin:.4rem 0 0;font-size:.9rem;font-weight:800;color:var(--iski-teal-dark);animation:sube .3s var(--auth-recovery-ease)}
+
+.vuela{position:absolute;left:calc(50% + 6.3rem);top:1rem;width:2.6rem;pointer-events:none;animation:vuela 4.2s ease-in-out infinite}
+.vuela svg{width:100%;fill:none}
+@keyframes vuela{0%{opacity:0;transform:translate(-3rem,3rem) rotate(-18deg) scale(.6)}20%{opacity:1}60%{transform:translate(1.4rem,-.6rem) rotate(8deg) scale(1)}85%,100%{opacity:0;transform:translate(3.6rem,-2.4rem) rotate(14deg) scale(.9)}}
+@media (max-width:520px){.vuela{left:calc(50% + 4.6rem)}}
+
+.pie--dos{display:flex;justify-content:center;gap:.4rem 1.4rem;flex-wrap:wrap}
+
+/* modo oscuro */
+[data-theme=dark] .insignia{background:linear-gradient(145deg,#12302C,#1D1B3A);color:#5FE0D2}
+[data-theme=dark] .vigencia{background:#0F3430;border-color:#1F6B62;color:#B6F2EA}
+[data-theme=dark] .reglas li.ok{background:#0F3430;color:#B6F2EA}
+[data-theme=dark] .fuerza__barras i{background:rgba(255,255,255,.16)}
+[data-theme=dark] .btn--sec,[data-theme=dark] .btn--ghost{color:#5FE0D2;border-color:#5FE0D2}
+[data-theme=dark] .chip-correo svg{stroke:#5FE0D2}
+[data-theme=dark] .coincide{color:#5FE0D2}
+[data-theme=dark] .pasos li.actual .pasos__n{background:#2FC4B6;border-color:#2FC4B6;color:#06201D}
+
+@media (prefers-reduced-motion:reduce){
+  .b__tarjeta::before,.insignia::before,.insignia::after,.vuela{animation:none!important}
+  .vuela{display:none}
+  .panel,.panel>*{animation:none!important}
+}
+
+
+/* ===== Iski (SVG por capas, basado en la mascota real) · un solo atributo data-estado manda todo ===== */
+.iski-svg{display:block;width:100%;height:auto;overflow:visible}
+.iski-svg .o-feliz,.iski-svg .o-cerrado,.iski-svg .mejillas,.iski-svg .cejas,.iski-svg .b-feliz,.iski-svg .gota,.iski-svg .puntos-p,.iski-svg .confeti{opacity:0;transition:opacity .2s}
+.iski-svg .ojos{transition:opacity .2s}
+.iski-svg .brazo-d{transform-origin:428px 345px;transition:transform .5s cubic-bezier(.34,1.4,.5,1)}
+.iski-svg .cabeza{transform-origin:290px 340px;transition:transform .45s cubic-bezier(.34,1.4,.5,1);animation:respira 4s ease-in-out infinite}
+.iski-svg .i-todo{transition:transform .3s}
+.iski-svg .pupila{transform:translate(var(--px,0px),var(--py,0px));transition:transform .18s ease-out}
+.iski-svg .ceja-i{transform-origin:198px 166px;transition:transform .3s}
+.iski-svg .ceja-d{transform-origin:352px 143px;transition:transform .3s}
+.iski-svg .i-ojo{transition:transform .2s;animation:parpadeo 5s infinite}
+.iski-svg .i-ojo-i{transform-origin:199px 212px}
+.iski-svg .i-ojo-d{transform-origin:351px 187px;animation-delay:.02s}
+@keyframes parpadeo{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+@keyframes respira{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+/* saludo: entra el usuario, Iski mueve la mano */
+[data-estado=saludo] .brazo-d{animation:ola 1.1s ease-in-out .4s infinite}
+@keyframes ola{0%,100%{transform:rotate(6deg)}50%{transform:rotate(-16deg)}}
+
+/* contento: correo válido */
+[data-estado=contento] .ojos{opacity:0}
+[data-estado=contento] .o-feliz,[data-estado=contento] .b-feliz,[data-estado=contento] .mejillas{opacity:1}
+[data-estado=contento] .brazo-d{animation:ola .7s ease-in-out infinite}
+[data-estado=contento] .i-todo{animation:rebote 1.1s ease-in-out infinite}
+@keyframes rebote{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+
+/* pensando: validando datos */
+[data-estado=pensando] .cabeza{transform:rotate(-6deg);animation:none}
+[data-estado=pensando] .pupila{transform:translate(10px,-10px)}
+[data-estado=pensando] .cejas{opacity:1}
+[data-estado=pensando] .ceja-i{transform:translateY(-4px)}
+[data-estado=pensando] .ceja-d{transform:translateY(-18px) rotate(-8deg)}
+[data-estado=pensando] .puntos-p{opacity:1}
+[data-estado=pensando] .puntos-p circle{animation:pulso 1.2s ease-in-out infinite}
+[data-estado=pensando] .puntos-p circle:nth-child(2){animation-delay:.2s}
+[data-estado=pensando] .puntos-p circle:nth-child(3){animation-delay:.4s}
+[data-estado=pensando] .brazo-d{transform:rotate(14deg)}
+@keyframes pulso{0%,100%{opacity:.25}50%{opacity:1}}
+
+/* tapa: escribe la contraseña, cierra los ojos y mira hacia abajo */
+[data-estado=tapa] .ojos{opacity:0}
+[data-estado=tapa] .o-cerrado{opacity:1;animation:cerrar .28s ease-out both}
+[data-estado=tapa] .mejillas{opacity:1}
+.iski-svg .o-cerrado{transform-box:view-box;transform-origin:276px 205px}
+@keyframes cerrar{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
+[data-estado=tapa] .cabeza{transform:rotate(4deg) translateY(8px);animation:none}
+[data-estado=tapa] .brazo-d{transform:rotate(18deg)}
+
+/* error */
+[data-estado=error] .cejas,[data-estado=error] .gota{opacity:1}
+[data-estado=error] .ceja-i{transform:rotate(-16deg)}
+[data-estado=error] .ceja-d{transform:rotate(16deg)}
+[data-estado=error] .gota{animation:gota 1.4s ease-in infinite}
+[data-estado=error] .brazo-d{transform:rotate(12deg)}
+[data-estado=error] .i-todo{animation:sacudir .5s}
+@keyframes sacudir{0%,100%{transform:translateX(0)}20%{transform:translateX(-14px)}40%{transform:translateX(14px)}60%{transform:translateX(-9px)}80%{transform:translateX(9px)}}
+@keyframes gota{0%{transform:translateY(0)}100%{transform:translateY(26px);opacity:0}}
+
+/* celebra: acceso correcto */
+[data-estado=celebra] .ojos{opacity:0}
+[data-estado=celebra] .o-feliz,[data-estado=celebra] .b-feliz,[data-estado=celebra] .mejillas{opacity:1}
+[data-estado=celebra] .brazo-d{animation:viva .36s ease-in-out infinite alternate}
+@keyframes viva{from{transform:rotate(0deg)}to{transform:rotate(-22deg)}}
+[data-estado=celebra] .i-todo{animation:salto2 .7s ease-out infinite}
+@keyframes salto2{0%,100%{transform:translateY(0)}45%{transform:translateY(-34px)}}
+[data-estado=celebra] .confeti{opacity:1}
+.iski-svg .cf{transform-box:fill-box;transform-origin:center;opacity:0}
+[data-estado=celebra] .cf{animation:confeti 1.7s ease-out var(--d) infinite}
+@keyframes confeti{
+  0%{opacity:1;transform:translate(0,0) rotate(0) scale(.4)}
+  55%{opacity:1;transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1)}
+  100%{opacity:0;transform:translate(calc(var(--dx)*1.15),calc(var(--dy) + 200px)) rotate(calc(var(--r)*1.6)) scale(1)}}
+
+/* ===== v7 · animación más viva ===== */
+/* entrada: Iski se asoma desde detrás de la tarjeta con un pequeño rebote */
+.b__iski .iski-svg{animation:asoma .95s cubic-bezier(.3,1.35,.5,1) .15s both}
+@keyframes asoma{0%{transform:translateY(80px) scale(.94);opacity:0}55%{opacity:1}100%{transform:none;opacity:1}}
+/* saludo: tres saludos seguidos y una pausa; la cabeza acompaña */
+[data-estado=saludo] .brazo-d{animation:olaRafaga 3.6s ease-in-out .5s infinite}
+@keyframes olaRafaga{0%{transform:rotate(6deg)}8%{transform:rotate(-16deg)}20%{transform:rotate(4deg)}32%{transform:rotate(-18deg)}44%{transform:rotate(4deg)}56%{transform:rotate(-16deg)}68%,100%{transform:rotate(6deg)}}
+[data-estado=saludo] .cabeza{animation:saludaCab 3.6s ease-in-out .5s infinite}
+@keyframes saludaCab{0%,68%,100%{transform:translateY(0) rotate(0deg)}30%{transform:translateY(-4px) rotate(2.5deg)}50%{transform:translateY(-3px) rotate(1.5deg)}}
+/* contento: saludo rápido y la cabeza rebota con el cuerpo */
+[data-estado=contento] .cabeza{animation:alegre 1.1s ease-in-out infinite}
+@keyframes alegre{0%,100%{transform:rotate(0deg)}25%{transform:rotate(-2.5deg)}75%{transform:rotate(2.5deg)}}
+/* pensando: balanceo lento de la cabeza y mirada que va de un lado a otro */
+[data-estado=pensando] .cabeza{animation:piensa 2.8s ease-in-out infinite}
+@keyframes piensa{0%,100%{transform:rotate(-6deg) translateY(0)}50%{transform:rotate(-3deg) translateY(-3px)}}
+[data-estado=pensando] .pupila{animation:mira 2.8s ease-in-out infinite}
+@keyframes mira{0%,100%{transform:translate(10px,-10px)}50%{transform:translate(-5px,-11px)}}
+/* error: tras la sacudida baja un poco la cabeza */
+[data-estado=error] .cabeza{transform:rotate(-3deg) translateY(7px);animation:none}
+/* celebra: la cabeza se balancea al ritmo del salto */
+[data-estado=celebra] .cabeza{animation:fiesta .36s ease-in-out infinite alternate}
+@keyframes fiesta{from{transform:rotate(-3.5deg)}to{transform:rotate(3.5deg)}}
+
+@media (prefers-reduced-motion:reduce){
+  .iski-svg,.iski-svg *{animation:none!important;transition:none!important}
+  [data-estado=celebra] .confeti{opacity:0}
+}

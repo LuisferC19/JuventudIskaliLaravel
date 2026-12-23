@@ -1,0 +1,87 @@
+/* =====================================================================
+   JUVENTUD ISKALI · CREAR CUENTA · cuenta-comun.css
+   Componentes del formulario de registro (se suman a login-comun.css)
+   ===================================================================== */
+.grupo-l{display:block;margin-bottom:.45rem;font-size:.95rem;font-weight:800}
+.opt{font-weight:600;color:var(--muted)}
+.ayuda{margin:.35rem 0 0;font-size:.88rem;color:var(--muted)}
+
+/* ---- tarjetas de rol ---- */
+.rol-cards{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.rol-card{display:flex;flex-direction:column;gap:.45rem;padding:1.2rem 1.1rem;border:2px solid var(--border);border-radius:20px;background:var(--card);text-align:left;transition:transform .2s var(--ease),border-color .2s,box-shadow .2s}
+.rol-card:hover{transform:translateY(-3px);border-color:var(--teal);box-shadow:var(--sombra)}
+.rol-card svg{width:2.3rem;height:2.3rem;fill:none;stroke:var(--teal-dark);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rol-card b{font-size:1.1rem;font-weight:900;line-height:1.2}
+.rol-card span{color:var(--muted);font-size:.93rem;line-height:1.4}
+[data-theme=dark] .rol-card svg{stroke:#5FE0D2}
+@media (max-width:480px){.rol-cards{grid-template-columns:1fr}}
+
+/* ---- pasos ---- */
+.stepper{display:flex;gap:.4rem;margin:0 0 1.4rem;padding:0;list-style:none}
+.stepper li{position:relative;flex:1;display:flex;align-items:center;gap:.5rem;font-size:.88rem;font-weight:800;color:var(--muted)}
+.stepper li:last-child{flex:0 0 auto}
+.stepper__n{flex:none;display:grid;place-items:center;width:1.8rem;height:1.8rem;border:2px solid var(--border);border-radius:50%;background:var(--card);font-size:.85rem;transition:background .2s,border-color .2s,color .2s}
+.stepper li.activo{color:var(--texto)}
+.stepper li.activo .stepper__n{border-color:var(--teal-dark);background:var(--teal-dark);color:#fff}
+.stepper li.listo .stepper__n{border-color:var(--teal-dark);color:var(--teal-dark)}
+.stepper li:not(:last-child)::after{content:"";flex:1;height:2px;margin-left:.2rem;background:var(--border)}
+.stepper li.listo:not(:last-child)::after{background:var(--teal-dark)}
+@media (max-width:520px){.stepper__t{display:none}.stepper li.activo .stepper__t{display:inline}}
+
+/* ---- opciones tipo tarjeta ---- */
+.opciones{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.6rem}
+.op{position:relative}
+.op input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.op span{display:block;height:100%;padding:.75rem .85rem;border:2px solid var(--border);border-radius:14px;background:var(--card);font-weight:800;line-height:1.25;transition:border-color .15s,background .15s,transform .15s}
+.op:hover span{border-color:var(--teal)}
+.op small{display:block;margin-top:.15rem;font-size:.85rem;font-weight:600;color:var(--muted)}
+.op input:checked+span{border-color:var(--teal-dark);background:#E8FBF8}
+.op input:focus-visible+span{outline:3px solid var(--lila);outline-offset:2px}
+.opciones--error .op span{border-color:var(--magenta)}
+[data-theme=dark] .op input:checked+span{background:#0F3430}
+
+/* ---- bloques varios ---- */
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+@media (max-width:420px){.dos{grid-template-columns:1fr}}
+.tutor{margin:0 0 1.1rem;padding:1rem 1rem .1rem;border-radius:16px;background:var(--lavanda)}
+.tutor p{font-size:.95rem;font-weight:700;color:var(--muted)}
+.nota{display:flex;gap:.6rem;margin:0 0 1.1rem;padding:.8rem 1rem;border-radius:14px;background:var(--lavanda);font-size:.93rem;color:var(--muted)}
+.nota svg{flex:none;width:1.3rem;height:1.3rem;margin-top:.1rem;fill:none;stroke:var(--teal-dark);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[data-theme=dark] .nota svg{stroke:#5FE0D2}
+.reglas{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0 0;padding:0;list-style:none}
+.reglas li{padding:.2rem .65rem;border-radius:99px;background:var(--lavanda);color:var(--muted);font-size:.85rem;font-weight:700}
+.reglas li.ok{background:#E8FBF8;color:#05544C}
+[data-theme=dark] .reglas li.ok{background:#0F3430;color:#B6F2EA}
+.campo>label.check,.check{display:flex;gap:.6rem;align-items:flex-start;margin:0 0 .3rem;font-size:.95rem;font-weight:600}
+.check input{flex:none;width:1.3rem;height:1.3rem;margin-top:.1rem;accent-color:var(--teal-dark)}
+.acciones{display:grid;grid-template-columns:1fr 2fr;gap:.7rem;margin-top:1.2rem}
+.acciones--uno{grid-template-columns:1fr}
+.volver{display:inline-flex;margin:0 0 1rem}
+.hecho{padding:1.2rem 1.2rem 1.4rem;border-radius:20px;background:#E8FBF8;text-align:center}
+[data-theme=dark] .hecho{background:#0F3430}
+.hecho h2{margin:0 0 .4rem;font-size:1.5rem;font-weight:900}
+.hecho img{width:7rem;margin:0 auto .5rem;animation:salto .8s ease-out 2}
+
+/* ---- pestañas con indicador ---- */
+.tabs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin:1.2rem 0 1.6rem;padding:.3rem;border-radius:999px;background:var(--lavanda)}
+.tabs button{position:relative;z-index:1;height:2.9rem;border:0;border-radius:999px;background:none;font-weight:900;color:var(--muted);transition:color .2s}
+.tabs button[aria-selected=true]{color:var(--texto)}
+.tabs__ind{position:absolute;top:.3rem;bottom:.3rem;left:.3rem;width:calc(50% - .3rem);border-radius:999px;background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.14);transition:transform .3s var(--ease)}
+
+/* =====================================================================
+   v2 · animaciones tomadas del login (B)
+   ===================================================================== */
+/* cada paso entra deslizando un poco; el indicador y las reglas "saltan" al cumplirse */
+.panel-paso{animation:pasoEntra .35s var(--ease)}
+@keyframes pasoEntra{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
+.stepper li.listo .stepper__n{animation:pop .4s var(--ease)}
+.reglas li.ok{animation:pop .35s var(--ease)}
+/* al intentar continuar con errores, los campos marcados se sacuden una vez */
+[data-intento=true] .campo--error input,[data-intento=true] .opciones--error{animation:sacudir .4s}
+/* éxito: la tarjeta entra con rebote mientras Iski celebra arriba */
+.hecho{animation:hechoEntra .55s cubic-bezier(.3,1.35,.5,1)}
+@keyframes hechoEntra{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .panel-paso,.stepper li.listo .stepper__n,.reglas li.ok,.hecho,[data-intento=true] .campo--error input,[data-intento=true] .opciones--error{animation:none!important}
+}

@@ -32,6 +32,11 @@ use App\Services\CmsService;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', LandingController::class)->name('landing');
+Route::get('/ui', function () {
+    abort_unless(app()->environment('local') || config('app.debug'), 404);
+    return view('ui.galeria');
+})->name('ui.gallery');
+
 Route::get('/aviso-de-privacidad', function (CmsService $cms) {
     return view('landing.privacidad', [
         'texto' => $cms->ajuste('aviso_privacidad', ''),
@@ -40,7 +45,9 @@ Route::get('/aviso-de-privacidad', function (CmsService $cms) {
 })->name('aviso.privacidad');
 
 Route::get('/login', [AuthController::class, 'index'])->name('login');
-Route::post('/login', [AuthController::class, 'authenticate'])->name('login.authenticate');
+Route::post('/login', [AuthController::class, 'authenticate'])
+    ->middleware('throttle:20,1')
+    ->name('login.authenticate');
 Route::get('/registro', [AuthController::class, 'registro'])->name('registro');
 Route::post('/registro', [AuthController::class, 'crearCuenta'])->name('registro.store');
 Route::get('/recuperar-password', [AuthController::class, 'recuperarPassword'])->name('recuperar_password');

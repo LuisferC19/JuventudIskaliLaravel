@@ -60,6 +60,9 @@ class CmsService
         if (! is_array($tamano) || ! isset($tamano[2])) {
             throw new RuntimeException('El archivo no contiene una imagen válida.');
         }
+        if (($tamano[0] * $tamano[1]) > 20_000_000) {
+            throw new RuntimeException('La imagen supera los 20 megapíxeles. Usa una fotografía de menor resolución.');
+        }
         $tipos = [IMAGETYPE_JPEG => ['jpeg','jpg'], IMAGETYPE_PNG => ['png','png'], IMAGETYPE_WEBP => ['webp','webp']];
         if (! isset($tipos[$tamano[2]]) || ! extension_loaded('gd')) {
             throw new RuntimeException('Solo se permiten imágenes JPEG, PNG o WebP reales.');

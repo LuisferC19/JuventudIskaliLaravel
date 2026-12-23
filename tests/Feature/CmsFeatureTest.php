@@ -14,6 +14,8 @@ use App\Models\CmsHito;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Validator;
 use App\Http\Requests\Cms\BannerRequest;
+use App\Http\Requests\Cms\AjustesRequest;
+use App\Http\Requests\Cms\EjeRequest;
 use App\Models\CmsAjuste;
 use App\Services\LandingService;
 use Tests\TestCase;
@@ -111,5 +113,70 @@ class CmsFeatureTest extends TestCase
 
         $this->assertTrue($validator->fails());
         $this->assertArrayHasKey('imagen', $validator->errors()->toArray());
+    }
+
+    public function test_whatsapp_se_normaliza_antes_de_validar(): void
+    {
+        $request = AjustesRequest::create('/cms/ajustes', 'PUT', [
+            'seccion' => 'contacto',
+            'contacto_whatsapp' => '+52 (222) 123-4567',
+        ]);
+
+        $request->setContainer(app());
+        $request->setRedirector(app('redirect'));
+        $prepare = new \ReflectionMethod($request, 'prepareForValidation');
+        $prepare->setAccessible(true);
+        $prepare->invoke($request);
+
+        $this->assertSame('522221234567', $request->input('contacto_whatsapp'));
+        $validator = Validator::make($request->all(), $request->rules());
+        $this->assertFalse($validator->fails());
+    }
+
+    public function test_campo_invalido_de_ajustes_no_valida_otra_seccion(): void
+    {
+        $valido = AjustesRequest::create('/cms/ajustes', 'PUT', [
+            'seccion' => 'titulos',
+            'hero_titulo' => 'Título válido',
+            'titulo_nosotros' => 'Nosotros',
+        ]);
+        $valido->setContainer(app());
+        $valido->setRedirector(app('redirect'));
+        $this->invokePrepareForValidation($valido);
+
+        $this->assertFalse(Validator::make($valido->all(), $valido->rules())->fails());
+
+        $invalido = AjustesRequest::create('/cms/ajustes', 'PUT', [
+            'seccion' => 'contacto',
+            'contacto_whatsapp' => '+52 222',
+        ]);
+        $invalido->setContainer(app());
+        $invalido->setRedirector(app('redirect'));
+        $this->invokePrepareForValidation($invalido);
+
+        $validator = Validator::make($invalido->all(), $invalido->rules(), $invalido->messages());
+        $this->assertTrue($validator->fails());
+        $this->assertStringContainsString('10 y 13 dígitos', $validator->errors()->first('contacto_whatsapp'));
+    }
+
+    public function test_eje_rechaza_archivo_que_no_es_imagen(): void
+    {
+        $request = EjeRequest::create('/cms/ejes/1', 'PUT', [
+            'nombre' => 'Equidad',
+            'descripcion' => 'Descripción',
+            'imagen' => UploadedFile::fake()->create('texto.txt', 10, 'text/plain'),
+        ]);
+
+        $validator = Validator::make($request->all(), (new EjeRequest)->rules(), (new EjeRequest)->messages());
+
+        $this->assertTrue($validator->fails());
+        $this->assertArrayHasKey('imagen', $validator->errors()->toArray());
+    }
+
+    private function invokePrepareForValidation(AjustesRequest $request): void
+    {
+        $prepare = new \ReflectionMethod($request, 'prepareForValidation');
+        $prepare->setAccessible(true);
+        $prepare->invoke($request);
     }
 }

@@ -30,4 +30,14 @@ class PublicacionRequest extends FormRequest
             ],
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+            'imagen.image' => 'La imagen debe ser un archivo de imagen válido.',
+            'imagen.mimes' => 'La imagen debe tener formato JPG, PNG o WebP.',
+            'imagen.max' => 'La imagen no puede superar los 4 MB.',
+            'imagen.uploaded' => 'No se pudo subir la imagen. Revisa que pese menos de 4 MB y que el servidor permita archivos de ese tamaño.',
+        ];
+    }
 }

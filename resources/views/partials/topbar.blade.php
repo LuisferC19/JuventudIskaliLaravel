@@ -8,6 +8,9 @@
   @endunless
   <div class="topbar-title">@yield('page-title', 'Juventud Iskali')</div>
   <div class="topbar-actions">
+    @unless (request()->routeIs('portal.*', 'donador.portal'))
+      <x-ui.theme-toggle />
+    @endunless
     <a class="topbar-button" href="{{ auth()->user()->esRol('donador') ? route('donador.portal') : route('dashboard') }}" aria-label="Inicio">
       <img src="{{ asset('iconos/Dashboard.png') }}" width="16" height="16" alt="" style="width:16px;height:16px;">
       Inicio

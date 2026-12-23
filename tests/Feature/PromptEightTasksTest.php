@@ -145,6 +145,7 @@ class PromptEightTasksTest extends TestCase
     public function test_recovery_mails_active_accounts_only_and_uses_the_same_neutral_message(): void
     {
         Mail::fake();
+        Carbon::setTestNow('2026-12-22 18:00:00');
         $this->crearUsuario(10, 2, 'activa@example.test', 'ACTIVO');
         $this->crearUsuario(11, 2, 'inactiva@example.test', 'INACTIVO');
         DB::table('recuperacion_contrasena')->insert([
@@ -174,6 +175,10 @@ class PromptEightTasksTest extends TestCase
         $this->assertDatabaseHas('recuperacion_contrasena', ['token' => 'token-anterior', 'usado' => true]);
         $this->assertSame(1, DB::table('recuperacion_contrasena')->where('id_usuario', 10)->where('usado', false)->count());
         $this->assertSame(0, DB::table('recuperacion_contrasena')->where('id_usuario', 11)->count());
+        $this->assertSame(
+            now()->addMinutes(60)->toDateTimeString(),
+            DB::table('recuperacion_contrasena')->where('id_usuario', 10)->value('fecha_expiracion')
+        );
         Mail::assertSent(RecuperacionPasswordMail::class, fn (RecuperacionPasswordMail $mail): bool => $mail->hasTo('activa@example.test')
             && str_contains($mail->render(), route('recuperar_password.reset', $mail->token)));
         Mail::assertSentCount(1);

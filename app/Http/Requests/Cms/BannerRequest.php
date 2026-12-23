@@ -31,6 +31,7 @@ class BannerRequest extends FormRequest
                 if ($v !== '' && !str_starts_with($v,'#') && !str_starts_with($v,'/') && !str_starts_with($v,'https://')) $f('La URL del botón solo puede empezar con #, / o https://.');
             }],
             'activo' => ['sometimes','boolean'],
+            'quitar_imagen' => ['sometimes','boolean'],
             'visible_desde' => ['nullable','date'],
             'visible_hasta' => ['nullable','date','after_or_equal:visible_desde'],
         ];
@@ -42,6 +43,7 @@ class BannerRequest extends FormRequest
             'imagen.mimes' => 'La imagen debe tener formato JPG, PNG o WebP.',
             'imagen.max' => 'La imagen no puede superar los 4 MB.',
             'imagen.dimensions' => 'La imagen debe tener al menos 600 píxeles de ancho.',
+            'imagen.uploaded' => 'No se pudo subir la imagen. Revisa que pese menos de 4 MB y que el servidor permita archivos de ese tamaño.',
             'alt.required_with' => 'El texto alternativo es obligatorio cuando se elige una imagen.',
         ];
     }

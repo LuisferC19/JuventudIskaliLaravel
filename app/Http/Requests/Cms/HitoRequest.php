@@ -29,6 +29,7 @@ class HitoRequest extends FormRequest
             'imagen' => ['nullable','image','mimes:jpg,jpeg,png,webp','max:4096'],
             'alt' => ['nullable','string','max:150','required_with:imagen'],
             'activo' => ['sometimes','boolean'],
+            'quitar_imagen' => ['sometimes','boolean'],
         ];
     }
 
@@ -39,6 +40,7 @@ class HitoRequest extends FormRequest
             'imagen.image' => 'La imagen debe ser un archivo de imagen válido.',
             'imagen.mimes' => 'La imagen debe tener formato JPG, PNG o WebP.',
             'imagen.max' => 'La imagen no puede superar los 4 MB.',
+            'imagen.uploaded' => 'No se pudo subir la imagen. Revisa que pese menos de 4 MB y que el servidor permita archivos de ese tamaño.',
             'alt.required_with' => 'El texto alternativo es obligatorio cuando hay una imagen.',
         ];
     }
