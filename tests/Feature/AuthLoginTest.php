@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Usuario;
+use App\Services\CmsService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
@@ -58,6 +59,12 @@ class AuthLoginTest extends TestCase
             $table->unsignedInteger('id_rol');
             $table->unsignedInteger('id_permiso');
         });
+        Schema::create('cms_ajustes', function ($table): void {
+            $table->string('clave', 60)->primary();
+            $table->text('valor')->nullable();
+            $table->string('grupo', 30);
+            $table->timestamp('updated_at')->nullable();
+        });
     }
 
     public function test_login_accepts_bcrypt_hashes_with_the_2b_prefix(): void
@@ -79,9 +86,20 @@ class AuthLoginTest extends TestCase
         $this->assertSame(0, $usuario->fresh()->intentos_fallidos);
     }
 
+    public function test_login_support_is_hidden_when_cms_contact_is_empty(): void
+    {
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertDontSeeText('¿Necesitas ayuda para ingresar?');
+    }
+
     public function test_failed_login_records_attempt_and_access_history(): void
     {
         $usuario = $this->crearUsuario(password_hash('correct-password', PASSWORD_BCRYPT));
+        app(CmsService::class)->guardarAjustes([
+            'contacto_correo' => 'coordinacion@example.test',
+            'contacto_whatsapp' => '2221234567',
+        ]);
 
         $this->from(route('login'))
             ->post(route('login.authenticate'), [
@@ -111,6 +129,11 @@ class AuthLoginTest extends TestCase
 
     public function test_unknown_login_is_rate_limited_and_shows_support_after_five_attempts(): void
     {
+        app(CmsService::class)->guardarAjustes([
+            'contacto_correo' => 'coordinacion@example.test',
+            'contacto_whatsapp' => '2221234567',
+        ]);
+
         for ($intento = 0; $intento < 5; $intento++) {
             $this->from(route('login'))
                 ->post(route('login.authenticate'), [
@@ -125,8 +148,8 @@ class AuthLoginTest extends TestCase
             ->assertSeeText('Acceso pausado por seguridad')
             ->assertSeeText('Intentos agotados')
             ->assertSeeText('¿Necesitas ayuda para ingresar? Contacta a Coordinación')
-            ->assertSeeText('Fernandocort7@gmail.com')
-            ->assertSeeText('2481602590');
+            ->assertSeeText('coordinacion@example.test')
+            ->assertSeeText('2221234567');
 
         $this->from(route('login'))
             ->post(route('login.authenticate'), [
@@ -180,6 +203,10 @@ class AuthLoginTest extends TestCase
     public function test_fifth_incorrect_password_blocks_account_and_correct_password_gets_neutral_message(): void
     {
         $usuario = $this->crearUsuario(password_hash('correct-password', PASSWORD_BCRYPT));
+        app(CmsService::class)->guardarAjustes([
+            'contacto_correo' => 'coordinacion@example.test',
+            'contacto_whatsapp' => '2221234567',
+        ]);
 
         for ($intento = 0; $intento < 5; $intento++) {
             $this->post(route('login.authenticate'), [
@@ -208,8 +235,8 @@ class AuthLoginTest extends TestCase
             ->assertOk()
             ->assertSeeText('Cuenta bloqueada')
             ->assertSeeText('¿Necesitas ayuda para ingresar? Contacta a Coordinación')
-            ->assertSeeText('Fernandocort7@gmail.com')
-            ->assertSeeText('2481602590');
+            ->assertSeeText('coordinacion@example.test')
+            ->assertSeeText('2221234567');
 
         $this->assertGuest();
         $this->assertSame(5, $usuario->fresh()->intentos_fallidos);

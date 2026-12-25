@@ -51,6 +51,36 @@ class PublicAccountFlowTest extends TestCase
             $table->date('fecha_ingreso')->nullable();
             $table->dateTime('created_at')->nullable();
         });
+        Schema::create('donadores', function ($table): void {
+            $table->increments('id_donador');
+            $table->unsignedInteger('id_usuario')->nullable()->unique();
+            $table->unsignedInteger('id_nivel')->nullable();
+            $table->string('tipo_donante');
+            $table->integer('puntos_acumulados')->default(0);
+            $table->string('email', 150)->nullable()->unique();
+            $table->string('telefono', 20)->nullable();
+            $table->boolean('activo')->default(false);
+            $table->dateTime('created_at')->nullable();
+        });
+        Schema::create('donadores_fisicos', function ($table): void {
+            $table->unsignedInteger('id_donador')->primary();
+            $table->string('nombre');
+            $table->string('apellido');
+            $table->string('curp', 18)->nullable()->unique();
+            $table->date('fecha_nacimiento')->nullable();
+        });
+        Schema::create('donadores_morales', function ($table): void {
+            $table->unsignedInteger('id_donador')->primary();
+            $table->string('razon_social');
+            $table->string('rfc', 13)->nullable()->unique();
+            $table->string('representante_legal', 150)->nullable();
+            $table->string('giro_comercial', 150)->nullable();
+        });
+        Schema::create('donadores_grupos', function ($table): void {
+            $table->unsignedInteger('id_donador')->primary();
+            $table->string('nombre_grupo');
+            $table->string('representante', 150)->nullable();
+        });
         Schema::create('recuperacion_contrasena', function ($table): void {
             $table->increments('id_recuperacion');
             $table->unsignedInteger('id_usuario');
@@ -89,8 +119,117 @@ class PublicAccountFlowTest extends TestCase
             ['id_rol' => 1, 'nombre' => 'Superadministrador', 'slug' => 'superadmin'],
             ['id_rol' => 2, 'nombre' => 'Directiva', 'slug' => 'directiva'],
             ['id_rol' => 3, 'nombre' => 'Voluntario / Practicante', 'slug' => 'voluntario'],
+            ['id_rol' => 4, 'nombre' => 'Donador', 'slug' => 'donador'],
         ]);
         Route::post('/__test/usuarios/{usuario}/aprobar', [UsuarioController::class, 'aprobar']);
+    }
+
+    public function test_registration_page_shows_both_paths_and_donor_path(): void
+    {
+        $this->get(route('registro'))
+            ->assertOk()
+            ->assertSeeText('Quiero ser voluntaria/o')
+            ->assertSeeText('Quiero donar');
+
+        $this->get(route('registro', ['rol' => 'donador']))
+            ->assertOk()
+            ->assertSeeText('Registro de donador')
+            ->assertSeeText('Persona física');
+    }
+
+    public function test_registration_creates_a_pending_physical_donor_account(): void
+    {
+        DB::table('usuarios')->insert([
+            'id_usuario' => 1,
+            'id_rol' => 2,
+            'nombre' => 'Directiva',
+            'apellido' => 'Iskali',
+            'email' => 'directiva@example.test',
+            'contrasena_hash' => Hash::make('Password1'),
+            'estatus' => 'ACTIVO',
+        ]);
+
+        $this->post(route('registro.store'), [
+            'rol' => 'donador',
+            'tipo_persona' => 'fisica',
+            'nombre' => 'María',
+            'apellido' => 'López',
+            'curp' => 'LOPM900101MDFPNR01',
+            'fecha_nacimiento' => '1990-01-01',
+            'email' => 'maria@example.test',
+            'telefono' => '2221234567',
+            'password' => 'Password1',
+            'password_confirm' => 'Password1',
+        ])->assertRedirect(route('registro'))->assertSessionHas('success');
+
+        $usuario = DB::table('usuarios')->where('email', 'maria@example.test')->first();
+        $this->assertNotNull($usuario);
+        $this->assertSame('PENDIENTE', $usuario->estatus);
+        $this->assertSame(4, $usuario->id_rol);
+        $this->assertDatabaseHas('donadores', [
+            'id_usuario' => $usuario->id_usuario,
+            'tipo_donante' => 'persona',
+            'activo' => 0,
+        ]);
+        $this->assertDatabaseHas('donadores_fisicos', [
+            'nombre' => 'María',
+            'apellido' => 'López',
+            'curp' => 'LOPM900101MDFPNR01',
+        ]);
+
+        $this->post("/__test/usuarios/{$usuario->id_usuario}/aprobar");
+        $this->assertDatabaseHas('usuarios', ['id_usuario' => $usuario->id_usuario, 'estatus' => 'ACTIVO']);
+        $this->assertDatabaseHas('donadores', ['id_usuario' => $usuario->id_usuario, 'activo' => 1]);
+    }
+
+    public function test_registration_creates_moral_and_group_donor_subtypes(): void
+    {
+        $this->post(route('registro.store'), [
+            'rol' => 'donador',
+            'tipo_persona' => 'moral',
+            'razon_social' => 'Fundación Ejemplo',
+            'rfc' => 'FEJ920101ABC',
+            'representante_legal' => 'Ana Ruiz',
+            'giro_comercial' => 'Educación',
+            'email' => 'moral@example.test',
+            'telefono' => '2221234567',
+            'password' => 'Password1',
+            'password_confirm' => 'Password1',
+        ])->assertSessionHas('success');
+        $this->assertDatabaseHas('donadores_morales', ['razon_social' => 'Fundación Ejemplo', 'rfc' => 'FEJ920101ABC']);
+
+        $this->post(route('registro.store'), [
+            'rol' => 'donador',
+            'tipo_persona' => 'grupo',
+            'nombre_grupo' => 'Vecinos Unidos',
+            'representante' => 'Luis Pérez',
+            'email' => 'grupo@example.test',
+            'telefono' => '2221234567',
+            'password' => 'Password1',
+            'password_confirm' => 'Password1',
+        ])->assertSessionHas('success');
+        $this->assertDatabaseHas('donadores_grupos', ['nombre_grupo' => 'Vecinos Unidos', 'representante' => 'Luis Pérez']);
+    }
+
+    public function test_registration_rejects_invalid_donor_and_duplicate_email(): void
+    {
+        DB::table('usuarios')->insert([
+            'id_usuario' => 1,
+            'id_rol' => 4,
+            'nombre' => 'Existente',
+            'apellido' => 'Usuario',
+            'email' => 'existente@example.test',
+            'contrasena_hash' => Hash::make('Password1'),
+            'estatus' => 'ACTIVO',
+        ]);
+
+        $this->post(route('registro.store'), [
+            'rol' => 'donador',
+            'tipo_persona' => 'anonimo',
+            'email' => 'existente@example.test',
+            'password' => 'Password1',
+            'password_confirm' => 'Password1',
+        ])->assertSessionHasErrors(['tipo_persona', 'email']);
     }
 
     public function test_registration_creates_a_pending_volunteer_account(): void

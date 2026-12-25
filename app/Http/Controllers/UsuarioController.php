@@ -6,6 +6,7 @@ use App\Http\Requests\UsuarioRequest;
 use App\Models\Rol;
 use App\Models\Usuario;
 use App\Models\Voluntario;
+use App\Models\Donador;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -128,6 +129,7 @@ class UsuarioController extends Controller
                 if ($this->tieneDatosCriticos($idUsuario)) {
                     $usuario->update(['estatus' => Usuario::ESTATUS_INACTIVO]);
                     DB::table('voluntarios')->where('id_usuario', $idUsuario)->update(['activo' => false]);
+                    DB::table('donadores')->where('id_usuario', $idUsuario)->update(['activo' => false]);
 
                     return true;
                 }
@@ -195,6 +197,11 @@ class UsuarioController extends Controller
                 ]);
             } elseif ($registro->esRol('voluntario')) {
                 $this->provisionarPerfilVoluntario($registro, (int) $registro->id_rol);
+            }
+
+            $perfilDonador = Donador::query()->where('id_usuario', $registro->id_usuario)->first();
+            if ($perfilDonador) {
+                $perfilDonador->update(['activo' => true]);
             }
         });
 

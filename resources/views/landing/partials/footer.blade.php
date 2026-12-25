@@ -6,7 +6,7 @@
       <li><a href="{{ route('login') }}">Iniciar sesión</a></li>
       <li><a href="{{ route('registro', ['tipo'=>'voluntario']) }}">Crear cuenta de voluntario</a></li>
       @if(config('iskali.landing.registro_donador_activo'))
-        <li><a href="{{ route('registro', ['tipo'=>'donador']) }}">Crear cuenta de donador</a></li>
+        <li><a href="{{ route('registro', ['rol'=>'donador']) }}">Crear cuenta de donador</a></li>
       @endif
     </ul></div>
     <div><h4>Contacto</h4><ul>

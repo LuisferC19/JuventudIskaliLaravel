@@ -1,263 +1,216 @@
-# Auditoría del proyecto Juventud Iskali (Laravel 12)
+# Auditoría 2 · Login, Crear cuenta, Recuperar contraseña y stack (Tailwind / Alpine)
 
-Fecha: 18 de diciembre de 2026
-Base: `JuventudIskali-ligero.zip` (872 archivos, sin `vendor`, `node_modules` ni `.env`) y el repositorio `LuisferC19/JuventudIskaliLaravel`.
-
-## Cómo se hizo y qué no se pudo verificar
-
-- Leí rutas, controladores, requests, servicios, modelos, vistas Blade, CSS y JS de los módulos que mencionaste. Ejecuté `php -l` sobre los 296 archivos PHP del proyecto.
-- **No pude ejecutar la aplicación ni las pruebas** (no hay `vendor`, `.env` ni base de datos en el zip). Todo lo marcado como **Confirmado** sale de leer el código o de `php -l`. Lo marcado como **Probable** o **Verificar** depende de tu entorno (php.ini, `.env`, servidor) y trae el comando para comprobarlo.
-- No pude leer tus chats compartidos de claude.ai (el enlace solo devuelve la página vacía de la app), así que los prompts del final usan un formato estándar. Si me pegas el texto de uno de tus prompts anteriores, lo adapto a tu estilo.
+Repositorio revisado: `LuisferC19/JuventudIskaliLaravel`, rama `master`, commit `e5b49a5` (22-dic-2026, "Mejoras de diseño de landing, login, crear cuenta y recuperar contraseña").
+Método: lectura estática del código (vistas, CSS, JS, controlador, rutas, tests, `package.json`, `vite.config.js`) comparada contra las maquetas `login-b-iski-v8/`, `crear-cuenta-v2/` y `recuperar-v1/`.
+No pude ejecutar `composer`, `php artisan test` ni `vite build` aquí (la red de esta sesión bloquea packagist y el mirror de npm), así que lo de abajo es lo que se ve en el código, no resultados de pruebas.
 
 ---
 
-## Verificación contra el repositorio de GitHub
+## Resumen
 
-Cloné `LuisferC19/JuventudIskaliLaravel` (último commit `cccaf79`, 18-dic-2026, "Mejoras de diseño de modulos y implementacions de modulo sitio web") y lo comparé con el zip ignorando los saltos de línea de Windows:
-
-- **El código es idéntico al del zip.** Lo único distinto es `database/iskali_bd_completa.sql`, que está en el repositorio y no en el zip.
-- **El error de `EjeRequest.php` está en ese commit**: `php -l` falla igual en el repositorio, así que cualquier despliegue desde GitHub tiene la pestaña Ejes rota.
-- **"Historial de accesos" tampoco existe en el repositorio**: `sidebar.blade.php` no lo menciona y no hay ruta ni permiso. Esto refuerza que lo que ves viene de vistas compiladas viejas o de un despliegue anterior.
-- `public/storage` y `public/build` están en `.gitignore`: no vienen del repositorio, así que en un servidor nuevo hay que ejecutar `php artisan storage:link` y `npm run build`.
-- **Revisión pendiente de privacidad:** el repositorio es público e incluye `database/iskali_bd_completa.sql` (60 sentencias `INSERT`). Contiene 12 usuarios con correos `@iskali.test` y sus hashes bcrypt, además de tablas de beneficiarios y donadores con 8 cadenas con formato de CURP. Los correos parecen de prueba, pero confirma que **ningún dato es real** (personas, CURP, RFC, teléfonos). Si alguno lo es, quítalo del repositorio y de su historial, y considera cambiar las contraseñas de esas cuentas.
-
----
-
-## 1. Resumen ejecutivo
-
-| # | Hallazgo | Gravedad | Estado |
-|---|----------|----------|--------|
-| 1 | `EjeRequest.php` tiene un error de sintaxis (la función `messages()` quedó dentro de `rules()`). Guardar un eje da error 500 | Crítica | **Confirmado** |
-| 2 | El formulario de "Textos y contacto" es todo-o-nada y casi no muestra errores: si falla un campo (por ejemplo el WhatsApp con espacios), se pierden también los títulos y no se ve ningún mensaje | Alta | **Confirmado** |
-| 3 | Las imágenes subidas pueden fallar sin mensaje claro: límite de `upload_max_filesize` (2 MB por defecto en PHP) frente al límite de 4 MB del sistema, y fotos de muchos megapíxeles que agotan la memoria de GD | Alta | **Probable** |
-| 4 | `public/storage` en el zip es una carpeta real con una imagen copiada, no un enlace simbólico | Media | **Verificar** |
-| 5 | La landing se guarda en caché 10 minutos con una versión en `Cache`; si tu `.env` no define `CACHE_STORE`, el valor por defecto es `database` (necesita tabla `cache`) | Media | **Verificar** |
-| 6 | "Historial de accesos" **no existe** en el menú, rutas ni permisos de este código | Info | **Confirmado** |
-| 7 | 509 estilos en línea, 4 patrones distintos de formulario, `ModulosAdmi.css` con 4,911 líneas y selectores redefinidos 3–4 veces, 3 familias tipográficas por zona | Media | **Confirmado** |
-| 8 | Login: JS de la mascota falla en cada carga (la mascota está comentada), datos personales fijos en el código, sin límite por IP en la ruta, contraseñas en texto plano aceptadas | Media/Alta | **Confirmado** |
-
----
-
-## 2. Módulo Sitio web (CMS)
-
-### 2.1 Por qué no cambian títulos e imágenes
-
-**H1. Confirmado: `app/Http/Requests/Cms/EjeRequest.php` no compila.**
-`php -l` responde `unexpected token "public" in EjeRequest.php on line 37`. La función `public function messages()` está dentro del `foreach` que está dentro del closure de `rules()`. Resultado: la pestaña **Ejes** (nombre, descripción, proyectos, imagen de cada eje) devuelve error 500 al guardar. Es el único archivo PHP del proyecto con error de sintaxis.
-
-Corrección: sacar `messages()` de `rules()` y dejarlo como método de la clase (el archivo corregido va en el Prompt 1).
-
-**H2. Confirmado: el formulario "Textos y contacto" falla en silencio.**
-En `resources/views/cms/ajustes.blade.php`:
-- Solo `sitio_titulo`, `hero_titulo` y los 8 títulos de sección (`titulo_*`) tienen `@error`. **Ningún** campo de contacto, redes, descripción, portada, nosotros ni aviso de privacidad muestra su error, y la vista no incluye `cms/_errores.blade.php`.
-- Todos los campos viajan en un solo `<form>` y `AjustesRequest` valida todo junto. Si un solo campo es inválido (WhatsApp con `+52` o espacios, que debe cumplir `^[0-9]{10,13}$`; una red social que no sea `https://facebook.com…`; un H1 con más de 40 caracteres por línea), **no se guarda nada**, incluidos los títulos que sí estaban bien.
-- Los campos de contacto leen `$ajustes[...]` y no `old(...)`, así que lo escrito se pierde al volver.
-- Los títulos aparecen **vacíos** en el formulario si nunca se guardaron, mientras la página pública muestra el texto por defecto. Parece que "no se guardó" o "no refleja".
-
-Efecto para ti: editas un título, el WhatsApp tiene un formato que no pasa, se recarga la página sin ningún aviso y el título sigue igual.
-
-**H3. Probable: la subida de imágenes falla por límites del servidor.**
-- El sistema acepta 4 MB (`max:4096`), pero PHP trae `upload_max_filesize=2M` por defecto. Un archivo de 2–4 MB llega vacío y Laravel responde "The imagen failed to upload" sin que ninguna request tenga un mensaje en español para `imagen.uploaded`.
-- `CmsService::guardarImagen()` abre la imagen completa con GD. Un JPG de 4 MB puede medir 12000×8000 px y necesitar más de 400 MB, lo que supera `memory_limit` y produce un 500.
-- Comprobación: `php -i | findstr /i "upload_max_filesize post_max_size memory_limit"` en la terminal del proyecto, o `phpinfo()` en el servidor.
-
-**H4. Verificar: el enlace `public/storage`.**
-Las imágenes administradas se guardan en `storage/app/public/cms` y se sirven desde `/storage/...`. En el zip, `public/storage` es una **carpeta real** con una copia de una imagen. Eso pasa al comprimir en Windows, pero si en tu servidor también es una carpeta (no un enlace), las imágenes nuevas no se verán. Solución: borrar `public/storage` y ejecutar `php artisan storage:link`.
-
-**H5. Verificar: caché de la landing.**
-`LandingService::datos()` guarda todo 600 segundos con la clave `landing:v{versión}:{fecha}` y cada guardado del CMS sube la versión con `Cache::forever`. Funciona solo si el almacén de caché persiste. `config/cache.php` usa `database` por defecto; `.env.example` pone `file`. Si tu `.env` real no define `CACHE_STORE`, necesitas la tabla `cache` o los cambios no se verán. Comprobación: `php artisan config:show cache.default` y, tras guardar, `php artisan optimize:clear`.
-
-### 2.2 Otros problemas del módulo
-
-- Las 4 tarjetas de Ejes comparten `old('nombre')`, `old('descripcion')`, etc.: tras un error de validación, las cuatro muestran el valor del eje que falló.
-- Banners e hitos permiten subir imagen pero no quitarla (solo los ejes tienen "quitar imagen").
-- `AjusteController::update` revisa claves no permitidas, pero `AjustesRequest::prepareForValidation()` ya las descartó con `replace()`: código inalcanzable.
-- Ninguna request tiene el mensaje `imagen.uploaded`.
-- Cada módulo CMS repite la lógica de subir, guardar y borrar imagen en el controlador. Conviene mover eso a un solo servicio.
-- Fuera del CMS pero relacionado con esta pestaña: `docs/CMS.md` y `docs/CMS_LANDING_CONTRATO.md` describen cinco pestañas; el menú ya trae siete (ejes e hitos).
-
----
-
-## 3. Menú: "Historial de accesos"
-
-**Confirmado: no aparece en este código.** `resources/views/partials/sidebar.blade.php` solo define estos módulos: Campañas, Donadores, Donaciones, Beneficiarios, Entregas, Usuarios, Inventario, Voluntarios, Respaldos, Sitio web, Gamificación, Planning, Reportes y Notificaciones. No hay ruta ni controlador de "historial de accesos" ni permiso `PermisosUsuario` asociado.
-
-Lo único que existe es la **tabla** `historial_accesos` y el modelo `HistorialAcceso`, que el login, el logout, el bloqueo de cuentas y la API móvil usan para registrar eventos. Eso conviene conservarlo: la tabla se respalda (`RespaldoService`) y varias pruebas dependen de ella.
-
-Si a ti todavía te aparece el módulo, la causa está fuera del código fuente. Revisa en este orden:
-1. Vistas compiladas viejas: `php artisan view:clear` y `php artisan optimize:clear` (la carpeta `storage/framework/views` no venía en el zip).
-2. Servidor con una versión anterior del código: confirma que el último commit está desplegado.
-3. Caché del navegador: recarga forzada (Ctrl+F5).
-4. Si aun así sale, dime la URL exacta y qué texto dice; puede venir de otra copia del proyecto.
-
-Archivos huérfanos que puedes limpiar: `public/iconos/Historial_De_Acesso.png` y `storage/app/iconos-originales/Historial_De_Acesso.png`.
-
----
-
-## 4. Consistencia de diseño en formularios
-
-Medición sobre `resources/views` y `resources/css`:
-
-| Patrón | Dónde | Cómo está hecho |
+| Pantalla | ¿Quedó como la maqueta? | Qué pasó |
 |---|---|---|
-| A. Tarjeta con estilos en línea | `beneficiarios_nuevo/editar`, `donadores_nuevo/editar`, `usuarios_nuevo/editar` | 18–34 atributos `style=""` por vista; selects con borde, radio y color escritos a mano |
-| B. Parciales con clases | `partials/forms/campanas, donaciones, entregas, voluntarios` | `.form-group` / `.field`, pocos estilos en línea |
-| C. CMS | `cms/_*_form`, `cms/ajustes` | `<label>` suelto sin `.form-group`, estilos propios en `cms.css` |
-| D. Pantallas mixtas | `gamificacion`, `planning`, `respaldos` | 19–47 estilos en línea cada una |
+| Recuperar contraseña (y restablecer) | **Sí, en lo principal** | Usa `<x-iski>`, Alpine `recuperarForm`, pasos, medidor, avisos. Faltan la mirada que sigue al cursor y el tema sin parpadeo. |
+| Iniciar sesión | **No** | Sigue siendo la vista vieja con otra apariencia: imagen fija de la mascota, sin Alpine, sin estados de Iski. |
+| Crear cuenta (registro) | **No** | Formulario plano de voluntario; no tiene el flujo por pasos ni las **dos tarjetas (voluntario / donador)** de `crear-cuenta-v2`, y el backend no registra donadores. |
 
-Causas técnicas (todas confirmadas):
-- **509** atributos `style=""` en las vistas (49 de ellos en `_archivo/landing_anterior.blade.php`, un archivo que ya no se usa).
-- `ModulosAdmi.css` tiene 4,911 líneas y 140 `!important`. Los selectores `.modal`, `.form-group`, `.form-grid`, `.content`, `.topbar`, `.kpi`, `.tab` y otros aparecen definidos 3–4 veces; gana el último, no el más correcto.
-- Tres familias tipográficas por zona: panel = Plus Jakarta Sans + Syne; login = DM Sans + Syne (cargadas desde Google Fonts con `@import`); landing = Nunito + Quicksand (Google Fonts en `Landing_Styles.css` **y** fuentes locales en `landing.css`).
-- Tres paletas con la misma variable y valores distintos: `--accent #22946f` (panel), `--verde #0aafa0` (login), `--teal #0aafa0` (landing); `--border` también cambia entre archivos.
-- El `@import` de Google Fonts bloquea el renderizado y envía datos del visitante a un tercero; el panel ya usa `@fontsource` local, que es la opción correcta.
-
-Dirección recomendada: un solo conjunto de componentes (`.form-card`, `.form-grid`, `.form-group`, `.form-label`, `.form-control`, `.form-error`, `.form-actions`) basado en variables de diseño únicas, y migrar vista por vista quitando los estilos en línea. Hacerlo por fases (Prompt 4) evita romper pantallas que hoy funcionan.
+Causa de fondo: en el commit se nota que **se reinterpretó el diseño con las clases que ya existían** (`iski-auth`, `iski-card`, `Auth_Iski.css`) **en lugar de portar la maqueta tal cual**. Para recuperar sí se portó (por eso quedó bien); para login y registro no.
 
 ---
 
-## 5. Login y autenticación
+## 1. Hallazgos críticos
 
-### 5.1 Funcionalidad que debe conservarse
+### C1 · `login.blade.php` NO es la maqueta
+Evidencia:
+- La vista abre con `<main class="iski-auth">` y `<section class="iski-card">`. La maqueta usa `<main class="b" x-data="loginForm(...)">`, `.b__asoma`, `.b__iski`, `.b__tarjeta`.
+- La mascota es `<img class="iski-mascot" src="img/landing/mascota-iski-1.png">`. La maqueta usa `<x-iski>` (el SVG por capas con `data-estado`). **Ese componente existe en el repo (`components/iski.blade.php` e `iski-svg.blade.php`) pero login no lo usa.**
+- Cero `x-data`, cero `x-` en la vista. No existe `loginForm` en ningún JS (`auth-iski.js` solo define `recuperarForm`).
+- `Auth_Iski.css` tiene 296 líneas y **1 solo `@keyframes`**. `auth.css` (el de la maqueta) tiene 73. Por eso "no tiene los movimientos".
+- `auth-iski.js` solo hace `classList.add('is-happy' | 'is-worried')` sobre la imagen. No hay estados saludo / contento / pensando / tapa / error / celebra.
 
-- Correo y contraseña con `Auth::validate` y rehash automático de contraseñas antiguas.
-- Límite de 5 intentos por correo+IP en 15 minutos (`RateLimiter`), contador visual de intentos y mensaje de "acceso pausado".
-- Bloqueo de cuenta tras 5 fallos, notificación a la directiva (`NotificacionService::cuentaBloqueada`) y mensaje con contacto de Coordinación (correo y WhatsApp, tomados del CMS).
-- Mensajes para cuenta pendiente de aprobación y cuenta desactivada.
-- Registro en `historial_accesos` (login, fallo, logout), regeneración de sesión y redirección según rol (donador, voluntario, panel).
-- Enlaces a recuperar contraseña, registro y volver al inicio; mensaje de éxito flash.
-- Cabeceras `no-store` en la página.
+Lo que se perdió respecto a la maqueta: Iski con brazo que saluda, ojos que se cierran al escribir la contraseña, expresión de error y de celebración, burbuja con texto que cambia, validación en vivo con palomita, ícono de ojo, aviso de mayúsculas, avisos de error / cuenta bloqueada / acceso pausado con la barrita de intentos, botón con estado "Ingresando…", animación de entrada (`asoma`), sacudida en error.
 
-### 5.2 Hallazgos
+### C2 · `registro.blade.php` NO es `crear-cuenta-v2`
+Evidencia: misma estructura vieja (`iski-auth`, `iski-card`, `<img>` fija, `.iski-row`, `.iski-field`). No existe `cuentaForm` en ningún JS. Se perdió el indicador de pasos, las reglas de contraseña que se marcan, la animación entre pasos, la pantalla de "hecho" y los estados de Iski.
 
-- **Confirmado: la mascota Iski está comentada y su JS sigue activo.** El bloque `<!-- ══ KOALA ISKI … ══ -->` envuelve el `<img id="iski">`, pero el `<script>` llama `iskiHabla()` a 1 s de cargar y en cada foco. Como `getElementById('iski')` devuelve `null`, hay un error de JavaScript en la consola en cada visita. No impide iniciar sesión, pero ensucia la consola.
-- **Confirmado: datos personales fijos.** `Fernandocort7@gmail.com` y `2481602590` están escritos 3 veces en `AuthController::index()` como valores por defecto, y el número de WhatsApp está fijo en el texto visible de `login.blade.php` (ignora el valor del CMS). Conviene moverlos a `config/iskali.php` con variables del `.env`.
-- **Confirmado: contraseñas en texto plano aceptadas.** Si `contrasena_hash` no parece un hash, se compara con `hash_equals` contra el texto. Después se re-cifra al entrar. Es una vía de migración razonable, pero deja abierto que existan contraseñas en claro en la base. Recomendación: migrar todo a hash con un comando único y eliminar la rama.
-- **Confirmado: enumeración de cuentas.** La comprobación de "cuenta bloqueada" ocurre **antes** de validar la contraseña, y revela a cualquiera que ese correo existe y está bloqueado. Además, para un correo inexistente no se calcula ningún hash, así que la respuesta es más rápida que para uno real.
-- **Confirmado: bloqueo por abuso.** Cinco intentos con contraseña errónea bloquean **de forma persistente** la cuenta de cualquier persona (hay que desbloquearla desde Usuarios). Es una decisión de diseño, pero permite molestar a cualquier usuario conocido. Alternativa: bloqueo temporal con expiración (el campo `fecha_bloqueo_temporal` ya existe).
-- **Confirmado: faltan límites.** La ruta `POST /login` no tiene `throttle` por IP (la de recuperar contraseña sí). La contraseña no tiene longitud máxima (bcrypt solo usa 72 bytes; un campo enorme obliga a procesar texto de más).
-- **Confirmado: experiencia de uso.** No hay botón mostrar/ocultar contraseña, aviso de Bloq Mayús, validación en el navegador con mensajes propios ni protección contra doble envío; faltan `autocomplete`, `autocapitalize="off"` y `spellcheck="false"`. Los mensajes de validación de Laravel pueden salir en inglés si `lang/es` no está instalado (**Verificar**: no existe la carpeta `lang` en el proyecto, así que Laravel usa sus textos en inglés salvo que los hayas configurado de otra forma).
-- **Observación de arquitectura:** los datos del contador (`intentos_restantes`, `intentos_maximos`) viajan dentro de la bolsa de errores (`withErrors`). Funciona, pero mezcla datos con errores; es más claro usar `with('login_estado', [...])`.
-- `Login_Styles.css` lo comparten login, registro, recuperar y restablecer contraseña. Rediseñar el login sin tocar esa hoja evita romper las otras tres pantallas.
+**Falta también el registro de donador (dato nuevo, 23-dic).** La maqueta `crear-cuenta-v2` ya trae lo que pediste: una primera pantalla con **dos tarjetas** ("Quiero ser voluntaria/o" y "Quiero donar") y, al elegir donador, un formulario por pasos con el tipo **Persona física / Persona moral / Grupo**, sus campos propios y la nota de que las donaciones son solo en especie. En el repo real eso desapareció: `registro.blade.php` solo tiene el formulario de voluntario, y el backend tampoco lo soporta:
+- `AuthController::crearCuenta` solo crea voluntarios (rol `voluntario`, estatus `PENDIENTE`, perfil en `voluntarios`). No hay ruta ni método para donadores.
+- `config('iskali.landing.registro_donador_activo')` está en `false` (el enlace de la landing para donadores está apagado).
+- `UsuarioController::aprobar()` solo activa perfiles de voluntario; un donador aprobado quedaría con `usuarios.estatus = ACTIVO` pero `donadores.activo = false`, y el portal (`DonadorPortalController`) exige `donadores.activo = 1`.
+- Lo que sí está listo y se puede reutilizar: rol `donador`, la columna `donadores.id_usuario` (única, opcional; ya la usa el portal), los modelos `Donador`, `DonadorFisico`, `DonadorMoral`, `DonadorGrupo` y las reglas de `DonadorRequest` (CURP, RFC, correo único, teléfono de 10 dígitos). No se necesita migración, salvo que tu base real no tenga `id_usuario` en `donadores` (verificar).
 
-### 5.3 Qué se puede mejorar sin perder nada
+### C3 · Datos personales como respaldo en el login (rompe una regla que fijaste)
+- `config/iskali.php`: `correo` = `Fernandocort7@gmail.com`, `whatsapp` = `2481602590` como valores por defecto.
+- `AuthController::index` y `login.blade.php` usan esos valores cuando el CMS no tiene dato (`$contactoWhatsapp ?? config('iskali.contacto.whatsapp')`).
+- Tus reglas: el contacto sale **solo** del CMS (`contacto_correo` / `contacto_whatsapp`), **sin dato fijo de respaldo**, y si el CMS no tiene datos el bloque no se muestra.
+- Además `tests/Feature/AuthLoginTest.php` (líneas 128-129 y 211-212) **exige** que aparezcan esos datos personales, así que el test está protegiendo el comportamiento equivocado.
+- La vista de recuperar sí lo hace bien (`cms_ajuste('contacto_correo', '')`). Hay incoherencia entre pantallas.
 
-Validación en tiempo real (formato de correo, campo requerido) con mensajes en español; mostrar/ocultar contraseña; aviso de Bloq Mayús; estado de carga y bloqueo de doble envío; foco automático (contraseña si hay intentos restantes); `autocomplete="username"` y `current-password`; límite por IP; normalizar el correo antes de validar; hash ficticio para igualar tiempos; accesibilidad (`aria-live`, `aria-describedby`, contraste, `prefers-reduced-motion`); fuentes locales en vez de Google Fonts; JS en un archivo de Vite en lugar de bloque en línea.
-
----
-
-## 6. Otros puntos rápidos
-
-- No pude ejecutar `php artisan test`. Hay 22 archivos de pruebas en `tests/Feature` (incluye `AuthLoginTest`); córrelos antes y después de cada cambio.
-- El módulo 8 (Gamificación, doble bolsa), el 10 y el 11 (app móvil) figuran como pendientes en tu guía de evaluación; la landing (módulo 3) todavía tiene pendientes el feed, eventos y aliados según esa guía, aunque el código del CMS ya los incluye. Conviene actualizar la guía.
-- Archivos que probablemente sobran en el repositorio: `ter`, `.phpunit.result.cache`, `resources/views/_archivo/`, `resources/views/Maquetado_Referencia/`, `maquetado-landing-final-iskali/` (si ya se integró), `preparar_fuentes.py` y `preparar_iconos.py`.
-- `README.md` es el de Laravel por defecto; conviene reemplazarlo por pasos de instalación del proyecto (incluye `storage:link`, `npm run build`, `.env`).
+### C4 · Iski no sigue el cursor con la mirada (ni siquiera en recuperar)
+`auth.css` tiene la regla `.iski-svg .pupila{transform:translate(var(--px),var(--py))}` pero **ningún JS fija `--px/--py`**: no hay `pointermove` en `auth-iski.js`. El bloque "Iski sigue el cursor" del final de `login-comun.js` no se portó.
 
 ---
 
-## 7. Prompts listos para usar
+## 2. Hallazgos medios
 
-Orden sugerido: 1 → 2 → 3 → 4. Cada prompt parte de que el otro Claude tiene el proyecto (zip o repo). Pega primero el prompt y adjunta este informe.
+### M1 · Tres sistemas de CSS de autenticación mezclados
+- `Auth_Iski.css` (viejo) está cargado por login y registro.
+- `auth.css` (nuevo) hace `@import './Auth_Iski.css'` **al inicio**, así que recuperar carga lo viejo **y** lo nuevo. Se ve en el HTML: clases dobles como `class="campo iski-field"` y `class="aviso aviso--error iski-error"` para tapar conflictos.
+- `Login_Styles.css` (663 líneas) y `Auth_Moderno.css` (143) **no los carga ninguna vista**, pero siguen en `vite.config.js` (se compilan para nada). `resources/js/login.js` igual: sin uso.
 
-### Prompt 1: Arreglar el módulo Sitio web (CMS)
+### M2 · Modo oscuro: no se unificó
+- Auth usa `data-theme` en `<html>` y la llave `iskali-tema`. El panel usa la clase `.dark` y la llave `iskali.tema` (con punto). Quien elija oscuro en el panel no lo ve en el login y viceversa.
+- `layouts/app.blade.php` excluye login / registro / recuperar del script que aplica el tema antes de pintar (`$uiEnabled`), y auth no tiene su propio script: **parpadeo de tema claro al cargar** para quien usa oscuro.
 
-```
-Contexto: proyecto Laravel 12 "Juventud Iskali" (repositorio LuisferC19/JuventudIskaliLaravel). Adjunto la auditoría; usa la sección 2 como referencia. El módulo Sitio web (rutas cms.*, carpeta app/Http/Controllers/Cms, resources/views/cms, app/Services/CmsService.php y LandingService.php) no guarda bien títulos ni imágenes.
+### M3 · Cómo está repartido el JavaScript
+- `auth-iski.js` mezcla código viejo manipulando el DOM (mascota, mostrar contraseña, bloqueo de botón) con el `Alpine.data('recuperarForm')`. Nombre y contenido no coinciden; no hay un `auth.js` único con `loginForm`, `cuentaForm`, `recuperarForm`, store `tema` y mirada.
 
-Objetivo: dejar el módulo funcionando y probado, sin cambiar rutas, nombres de tablas ni permisos existentes.
+### M4 · Limpieza pendiente
+- Siguen en la raíz del repo y en git: `login-b-iski-v8/`, `crear-cuenta-v2/`, `recuperar-v1/` (maquetas; deben quedarse hasta confirmar que el diseño real es idéntico y luego borrarse).
+- Archivo basura **`ter`** en la raíz: es una salida de `grep` con marcadores de conflicto de git (`>>>>>>> Stashed changes`). No es código; hay que borrarlo.
+- `preparar_fuentes.py` y `preparar_iconos.py` en la raíz (scripts de una sola vez).
+- `vite.config.js` lista entradas sin uso: `app.css`, `Login_Styles.css`, `Auth_Moderno.css`, `login.js`, y `landing.css` / `landing.js` junto a `Landing_Styles.css` / `AppSistema.js` (revisar cuáles usa cada layout).
+- `package-lock.json` tiene **166 URLs `resolved` apuntando a `registry.npmmirror.com`**. En cualquier equipo o servidor sin ese mirror, `npm ci` falla (me pasó aquí). Regenerar con el registro oficial.
 
-Haz esto en orden, mostrando qué cambiaste en cada paso:
+### M5 · Revisión de marcadores de conflicto
+Ya no hay `<<<<<<<` / `>>>>>>>` en archivos de código (revisé todo el árbol). Bien.
 
-1. app/Http/Requests/Cms/EjeRequest.php tiene un error de sintaxis (messages() está dentro de rules()). Corrígelo: messages() debe ser un método de la clase; conserva todas las reglas y agrega el mensaje 'imagen.uploaded' => 'No se pudo subir la imagen. Revisa que pese menos de 4 MB y que el servidor permita archivos de ese tamaño.'. Verifica con php -l en todos los .php.
+---
 
-2. resources/views/cms/ajustes.blade.php:
-   - Incluye resources/views/cms/_errores.blade.php arriba del formulario para ver todos los errores.
-   - Agrega @error y old() a TODOS los campos (sitio_descripcion, hero_texto, nosotros_texto, contacto_*, whatsapp_mensaje, red_*, aviso_privacidad). Hoy solo tienen error sitio_titulo, hero_titulo y los títulos de sección.
-   - Muestra el valor por defecto como placeholder en los 8 títulos y en hero_titulo para que no parezcan vacíos.
-   - Normaliza contacto_whatsapp en AjustesRequest::prepareForValidation (quita espacios, guiones, paréntesis y un "+" inicial) antes de validar con la regex existente.
-   - Divide el formulario en secciones que se guarden por separado (Identidad, Títulos, Contacto y redes, Aviso de privacidad) con un campo oculto "seccion", de modo que un error en Contacto no impida guardar los Títulos. Mantén las claves permitidas de CmsService::CLAVES_PERMITIDAS.
-   - Elimina el código inalcanzable de comprobar claves en AjusteController::update().
+## 3. ¿Ya usamos Tailwind CSS y el framework JS?
 
-3. resources/views/cms/ejes.blade.php: cada tarjeta debe usar old() solo si el error corresponde a ese eje (por ejemplo con un campo oculto id_eje y @if(old('id_eje') == $item->id_eje)).
+### Tailwind 4 (CSS): instalado, **casi sin uso real**
+- ✅ Instalado: `tailwindcss ^4` y `@tailwindcss/vite` en `package.json`, plugin activo en `vite.config.js`.
+- ⚠️ `resources/css/app.css` (el que hace `@import 'tailwindcss'`) **no lo carga ninguna vista**.
+- ⚠️ El único uso es `iskali-ui.css` con prefijo `tw:` (16 usos en 1 sola vista, la galería `/ui`).
+- ❌ Los 11 componentes `x-ui.*` (button, input, select, card…) se usan **en 0 vistas del panel**. Solo `toasts`, `confirm` y `theme-toggle` están en el layout.
+- ❌ El panel sigue en `ModulosAdmi.css`: 4,911 líneas y ~409 colores fijos (`#xxxxxx`). Las pantallas de autenticación están en CSS escrito a mano, no en Tailwind.
+- Conclusión: Prompt 3 dejó la **base** (tokens + componentes). Todavía **no hay migración**. Según el orden que acordamos eso va en el paso 6 (módulo por módulo); lo que sí tocaba ya en el paso 4 era login/registro, y no quedó.
 
-4. Imágenes:
-   - En CmsService::guardarImagen rechaza imágenes con más de 20 megapíxeles (ancho*alto) con un mensaje claro antes de abrir GD.
-   - Agrega a todas las requests de app/Http/Requests/Cms el mensaje 'imagen.uploaded' (o 'logo.uploaded' donde aplique) con el texto del punto 1.
-   - Agrega "quitar imagen" en banners e hitos igual que ya existe en ejes.
-   - Mueve la lógica repetida de guardar/reemplazar/borrar imagen de los controladores Cms a un método del CmsService (sin cambiar el comportamiento visible).
+### Alpine.js (JS): usado en 2 lugares
+- ✅ En recuperar / restablecer (`recuperarForm`) y en el panel (toasts, confirmación, tema, galería).
+- ❌ Login y registro: **no usan Alpine** (ver C1 y C2).
+- Detalle técnico: `auth-iski.js` y `ui/index.js` cada uno importa y arranca su propio Alpine. Hoy no chocan porque nunca se cargan en la misma página, pero conviene un solo punto de arranque.
 
-5. Entorno: crea docs/CMS_DIAGNOSTICO.md con comandos para comprobar: php -i | findstr /i "upload_max_filesize post_max_size memory_limit" (recomendar upload_max_filesize=8M, post_max_size=10M, memory_limit=256M), php artisan storage:link (si public/storage es carpeta real, borrarla antes), php artisan config:show cache.default (si es database, crear la tabla con php artisan cache:table y migrar, o poner CACHE_STORE=file), y php artisan optimize:clear.
+---
 
-6. Pruebas: agrega tests de Feature para guardar un Eje (con y sin imagen), guardar Ajustes con WhatsApp "+52 248 160 2590" y con un campo inválido (debe mostrar error y no perder los demás valores), y subir una imagen que no es imagen. Ejecuta php artisan test y deja todo en verde.
+## 4. Lo que sí quedó bien
+- Recuperar y restablecer: pasos, medidor de fuerza, reglas, cuenta atrás de reenvío, avisos de enlace expirado y de límite, contacto desde el CMS.
+- Controlador: `email_enviado` por flash, token inválido redirige con error, manejador del throttle (`bootstrap/app.php`), `FAKE_PASSWORD_HASH` para igualar tiempos cuando el correo no existe (buena mejora de seguridad).
+- Tests nuevos del flujo de recuperación (render del formulario, errores del servidor, throttle, token usado / expirado).
+- Limpieza de `Historial_De_Acesso.png`; el árbol no tiene conflictos.
 
-Restricciones: no toques el diseño de otros módulos, no borres columnas ni tablas, no subas .env. Mantén los textos de la interfaz en español.
+---
 
-Entrega: lista de archivos modificados, resultado de php artisan test y pasos manuales para probar en el navegador (guardar un título, cambiar la imagen de un eje, ver el cambio en la página pública).
-```
+## 5. Plan de corrección (en este orden)
+1. Quitar los datos personales del respaldo + corregir los tests (C3).
+2. Portar login literalmente desde `login-b-iski-v8/` (C1).
+3. Portar registro literalmente desde `crear-cuenta-v2/` (C2).
+4. Un solo `auth.css` y un solo `auth.js` (con mirada del cursor), tema unificado con script previo al pintado (C4, M1, M2, M3).
+5. Verificación visual contra las maquetas con capturas (criterio de aceptación).
+6. Limpieza con lista y confirmación (M4).
+7. Después (paso 6 del plan original): migrar el panel a los componentes Tailwind módulo por módulo.
 
-### Prompt 2: Menú "Historial de accesos" y limpieza
+---
 
-```
-Contexto: proyecto Laravel 12 "Juventud Iskali". Adjunto la auditoría (sección 3). En el menú todavía me aparece "Historial de accesos" y no lo necesito.
-
-1. Busca en TODO el proyecto (resources/views, resources/js, routes, app/Services/PermisosUsuario.php, database/seeders, config, public/build) cualquier enlace, ítem de menú, ruta, permiso o texto "historial de accesos" / "Historial_De_Acesso" y dime exactamente dónde aparece. En la copia que revisé no está en sidebar.blade.php; si no lo encuentras, dime qué comprobar (php artisan view:clear, optimize:clear, build de Vite pendiente, versión desplegada) en vez de inventar cambios.
-2. Si existe, quítalo del menú y bloquea su ruta. NO borres la tabla historial_accesos, el modelo HistorialAcceso ni los registros que hacen AuthController, PortalVoluntarioController y Api\AuthController: se usan para seguridad y respaldos.
-3. Borra los archivos huérfanos public/iconos/Historial_De_Acesso.png y storage/app/iconos-originales/Historial_De_Acesso.png solo si nada los referencia.
-4. Limpieza segura: lista (sin borrar todavía) los archivos que parecen sobrar: ter, .phpunit.result.cache, resources/views/_archivo, resources/views/Maquetado_Referencia, maquetado-landing-final-iskali, preparar_fuentes.py, preparar_iconos.py. Pregúntame cuáles borrar.
-5. Ejecuta php artisan test y php artisan view:clear.
-
-Entrega: dónde estaba el problema, qué cambió y qué comprobar en el navegador.
-```
-
-### Prompt 3: Rediseño del login (sin perder funcionalidad)
-
-```
-Contexto: proyecto Laravel 12 "Juventud Iskali". Adjunto la auditoría (sección 5). Vamos a rediseñar SOLO la pantalla de login (resources/views/login.blade.php, ruta login / AuthController@index y @authenticate) para que se vea mucho mejor, sea interactiva y dinámica, y tenga mejores validaciones. No modifiques registro, recuperar contraseña ni restablecer: esas pantallas siguen usando resources/css/Login_Styles.css.
-
-Funcionalidad que NO se puede perder:
-- Correo + contraseña, rehash automático de contraseñas antiguas, redirección por rol (donador, voluntario, dashboard) y redirect()->intended.
-- Límite de 5 intentos por correo+IP (RateLimiter), contador visual de intentos con barra, mensaje "acceso pausado", bloqueo de cuenta tras 5 fallos con notificación a la directiva.
-- Mensajes de cuenta bloqueada, pendiente de aprobación y desactivada.
-- Caja de ayuda con correo y WhatsApp de Coordinación (valores del CMS: contacto_correo y contacto_whatsapp).
-- Mensaje de éxito flash, enlaces a recuperar contraseña, registro y volver al inicio, cabeceras no-store, registro en historial_accesos.
-- Las claves del error bag que ya usa la vista: email, cuenta_bloqueada, acceso_limitado, intentos_restantes, intentos_maximos.
-
-Diseño (frontend):
-- Diseño a dos paneles en escritorio (panel de marca con logo public/img/landing/logo-iskali.png, la mascota public/img/landing/mascota-iski-1.png y un lema; panel del formulario), y una sola columna en móvil. Paleta de la landing (teal #0AAFA0 / #057A6F, acentos magenta y lila, fondo #F8FFFE). Tipografía local con @fontsource (nada de Google Fonts por @import).
-- Crea resources/css/Auth_Moderno.css y resources/js/login.js (módulo de Vite, sin JS en línea). Agrégalos a vite.config.js y carga solo esos dos en la ruta login desde layouts/app.blade.php; registro y recuperar siguen con Login_Styles.css. Usa clases con prefijo (por ejemplo .lg-) para no chocar con otros estilos.
-- Interactividad: animación de entrada, mascota Iski que reacciona (saluda, "no miro la contraseña" al enfocar la contraseña, se alegra o se preocupa según el error), mostrar/ocultar contraseña, aviso de Bloq Mayús, estado de carga en el botón y bloqueo de doble envío (restablecer al volver con el botón Atrás, evento pageshow), animación sutil de error. Respeta prefers-reduced-motion.
-- Elimina el JS actual de la mascota (hoy la mascota está comentada y el script lanza errores en consola) y rehaz la mascota como parte del nuevo diseño.
-
-Validaciones y optimización:
-- Cliente: formato de correo y campo requerido en tiempo real con mensajes en español (aria-live, aria-describedby), autocomplete="username" y "current-password", autocapitalize="off", spellcheck="false", foco automático (contraseña si quedan intentos).
-- Servidor (AuthController): normaliza el correo (trim + minúsculas) antes de validar, mensajes de validación en español, contraseña con máximo 255 caracteres, throttle por IP en la ruta POST /login (por ejemplo throttle:20,1) además del límite actual, y compara contra un hash ficticio cuando el correo no existe para igualar tiempos de respuesta. Mueve los datos fijos (Fernandocort7@gmail.com y 2481602590) a config/iskali.php con variables de .env, y usa SIEMPRE el valor dinámico del CMS en la vista (hoy el WhatsApp visible está escrito a mano).
-- No cambies la lógica de bloqueo ni los textos de seguridad sin avisarme: dime las decisiones pendientes (la comprobación de cuenta bloqueada ocurre antes de validar la contraseña y revela que el correo existe; el bloqueo persistente permite bloquear cuentas ajenas) y propón la alternativa, pero déjala sin aplicar hasta que yo apruebe.
-
-Accesibilidad y calidad: contraste AA, foco visible, navegación por teclado, etiquetas reales (label for), roles ARIA en alertas. Prueba en 360 px, 768 px y 1440 px.
-
-Pruebas: ejecuta php artisan test (en especial AuthLoginTest) y agrega pruebas para correo con mayúsculas y espacios, contraseña mayor a 255 caracteres, límite por IP y que la caja de ayuda use el correo y WhatsApp del CMS. Ejecuta npm run build.
-
-Entrega: archivos creados y modificados, capturas del login en normal, con error de intentos, cuenta bloqueada y acceso pausado (en escritorio y móvil), y la lista de decisiones pendientes.
-```
-
-### Prompt 4: Unificar el diseño de formularios (por fases)
+## 6. Prompt de corrección (pégalo tal cual)
 
 ```
-Contexto: proyecto Laravel 12 "Juventud Iskali". Adjunto la auditoría (sección 4). Los formularios de los módulos se ven distintos entre sí (tipografía, tamaños, bordes, espaciado). Hay 509 atributos style="" en las vistas, ModulosAdmi.css (4,911 líneas) redefine .modal, .form-group, .form-grid, .content, .topbar, .kpi y .tab 3–4 veces, y hay 140 !important.
+CONTEXTO Y REGLA PRINCIPAL
+Proyecto Laravel 12 "Juventud Iskali". En la raíz están las maquetas APROBADAS:
+- login-b-iski-v8/opcion-b-iski.html  (+ assets/js/login-comun.js, assets/css/login-comun.css)
+- crear-cuenta-v2/opcion-a.html       (+ assets/js/cuenta-comun.js, assets/css/cuenta-comun.css)
+- recuperar-v1/opcion-recuperar.html  (+ assets/js/recuperar.js)  ← esta YA quedó bien en la vista real
+La vez anterior login y registro NO quedaron como las maquetas: se reinterpretaron con las clases viejas (iski-auth, iski-card, <img> de la mascota, Auth_Iski.css). ESO ESTÁ PROHIBIDO ahora.
+REGLA: PORTAR, NO REINTERPRETAR. Copia la estructura HTML, las clases, el CSS y el JS de la maqueta tal cual y solo reemplaza lo "Laravel:" (rutas, @csrf, old(), errores del servidor, datos del CMS). Si dudas entre mejorar y copiar, copia. No borres ninguna carpeta de maqueta hasta pasar el PASO 6.
 
-Objetivo: un solo sistema de formularios para el panel, aplicado por fases para no romper pantallas que hoy funcionan.
+PASO 0 · DIAGNÓSTICO (no escribas código)
+Confírmame en 10 líneas: qué CSS/JS cargan hoy login, registro y recuperar (layouts/app.blade.php), qué hay en Auth_Iski.css, Auth_Moderno.css, Login_Styles.css, auth.css, auth-iski.js, login.js, y cuáles se usan de verdad.
 
-Fase 0 (sin cambiar pantallas): crea resources/css/panel-formularios.css con variables únicas (colores, radios, sombras, tamaños de texto, espaciado) y componentes: .form-card, .form-grid (1/2/3 columnas), .form-group, .form-label (con indicador de obligatorio), .form-control (input/select/textarea), .form-hint, .form-error, .form-actions, .form-section y estados (focus, invalid, disabled). Tipografía única del panel: Plus Jakarta Sans (local). Documenta el patrón en docs/SISTEMA_FORMULARIOS.md con un ejemplo de cada componente. Importa el archivo desde resources/js/ModuleShell.js después de ModulosAdmi.css.
+PASO 1 · DATOS PERSONALES (C3)
+- config/iskali.php: quita 'Fernandocort7@gmail.com' y '2481602590' de los valores por defecto (deja '' / null). Es dato de prueba mío, no debe ir en el código.
+- AuthController::index y login: el contacto sale SOLO de cms_ajuste('contacto_correo') y cms_ajuste('contacto_whatsapp'). Si el CMS no tiene dato, el bloque "¿Necesitas ayuda? Escríbele a Coordinación" NO se muestra (y si solo falta uno, se muestra solo el que existe). Sin respaldo.
+- Corrige tests/Feature/AuthLoginTest.php (y cualquier otro test) para que siembre los ajustes en el CMS dentro del test y verifique: con datos => aparecen; sin datos => no aparece el bloque.
 
-Fase 1: migra una vista modelo (beneficiarios_nuevo y beneficiarios_editar) quitando todos los style="" y usando solo las clases nuevas, sin cambiar nombres de campos, rutas ni validaciones. Muéstrame capturas antes y después y espera mi aprobación.
+PASO 2 · UN SOLO CSS Y UN SOLO JS DE AUTH (M1, M3)
+- resources/css/auth.css = login-comun.css + cuenta-comun.css (sin duplicar) + el bloque de Iski + los estilos de recuperar que ya están. SIN `@import './Auth_Iski.css'`. Quita las clases dobles (campo iski-field, aviso iski-error, etc.) de las vistas.
+- resources/js/auth.js (renombra auth-iski.js; borra el código viejo que manipula el DOM) con: store `tema`, `loginForm`, `cuentaForm`, `recuperarForm` y el bloque "Iski sigue el cursor con la mirada" (el IIFE del final de login-comun.js, que fija --px/--py; respeta prefers-reduced-motion). Un solo Alpine.start(). Cópialos de las maquetas.
+- Layout: login, registro, recuperar_password y recuperar_password.reset cargan solo @vite(['resources/css/auth.css','resources/js/auth.js']).
+- Tema: unifica con el panel (decide UNA convención: la clase `.dark` en <html> y la llave 'iskali.tema'; adapta [data-theme=dark] del CSS de auth a `.dark`). Agrega en el <head> de las páginas de auth el script que aplica el tema ANTES de pintar (sin parpadeo).
+- vite.config.js: deja solo las entradas que se usan de verdad.
 
-Fase 2: migra donadores, usuarios y partials/forms (campanas, donaciones, entregas, voluntarios) y actividades/form.
+PASO 3 · LOGIN (C1)
+Reescribe resources/views/login.blade.php a partir de login-b-iski-v8/opcion-b-iski.html:
+- Misma estructura: <main class="b" x-data="loginForm({...})">, .b__asoma con <x-iski :estado="'iskiEstado'"/> + .burbuja, .b__tarjeta, botón de tema, formas decorativas.
+- Quita la barra .demo y todo lo "solo maqueta" (forzado, simular, claveDemo).
+- Conecta: action="{{ route('login.authenticate') }}", @csrf, old('email'), autocomplete/inputmode igual que la maqueta.
+- Errores del servidor => estado del componente: errores normales => 'error' con usados = intentos_maximos - intentos_restantes; cuenta_bloqueada => 'bloqueada'; acceso_limitado => 'pausada'. Mantén los textos actuales del backend.
+- success de sesión => aviso 'ok' (incluye el de "contraseña actualizada").
+- NO cambies la lógica de bloqueo ni el rate limit del controlador.
 
-Fase 3: migra los formularios y modales del CMS (cms/_*_form y ajustes), gamificación, planning y respaldos.
+PASO 4 · CREAR CUENTA CON DOS TARJETAS: VOLUNTARIO Y DONADOR (C2)
+Reescribe resources/views/registro.blade.php a partir de crear-cuenta-v2/opcion-a.html. Esa maqueta empieza con DOS TARJETAS ("voluntario" / "donador") y cada una abre su formulario por pasos (stepper, reglas de contraseña, Iski con estados, pantalla de "hecho"). El camino donador pide el tipo: Persona física / Persona moral / Grupo, con campos distintos por tipo. Portar tal cual (cuentaForm en auth.js), sin simplificar.
 
-Fase 4: elimina de ModulosAdmi.css los bloques duplicados y los !important que ya no se usan, verificando pantalla por pantalla; consolida las variables de color (hoy --accent, --verde y --teal significan lo mismo con valores distintos) y quita @import de Google Fonts de Landing_Styles.css si landing.css ya carga las fuentes locales.
+4A · Vista y componente
+- action="{{ route('registro.store') }}", @csrf y un campo oculto `rol` (voluntario|donador) que fija la tarjeta elegida. `old('rol')` reabre el camino correcto tras un error; si no hay rol, se muestran las dos tarjetas.
+- Errores del servidor por campo (@error) y el componente salta al paso que contiene el primer campo con error.
+- Sin JavaScript el formulario debe poder enviarse igual (mejora progresiva): si no hay JS, muestra las dos tarjetas como enlaces `?rol=voluntario` / `?rol=donador`.
+- Los textos de la tarjeta de donador y la nota "todas las donaciones son en especie, no pedimos datos bancarios" se conservan.
 
-Restricciones: no cambies rutas, nombres de campos, validaciones del servidor ni permisos; conserva data-validate y data-rules de Validaciones.js; después de cada fase ejecuta npm run build y php artisan test.
+4B · Backend del VOLUNTARIO (ya existe; solo ajustar)
+- Campos y nombres exactos que hoy valida AuthController::crearCuenta: nombre, apellido, email, fecha_nacimiento, telefono_contacto (opcional), zona_asignada (san_martin|tlaxcala), password, password_confirm. NO cambies la lógica ni los mensajes.
+- Lo que la maqueta tiene y el backend NO soporta (tutor de 15–17 años, zona "ambas", disponibilidad si no se guarda, casilla del aviso de privacidad): déjalo OCULTO o comentado, no inventes columnas, y lístalo al final como pendiente de decisión. (La disponibilidad sí tiene columna `voluntarios.disponibilidad`: si ya la guardas, valida fines_semana|entre_semana|bajo_demanda; si no, ocúltala.)
 
-Entrega por fase: archivos cambiados, capturas antes/después en 360, 768 y 1440 px, y número de style="" eliminados.
+4C · Backend del DONADOR (NUEVO; mismo patrón que el voluntario)
+- Mueve la lógica a una clase reutilizable (p. ej. App\Actions\RegistrarDonadorPublico o un método del servicio que ya uses) y reutiliza las reglas de DonadorRequest (CURP, RFC, nombre/razón social/nombre del grupo según tipo, teléfono de 10 dígitos). Extrae `tipoDonante()` de DonadorController para no duplicarlo.
+- Tipos permitidos en el registro público: fisica, moral, grupo (NO anonimo).
+- Validación: email único en `usuarios` Y en `donadores`; password con las mismas reglas del voluntario (min 8, mayúscula, número, confirmación); CURP/RFC únicos si se capturan; aceptar el aviso de privacidad solo si ya existe ese texto/enlace en el sistema.
+- Transacción: crea Usuario (rol `donador`, estatus PENDIENTE, contrasena_hash con Hash::make, intentos_fallidos 0); crea `donadores` con id_usuario, tipo_donante, email, telefono, puntos_acumulados 0, activo = false (y id_nivel el inicial si la tabla lo exige); crea el subtipo (donadores_fisicos / donadores_morales / donadores_grupos) con los campos del tipo elegido.
+- Si el rol 'donador' no existe, responde con error amable igual que el voluntario.
+- Notifica a la Directiva como el voluntario ("Nueva solicitud de donador"), con el mismo NotificacionService.
+- Mensaje al terminar: el mismo patrón de "solicitud enviada; la Directiva revisará tu acceso".
+- UsuarioController::aprobar(): además de activar usuarios.estatus, si el usuario tiene perfil de donador (donadores.id_usuario) pon donadores.activo = true. Revisa también el flujo de rechazo/inactivación para que quede coherente. Esto es necesario porque DonadorPortalController exige donadores.activo = 1.
+- Activa el enlace de la landing: config('iskali.landing.registro_donador_activo') pasa a true (o a un ajuste del CMS si ya existe) y el enlace apunta a route('registro', ['rol' => 'donador']). Muéstrame antes cómo se controla.
+- Migraciones: NO deberían hacer falta (donadores.id_usuario ya existe en iskali_bd_completa.sql). Verifica el esquema real; si faltara algo, SOLO propón la migración, no la ejecutes contra producción.
+- No cambies la lógica de bloqueo de cuenta ni el throttle. Agrega throttle al POST de registro si no lo tiene (propónlo y espera mi OK).
+
+4D · Pruebas (SQLite en memoria)
+- GET registro muestra las dos tarjetas; GET registro?rol=donador abre el camino de donador; old('rol') conserva el camino.
+- Voluntario: los tests actuales de PublicAccountFlowTest siguen pasando.
+- Donador físico, moral y grupo: cada uno crea usuario PENDIENTE + donadores.activo=false + subtipo correcto + notificación a Directiva.
+- Validaciones: correo repetido (en usuarios y en donadores), CURP/RFC inválidos o repetidos, campos obligatorios según el tipo, teléfono mal formado, contraseñas inválidas, rol inexistente, tipo 'anonimo' rechazado.
+- Aprobar un donador activa usuarios.estatus y donadores.activo; el donador aprobado puede entrar al portal (/mi-portal) y uno pendiente no.
+
+PASO 5 · RECUPERAR (ajustes)
+Mantén recuperar/restablecer como están; solo: quita clases dobles, usa el auth.css/auth.js nuevos, y verifica que la mirada que sigue al cursor funcione.
+
+PASO 6 · VERIFICACIÓN VISUAL OBLIGATORIA (criterio de aceptación)
+Con Playwright (o capturas manuales) toma capturas de login, registro y recuperar de la maqueta y de la vista real, en claro y oscuro, 1280px y 390px, en estos estados: login (saludo, contraseña enfocada/tapa, error con intentos, bloqueada, pausada), registro (las dos tarjetas, cada paso del voluntario, cada tipo de donador y "hecho"), recuperar (4 pantallas + enlace expirado + límite). Compáralas y dime las diferencias. NO me digas "listo" si Iski sigue siendo una imagen fija, si no hay estados o si faltan animaciones. Checklist que debes confirmar uno por uno:
+ 1. Iski es el SVG por capas (<x-iski>), no la imagen .png.
+ 2. Saluda con el brazo; cierra los ojos al enfocar la contraseña; piensa al enviar; error y celebra.
+ 3. La mirada sigue el cursor.
+ 4. La burbuja cambia de texto según el estado.
+ 5. Validación en vivo con palomita; ojo mostrar/ocultar; aviso de mayúsculas.
+ 6. Barra de intentos y avisos de bloqueada/pausada.
+ 7. Animación de entrada de Iski y de la tarjeta; sacudida en error.
+ 8. Modo claro y oscuro sin parpadeo y compartido con el panel.
+ 9. prefers-reduced-motion apaga animaciones.
+ 10. Sin datos personales fijos en código ni en tests.
+ 11. Crear cuenta abre con DOS tarjetas (voluntario y donador) y el camino de donador ofrece Persona física / moral / grupo con sus campos.
+ 12. Un donador registrado queda PENDIENTE y, al aprobarlo, puede entrar a su portal.
+Corre `php artisan test` y `npm run build`; ambos deben pasar.
+
+PASO 7 · LIMPIEZA (pide confirmación; antes haz grep de cada archivo)
+Muéstrame la lista y espera mi OK para borrar: Auth_Iski.css, Auth_Moderno.css, Login_Styles.css, resources/js/login.js, auth-iski.js (si quedó reemplazado), el archivo `ter` de la raíz, preparar_fuentes.py y preparar_iconos.py (si ya no se usan), la mascota PNG si nadie más la usa, las carpetas login-b-iski-v8/, crear-cuenta-v2/ y recuperar-v1/ (SOLO después del PASO 6), y las entradas muertas de vite.config.js.
+Además regenera package-lock.json con el registro oficial (hoy tiene 166 URLs de registry.npmmirror.com): `npm install --package-lock-only --registry=https://registry.npmjs.org/` y confirma que `npm ci` funciona.
+
+REGLAS
+- No ejecutes migraciones contra producción. No cambies lógica de bloqueo, throttle ni hashing.
+- No agregues datos de contacto fijos.
+- Al final: lista de archivos creados/modificados/borrados, resultado de tests y build, y las capturas comparativas.
 ```
+
+---
+
+## 7. Siguiente paso recomendado (después de corregir auth)
+Prompt del panel (paso 5 del plan) y luego migrar módulo por módulo (paso 6) a los componentes `x-ui.*` con Tailwind, para que Tailwind deje de ser solo "base instalada". Antes de eso conviene decidir: tutor de 15–17 años y zona "ambas". (El registro público de donadores ya quedó decidido: sí, con dos tarjetas.)

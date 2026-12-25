@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\RegistrarDonadorPublico;
 use App\Http\Requests\RestablecerContrasenaRequest;
 use App\Mail\RecuperacionPasswordMail;
 use App\Models\HistorialAcceso;
@@ -36,17 +37,17 @@ class AuthController extends Controller
         }
 
         try {
-            $contactoWhatsapp = trim((string) $cms->ajuste('contacto_whatsapp', (string) config('iskali.contacto.whatsapp')));
-            $contactoCorreo = trim((string) $cms->ajuste('contacto_correo', (string) config('iskali.contacto.correo')));
+            $contactoWhatsapp = trim((string) $cms->ajuste('contacto_whatsapp', ''));
+            $contactoCorreo = trim((string) $cms->ajuste('contacto_correo', ''));
         } catch (Throwable) {
-            $contactoWhatsapp = (string) config('iskali.contacto.whatsapp');
-            $contactoCorreo = (string) config('iskali.contacto.correo');
+            $contactoWhatsapp = '';
+            $contactoCorreo = '';
         }
 
         return response()
             ->view('login', [
-                'contactoWhatsapp' => $contactoWhatsapp !== '' ? $contactoWhatsapp : (string) config('iskali.contacto.whatsapp'),
-                'contactoCorreo' => $contactoCorreo !== '' ? $contactoCorreo : (string) config('iskali.contacto.correo'),
+                'contactoWhatsapp' => $contactoWhatsapp,
+                'contactoCorreo' => $contactoCorreo,
             ])
             ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
             ->header('Pragma', 'no-cache')
@@ -263,9 +264,13 @@ class AuthController extends Controller
         return redirect()->route('login');
     }
 
-    public function registro(): View
+    public function registro(Request $request): View
     {
-        return view('registro');
+        $rol = in_array((string) $request->query('rol'), ['voluntario', 'donador'], true)
+            ? (string) $request->query('rol')
+            : null;
+
+        return view('registro', ['rolInicial' => $rol]);
     }
 
     public function register(Request $request): RedirectResponse
@@ -276,6 +281,16 @@ class AuthController extends Controller
     public function crearCuenta(Request $request): RedirectResponse
     {
         $request->merge(['email' => mb_strtolower(trim((string) $request->input('email')))]);
+
+        $rol = $request->input('rol', 'voluntario');
+        if (! in_array($rol, ['voluntario', 'donador'], true)) {
+            return back()->withInput()->withErrors(['rol' => 'El tipo de cuenta seleccionado no es válido.']);
+        }
+
+        if ($rol === 'donador') {
+            return $this->crearCuentaDonador($request);
+        }
+
         $datos = $request->validate([
             'nombre' => ['required', 'string', 'max:100'],
             'apellido' => ['required', 'string', 'max:100'],
@@ -335,6 +350,65 @@ class AuthController extends Controller
             $directivos,
             'sistema',
             'Nueva solicitud de voluntariado',
+            'La solicitud de '.trim($usuario->nombre.' '.$usuario->apellido).' está pendiente de aprobación.'
+        );
+
+        return redirect()->route('registro')->with('success', 'Tu solicitud fue enviada correctamente. Un administrador revisará tu acceso.');
+    }
+
+    private function crearCuentaDonador(Request $request): RedirectResponse
+    {
+        $tipo = $request->input('tipo_persona');
+        $curp = strtoupper(trim((string) $request->input('curp'))) ?: null;
+        $rfc = strtoupper(trim((string) $request->input('rfc'))) ?: null;
+        $request->merge([
+            'tipo_persona' => $tipo,
+            'curp' => $curp,
+            'rfc' => $rfc,
+        ]);
+
+        $datos = $request->validate([
+            'tipo_persona' => ['required', Rule::in(['fisica', 'moral', 'grupo'])],
+            'nombre' => [Rule::requiredIf($tipo === 'fisica'), 'nullable', 'string', 'min:2', 'max:100'],
+            'apellido' => [Rule::requiredIf($tipo === 'fisica'), 'nullable', 'string', 'min:2', 'max:100'],
+            'curp' => ['nullable', 'string', 'regex:/^[A-Z]{4}[0-9]{6}[HM][A-Z]{5}[A-Z0-9][0-9]$/', Rule::unique('donadores_fisicos', 'curp')],
+            'fecha_nacimiento' => [Rule::requiredIf($tipo === 'fisica'), 'nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'razon_social' => [Rule::requiredIf($tipo === 'moral'), 'nullable', 'string', 'min:3', 'max:200'],
+            'rfc' => ['nullable', 'string', 'regex:/^[A-Z&Ñ]{3}[0-9]{6}[A-Z0-9]{3}$/u', Rule::unique('donadores_morales', 'rfc')],
+            'representante_legal' => ['nullable', 'string', 'max:150'],
+            'giro_comercial' => ['nullable', 'string', 'max:150'],
+            'nombre_grupo' => [Rule::requiredIf($tipo === 'grupo'), 'nullable', 'string', 'min:2', 'max:150'],
+            'representante' => ['nullable', 'string', 'max:150'],
+            'email' => ['required', 'email', 'max:150', Rule::unique('usuarios', 'email'), Rule::unique('donadores', 'email')],
+            'telefono' => ['nullable', 'string', 'max:20', 'regex:/^(?=(?:\D*\d){10}\D*$)[0-9()+\-\s]+$/'],
+            'password' => ['required', 'string', 'min:8', 'regex:/[A-Z]/', 'regex:/\d/'],
+            'password_confirm' => ['required', 'same:password'],
+        ], [
+            'tipo_persona.in' => 'El tipo de donador seleccionado no es válido.',
+            'curp.regex' => 'La CURP debe tener 18 caracteres y un formato válido.',
+            'curp.unique' => 'La CURP ya está registrada.',
+            'rfc.regex' => 'El RFC debe tener 12 caracteres y un formato válido.',
+            'rfc.unique' => 'El RFC ya está registrado.',
+            'email.unique' => 'Este correo ya está registrado.',
+            'telefono.regex' => 'El teléfono debe contener 10 dígitos.',
+        ]);
+
+        $idRol = DB::table('roles')->where('slug', 'donador')->value('id_rol');
+        if ($idRol === null) {
+            return back()->withInput()->withErrors(['email' => 'No se pudo solicitar el acceso. El rol Donador no está configurado.']);
+        }
+
+        $usuario = app(RegistrarDonadorPublico::class)->ejecutar($datos, (int) $idRol);
+
+        $directivos = DB::table('usuarios')
+            ->whereIn('id_rol', function ($query): void {
+                $query->select('id_rol')->from('roles')->where('slug', 'directiva');
+            })
+            ->pluck('id_usuario');
+        app(NotificacionService::class)->notificarUsuarios(
+            $directivos,
+            'sistema',
+            'Nueva solicitud de donador',
             'La solicitud de '.trim($usuario->nombre.' '.$usuario->apellido).' está pendiente de aprobación.'
         );
 

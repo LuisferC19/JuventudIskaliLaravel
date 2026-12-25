@@ -18,6 +18,7 @@ class Donador extends Model
     public const UPDATED_AT = null;
 
     protected $fillable = [
+        'id_usuario',
         'id_nivel',
         'tipo_donante',
         'puntos_acumulados',

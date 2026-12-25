@@ -6,18 +6,17 @@
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>@yield('title', 'Juventud Iskali')</title>
   @php($uiEnabled = request()->routeIs('ui.gallery') || (Auth::check() && !request()->routeIs('landing', 'login', 'registro', 'recuperar_password*', 'portal.*', 'donador.portal')))
-  @if ($uiEnabled)
-    <script>
-      (function () {
-        var saved = null;
-        try { saved = window.localStorage.getItem('iskali.tema'); } catch (_error) {}
-        var dark = saved === null
-          ? window.matchMedia('(prefers-color-scheme: dark)').matches
-          : saved === 'dark';
-        document.documentElement.classList.toggle('dark', dark);
-      }());
-    </script>
-  @endif
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = window.localStorage.getItem('iskali.tema'); } catch (_error) {}
+      var dark = saved === null
+        ? window.matchMedia('(prefers-color-scheme: dark)').matches
+        : saved === 'dark';
+      document.documentElement.classList.toggle('dark', dark);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    }());
+  </script>
   @if (Auth::check() && !request()->routeIs('landing', 'login', 'registro', 'recuperar_password', 'portal.donador'))
     <script>
       (function () {
@@ -32,10 +31,8 @@
   @endif
   @if (request()->routeIs('landing'))
     @vite(['resources/css/Landing_Styles.css', 'resources/js/AppSistema.js'])
-  @elseif (request()->routeIs('login', 'registro'))
-    @vite(['resources/css/Auth_Iski.css', 'resources/js/auth-iski.js'])
-  @elseif (request()->routeIs('recuperar_password', 'recuperar_password.reset'))
-    @vite(['resources/css/auth.css', 'resources/js/auth-iski.js'])
+  @elseif (request()->routeIs('login', 'registro', 'recuperar_password', 'recuperar_password.reset'))
+    @vite(['resources/css/auth.css', 'resources/js/auth.js'])
   @else
     @vite(['resources/js/ModuleShell.js'])
   @endif

@@ -2,11 +2,11 @@
 
 return [
     'contacto' => [
-        'correo' => env('ISKALI_CONTACTO_CORREO', 'Fernandocort7@gmail.com'),
-        'whatsapp' => env('ISKALI_CONTACTO_WHATSAPP', '2481602590'),
+        'correo' => env('ISKALI_CONTACTO_CORREO', ''),
+        'whatsapp' => env('ISKALI_CONTACTO_WHATSAPP', ''),
     ],
     'landing' => [
-        'registro_donador_activo' => false,
+        'registro_donador_activo' => (bool) env('ISKALI_REGISTRO_DONADOR_ACTIVO', true),
     ],
     'institucion' => [
         'nombre' => 'Colectivo Juventud Iskali',

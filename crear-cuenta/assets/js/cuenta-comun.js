@@ -272,22 +272,3 @@ document.addEventListener('alpine:init', () => {
     },
   }));
 });
-
-/* Iski sigue el cursor con la mirada (se desactiva con "reducir movimiento") */
-(function () {
-  var s = document.querySelector('.iski-svg');
-  if (!s || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
-  var raf = 0;
-  document.addEventListener('pointermove', function (e) {
-    cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(function () {
-      var r = s.getBoundingClientRect();
-      var dx = e.clientX - (r.left + r.width * 0.5);
-      var dy = e.clientY - (r.top + r.height * 0.3);
-      var d = Math.hypot(dx, dy) || 1;
-      var k = Math.min(d / 260, 1) * 7;
-      s.style.setProperty('--px', ((dx / d) * k).toFixed(1) + 'px');
-      s.style.setProperty('--py', ((dy / d) * k * 0.7).toFixed(1) + 'px');
-    });
-  });
-})();

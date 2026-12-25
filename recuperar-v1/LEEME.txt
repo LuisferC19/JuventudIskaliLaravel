@@ -1,4 +1,0 @@
-Abrir opcion-recuperar.html en el navegador (Alpine va incluido en assets/js).
-Un solo archivo con las 4 pantallas del flujo (1 correo, 2 revisa tu bandeja, 3 nueva contraseña, 4 listo)
-+ estados de error (enlace expirado, muchas solicitudes). La barra oscura de abajo es solo de la maqueta.
-Contacto de Coordinación: en Laravel viene del CMS (contacto_correo / contacto_whatsapp), sin datos fijos.
