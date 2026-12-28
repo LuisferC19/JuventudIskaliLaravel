@@ -1,0 +1,2 @@
+# En el VPS:  crontab -e   y agregue (ajuste la ruta):
+0 2 * * * /usr/bin/php /var/www/respaldos-iskali/respaldo.php >> /var/www/respaldos-iskali/cron.log 2>&1

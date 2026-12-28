@@ -81,7 +81,17 @@ document.addEventListener('alpine:init', () => {
     t: {},
 
     raiz: null,
-    init() { this.raiz = this.$el; },
+    init() { this.raiz = this.$el; const t = window.parametro('tipo'); if (t === 'voluntario' || t === 'donador') this.elegir(t); },
+    verificando: false, codigo: '', errCodigo: '', intentos: 0, envios: 1, resta: 0, reloj: null,
+    esperar() { clearInterval(this.reloj); this.resta = 60; this.reloj = setInterval(() => { if (--this.resta <= 0) clearInterval(this.reloj); }, 1000); },
+    reenviar() { this.envios++; this.intentos = 0; this.codigo = this.errCodigo = ''; this.esperar(); },
+    async verificar() {
+      if (this.codigo.length !== 6) { this.errCodigo = 'Escribe los 6 dígitos.'; return; }
+      this.loading = true; await pausa(700); this.loading = false;
+      if (this.codigo === '482913') { this.verificando = false; this.enviado = true; return; }
+      this.intentos++; this.codigo = '';
+      this.errCodigo = this.intentos >= 5 ? 'Se agotaron los intentos. Pide otro código.' : 'El código no coincide. Te quedan ' + (5 - this.intentos) + ' intentos.';
+    },
     tocar(c) { this.t[c] = true; },
     elegir(rol) {
       if (this.rol !== rol) { this.rol = rol; this.paso = 0; this.t = {}; }
@@ -197,7 +207,7 @@ document.addEventListener('alpine:init', () => {
       this.loading = true;
       await pausa(1100);                 // Laravel: this.$refs.form.submit()
       this.loading = false;
-      this.enviado = true;
+      this.verificando = true; this.esperar();
     },
 
     /* ---------- modo conversación (opción C) ---------- */
@@ -272,3 +282,22 @@ document.addEventListener('alpine:init', () => {
     },
   }));
 });
+
+/* Iski sigue el cursor con la mirada (se desactiva con "reducir movimiento") */
+(function () {
+  var s = document.querySelector('.iski-svg');
+  if (!s || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  var raf = 0;
+  document.addEventListener('pointermove', function (e) {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(function () {
+      var r = s.getBoundingClientRect();
+      var dx = e.clientX - (r.left + r.width * 0.5);
+      var dy = e.clientY - (r.top + r.height * 0.3);
+      var d = Math.hypot(dx, dy) || 1;
+      var k = Math.min(d / 260, 1) * 7;
+      s.style.setProperty('--px', ((dx / d) * k).toFixed(1) + 'px');
+      s.style.setProperty('--py', ((dy / d) * k * 0.7).toFixed(1) + 'px');
+    });
+  });
+})();

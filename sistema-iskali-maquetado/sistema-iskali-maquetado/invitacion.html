@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tu invitación · Juventud Iskali</title>
+<link rel="stylesheet" href="assets/css/login-comun.css"><link rel="stylesheet" href="assets/css/extra.css">
+<style>.hoja{display:grid;place-items:center;min-height:100vh;padding:2rem 1rem;background:var(--lavanda)}.hoja>section{width:min(34rem,100%);padding:2rem;border:2px solid var(--border);border-radius:28px;background:var(--card);box-shadow:var(--sombra-lg)}.hoja h1{margin:0 0 .5rem}.hoja h2{font-size:1.05rem;margin:1.2rem 0 .3rem}.hoja .campo{margin-bottom:.9rem}.hoja input:not([type=checkbox]){width:100%}</style>
+<script src="assets/js/nav.js"></script></head>
+<body><main class="hoja"><section><div id="f"><h1>Te invitamos a tu cuenta</h1><p class="lead">Gracias por tu donación. Pon tu nombre y una contraseña para ver tu historial y tus agradecimientos.</p>
+<form id="form" novalidate>
+<div class="campo"><label for="em">Correo (no se puede cambiar)</label><input id="em" type="email" value="persona@ejemplo.test" readonly></div>
+<div class="campo"><label for="no">Tu nombre o el de tu grupo o empresa</label><input id="no" maxlength="150" required><p class="ayuda-codigo">Revísalo bien: solo se puede cambiar una vez.</p></div>
+<div class="campo"><label for="p1">Contraseña</label><input id="p1" type="password" autocomplete="new-password" placeholder="Mínimo 8, con mayúscula y número"></div>
+<div class="campo"><label for="p2">Repite tu contraseña</label><input id="p2" type="password" autocomplete="new-password"></div>
+<label class="check"><input type="checkbox" id="ac"><span>Leí y acepto el <a class="enlace" href="privacidad.html">aviso de privacidad</a>.</span></label>
+<p class="campo__msg" id="err" role="alert" style="display:block;color:var(--magenta)"></p>
+<button class="btn btn--primario" type="submit">Crear mi cuenta</button></form>
+<p class="ayuda-codigo">La invitación vale 7 días. <button type="button" class="btn btn--ghost" id="venc">Ver invitación vencida (maqueta)</button></p></div>
+<div id="v" hidden><h1>Esta invitación venció</h1><p class="lead">Pide al colectivo que te la reenvíe.</p><p><a class="enlace" href="index.html">Volver al inicio</a></p></div>
+<div id="ok" hidden><h1>¡Cuenta lista!</h1><p class="lead">Ya puedes entrar con tu correo y tu contraseña.</p><a class="btn btn--primario" href="login.html" style="text-decoration:none">Ir a iniciar sesión</a></div></section></main><script>
+const $=i=>document.getElementById(i);
+$('venc').onclick=()=>{$('f').hidden=true;$('v').hidden=false};
+$('form').onsubmit=e=>{e.preventDefault(); const p=$('p1').value;
+ const m=$('no').value.trim().length<2?'Escribe el nombre.':!(p.length>=8&&/[A-Z]/.test(p)&&/\d/.test(p))?'La contraseña necesita 8 caracteres, una mayúscula y un número.':p!==$('p2').value?'Las contraseñas no coinciden.':!$('ac').checked?'Acepta el aviso de privacidad.':'';
+ $('err').textContent=m; if(!m){$('f').hidden=true;$('ok').hidden=false}};
+</script></body></html>

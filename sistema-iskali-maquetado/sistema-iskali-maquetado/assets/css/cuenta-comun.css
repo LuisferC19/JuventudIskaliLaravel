@@ -67,3 +67,21 @@
 .tabs button{position:relative;z-index:1;height:2.9rem;border:0;border-radius:999px;background:none;font-weight:900;color:var(--muted);transition:color .2s}
 .tabs button[aria-selected=true]{color:var(--texto)}
 .tabs__ind{position:absolute;top:.3rem;bottom:.3rem;left:.3rem;width:calc(50% - .3rem);border-radius:999px;background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.14);transition:transform .3s var(--ease)}
+
+/* =====================================================================
+   v2 · animaciones tomadas del login (B)
+   ===================================================================== */
+/* cada paso entra deslizando un poco; el indicador y las reglas "saltan" al cumplirse */
+.panel-paso{animation:pasoEntra .35s var(--ease)}
+@keyframes pasoEntra{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
+.stepper li.listo .stepper__n{animation:pop .4s var(--ease)}
+.reglas li.ok{animation:pop .35s var(--ease)}
+/* al intentar continuar con errores, los campos marcados se sacuden una vez */
+[data-intento=true] .campo--error input,[data-intento=true] .opciones--error{animation:sacudir .4s}
+/* éxito: la tarjeta entra con rebote mientras Iski celebra arriba */
+.hecho{animation:hechoEntra .55s cubic-bezier(.3,1.35,.5,1)}
+@keyframes hechoEntra{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .panel-paso,.stepper li.listo .stepper__n,.reglas li.ok,.hecho,[data-intento=true] .campo--error input,[data-intento=true] .opciones--error{animation:none!important}
+}

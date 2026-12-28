@@ -1,0 +1,8 @@
+/* piezas nuevas del acceso: código, permisos y páginas sencillas */
+.codigo{width:100%;text-align:center;font:900 2rem/1.2 inherit;letter-spacing:.55em;padding:.8rem 0 .8rem .55em;border:2px solid var(--border);border-radius:16px;background:var(--card);color:var(--texto)}
+.codigo:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 4px color-mix(in srgb,var(--teal) 22%,transparent)}
+.ayuda-codigo{text-align:center;font-weight:700;font-size:.85rem;color:var(--muted);margin:.6rem 0 1rem}
+.correo-demo{border:2px dashed var(--border);border-radius:16px;padding:.9rem 1rem;margin-top:1rem;background:var(--card);color:var(--texto);font-size:.88rem;text-align:left}
+.correo-demo b{display:block;margin-bottom:.3rem}
+/* los controles de la maqueta van al final de la página y no tapan el formulario */
+.demo{position:static;transform:none;margin:1.2rem auto;width:fit-content;max-width:calc(100% - 1.5rem);grid-column:1/-1}
