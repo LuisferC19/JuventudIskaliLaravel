@@ -6,6 +6,7 @@ export default defineConfig({
     plugins: [
         laravel({
             input: [
+                'resources/css/publico.css',
                 'resources/css/app.css',
                 'resources/css/ModulosAdmi.css',
                 'resources/css/iskali-ui.css',

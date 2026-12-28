@@ -1,0 +1,37 @@
+@import '@fontsource-variable/nunito';
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --color-iskali-teal: #0AAFA0;
+    --color-iskali-teal-dark: #057A6F;
+    --color-iskali-teal-light: #00BFA5;
+    --color-iskali-magenta: #C2185B;
+    --color-iskali-magenta-soft: #E91E8C;
+    --color-iskali-lilac: #7C3AED;
+    --color-iskali-lilac-soft: #A78BFA;
+    --color-iskali-yellow: #FBBF24;
+    --color-iskali-background: #F8FFFE;
+    --color-iskali-lavender: #F5F3FF;
+    --color-iskali-text: #1A2E2C;
+    --color-iskali-muted: #3F6B65;
+    --color-iskali-border: #C8EFEB;
+    --color-iskali-card: #FFFFFF;
+
+    --font-sans: 'Nunito Variable', 'Nunito', ui-sans-serif, system-ui, sans-serif;
+
+    --shadow-iskali: 0 10px 30px rgba(5, 122, 111, 0.14);
+    --shadow-iskali-lg: 0 22px 50px rgba(5, 122, 111, 0.22);
+
+    --radius-iskali-sm: 12px;
+    --radius-iskali: 20px;
+    --radius-iskali-lg: 28px;
+
+    --spacing-nav-height: 76px;
+    --ease-iskali: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+[x-cloak] {
+    display: none !important;
+}
