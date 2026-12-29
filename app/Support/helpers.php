@@ -22,8 +22,12 @@ if (! function_exists('cms_ajuste')) {
     }
 
     if (! function_exists('titulo_resaltado')) {
-        function titulo_resaltado(string $titulo): string
+        function titulo_resaltado(string $titulo, ?string $frasePredeterminada = null): string
         {
+            if ($frasePredeterminada && ! str_contains($titulo, '*')) {
+                $titulo = str_replace($frasePredeterminada, "*{$frasePredeterminada}*", $titulo);
+            }
+
             $escapado = e($titulo);
             return preg_replace('/\*([^*]+)\*/', '<span class="u">$1</span>', $escapado) ?? $escapado;
         }

@@ -30,7 +30,7 @@ class AjustesRequest extends FormRequest
     public function rules(): array
     {
         $seccion = (string) $this->input('seccion');
-        $comunes = ['seccion' => ['required', Rule::in(['identidad','titulos','contacto','privacidad'])]];
+        $comunes = ['seccion' => ['required', Rule::in(['identidad','titulos','contacto','privacidad','decoracion'])]];
         $reglas = match ($seccion) {
             'identidad' => [
             'sitio_titulo' => ['nullable','string','max:150'],
@@ -74,6 +74,10 @@ class AjustesRequest extends FormRequest
             ],
             'privacidad' => [
             'aviso_privacidad' => ['nullable','string','max:20000'],
+            ],
+            'decoracion' => [
+            'efectos_activo' => ['required', Rule::in(['0','1'])],
+            'efectos_estacion' => ['required', Rule::in(['auto','invierno','primavera','verano','otono'])],
             ],
             default => [],
         };

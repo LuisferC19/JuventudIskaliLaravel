@@ -16,7 +16,7 @@ class CmsService
         'contacto_whatsapp','whatsapp_mensaje','contacto_direccion','contacto_correo','contacto_horario',
         'red_facebook','red_instagram','red_tiktok','aviso_privacidad',
         'hero_titulo','titulo_nosotros','titulo_hacemos','titulo_historia','titulo_noticias',
-        'titulo_ayudar','titulo_acopios','titulo_aliados','titulo_redes',
+        'titulo_ayudar','titulo_acopios','titulo_aliados','titulo_redes','efectos_activo','efectos_estacion',
     ];
 
     public function ajuste(string $clave, ?string $default = null): ?string
@@ -136,6 +136,7 @@ class CmsService
 
     private function grupoAjuste(string $clave): string
     {
+        if (str_starts_with($clave, 'efectos_')) return 'decoracion';
         if (str_starts_with($clave, 'eje_') || str_starts_with($clave, 'nosotros_')) return 'nosotros';
         if (str_starts_with($clave, 'contacto_') || str_starts_with($clave, 'red_')) return 'contacto';
         if ($clave === 'aviso_privacidad') return 'legal';

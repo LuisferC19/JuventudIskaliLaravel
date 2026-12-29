@@ -39,4 +39,22 @@
 @csrf @method('PUT')<input type="hidden" name="seccion" value="privacidad">
 <section><h2>Aviso de privacidad</h2><p class="cms-help">Texto plano publicado en el sitio público.</p><label>Contenido <textarea name="aviso_privacidad" maxlength="20000">{{ old('aviso_privacidad', $ajustes['aviso_privacidad'] ?? '') }}</textarea></label>@error('aviso_privacidad')<small class="cms-error">{{ $message }}</small>@enderror<div class="toolbar"><button class="btn btn-primary btn-editar cms-submit">Guardar aviso de privacidad</button></div></section>
 </form>
+<form method="POST" action="{{ route('cms.ajustes.update') }}" class="cms-settings">
+@csrf @method('PUT')<input type="hidden" name="seccion" value="decoracion">
+<section><h2>Decoración de temporada</h2><p class="cms-help">Controla los efectos visuales de la página pública. Si el visitante prefiere reducir movimiento, no se mostrarán.</p>
+<label>Efectos de temporada
+<select name="efectos_activo">
+<option value="1" {{ old('efectos_activo', $ajustes['efectos_activo'] ?? '1') === '1' ? 'selected' : '' }}>Activados</option>
+<option value="0" {{ old('efectos_activo', $ajustes['efectos_activo'] ?? '1') === '0' ? 'selected' : '' }}>Apagados</option>
+</select>
+</label>@error('efectos_activo')<small class="cms-error">{{ $message }}</small>@enderror
+<label>Temporada
+<select name="efectos_estacion">
+@foreach(['auto'=>'Automática','invierno'=>'Invierno','primavera'=>'Primavera','verano'=>'Verano','otono'=>'Otoño'] as $valor => $etiqueta)
+<option value="{{ $valor }}" {{ old('efectos_estacion', $ajustes['efectos_estacion'] ?? 'auto') === $valor ? 'selected' : '' }}>{{ $etiqueta }}</option>
+@endforeach
+</select><small>La opción automática elige la temporada por la fecha.</small>
+</label>@error('efectos_estacion')<small class="cms-error">{{ $message }}</small>@enderror
+<div class="toolbar"><button class="btn btn-primary btn-editar cms-submit">Guardar decoración</button></div></section>
+</form>
 </div></main></div>@include('cms._scripts')@endsection

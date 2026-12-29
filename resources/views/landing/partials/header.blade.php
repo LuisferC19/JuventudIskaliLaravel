@@ -6,7 +6,7 @@
       <span class="menu__acc">
       @auth
         @if($panel_url)<a class="btn btn--login" href="{{ $panel_url }}">Mi panel</a>@endif
-        <form method="POST" action="{{ route('logout') }}" style="display:inline">@csrf<button class="btn btn--mag" type="submit">Cerrar sesión</button></form>
+        <form method="POST" action="{{ route('logout') }}" class="menu__logout">@csrf<button class="btn btn--mag" type="submit">Cerrar sesión</button></form>
       @else
         <a class="btn btn--login" href="{{ route('login') }}"><svg class="i" aria-hidden="true"><use href="#user"/></svg> Iniciar sesión</a>
         <a class="btn btn--mag" href="{{ route('registro') }}">Únete</a>

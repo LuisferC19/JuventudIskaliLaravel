@@ -38,9 +38,11 @@ Route::get('/ui', function () {
 })->name('ui.gallery');
 
 Route::get('/aviso-de-privacidad', function (CmsService $cms) {
+    $ajustes = $cms->ajustes(['sitio_titulo','efectos_activo','efectos_estacion']);
+    $ajustes['sitio_titulo'] = trim((string) $ajustes['sitio_titulo']) ?: 'Colectivo Juventud Iskali';
     return view('landing.privacidad', [
         'texto' => $cms->ajuste('aviso_privacidad', ''),
-        'ajustes' => $cms->ajustes(['sitio_titulo']),
+        'ajustes' => $ajustes,
     ]);
 })->name('aviso.privacidad');
 
@@ -66,7 +68,7 @@ Route::get('/verificar/{folio}', VerificarDiplomaController::class)
     ->middleware('throttle:30,1')
     ->name('verificar.diploma');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', \App\Http\Middleware\RegistrarUsuarioEnBitacora::class])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/mi-portal', [DonadorPortalController::class, 'index'])->name('donador.portal');
     Route::get('/dashboard', [DashboardController::class, 'index'])->middleware('permiso:dashboard,ver')->name('dashboard');

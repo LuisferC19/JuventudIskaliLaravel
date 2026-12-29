@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\DashboardService;
+use App\Services\PanelSuperAdminService;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -11,8 +12,13 @@ class DashboardController extends Controller
     {
     }
 
-    public function index(): View
+    public function index(PanelSuperAdminService $panel): View
     {
+        // La maqueta se pasa un rol a la vez: por ahora solo el SuperAdmin usa el diseño nuevo.
+        if (auth()->user()->esRol('superadmin')) {
+            return view('panel.inicio-superadmin', $panel->datos());
+        }
+
         $datos = $this->dashboard->datos((int) auth()->id());
         $kpis = $datos['kpis'];
         $charts = $datos['charts'];

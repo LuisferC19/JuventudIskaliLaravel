@@ -65,6 +65,12 @@ class LandingService
         foreach (['contacto_whatsapp','whatsapp_mensaje','contacto_direccion','contacto_correo','contacto_horario','red_facebook','red_instagram','red_tiktok','aviso_privacidad'] as $clave) {
             $valores[$clave] = trim((string) ($valores[$clave] ?? ''));
         }
+        $valores['efectos_activo'] = in_array((string) ($valores['efectos_activo'] ?? '1'), ['0','1'], true)
+            ? (string) ($valores['efectos_activo'] ?? '1')
+            : '1';
+        $valores['efectos_estacion'] = in_array(($valores['efectos_estacion'] ?? 'auto'), ['auto','invierno','primavera','verano','otono'], true)
+            ? ($valores['efectos_estacion'] ?? 'auto')
+            : 'auto';
         return $valores;
     }
 
@@ -100,7 +106,7 @@ class LandingService
                 'nombre' => $eje->nombre,
                 'descripcion' => $eje->descripcion,
                 'proyectos' => $proyectos,
-                'imagen' => $this->cms->imagenUrl($eje->imagen) ?? asset('img/landing/imagen-prueba.jpg'),
+                'imagen' => $this->imagenPublica($eje->imagen),
                 'alt' => $eje->alt ?: '',
             ];
         })->all();
@@ -112,10 +118,10 @@ class LandingService
         return CmsHito::activos()->orderBy('anio')->get()->map(fn (CmsHito $h) => [
             'anio' => (int) $h->anio,
             'titulo' => $h->titulo,
-            'texto' => $h->texto ?: '',
-            'imagen' => $h->imagen ? $this->cms->imagenUrl($h->imagen) : asset('img/landing/imagen-prueba.jpg'),
+            'texto' => $h->texto && ! str_starts_with($h->texto, 'Texto por completar desde el panel') ? $h->texto : '',
+            'imagen' => $this->imagenPublica($h->imagen),
             'alt' => $h->alt ?: '',
-        ])->all();
+        ])->reject(fn (array $h) => $h['texto'] === '' && ! $h['imagen'] && $h['titulo'] === "Actividades de {$h['anio']}")->values()->all();
     }
 
     private function publicaciones(): array
@@ -127,9 +133,9 @@ class LandingService
             ->map(fn (CmsPublicacion $p) => [
                 'titulo' => $p->titulo,
                 'descripcion' => $p->descripcion ?: '',
-                'imagen' => $this->cms->imagenUrl($p->imagen) ?? asset('img/landing/imagen-prueba.jpg'),
+                'imagen' => $this->imagenPublica($p->imagen),
                 'alt' => $p->alt ?: '',
-                'fecha' => $p->fecha_jornada ? $p->fecha_jornada->locale('es')->translatedFormat('j \\d\\e F') : 'Fecha por confirmar',
+                'fecha' => $p->fecha_jornada ? $p->fecha_jornada->locale('es')->translatedFormat('j \\d\\e F') : '',
             ])->all();
     }
 
@@ -161,6 +167,11 @@ class LandingService
         if (! Schema::hasTable('puntos_acopio')) return ['smt'=>[],'tlx'=>[]];
         $resultado = ['smt'=>[],'tlx'=>[]];
         PuntoAcopio::query()->where('activo', true)->orderBy('orden')->get()->each(function (PuntoAcopio $p) use (&$resultado): void {
+            if (collect([$p->nombre, $p->direccion, $p->referencia, $p->horario, $p->insumos_prioritarios])
+                ->contains(fn ($dato) => $dato && preg_match('/\b(?:pendiente|por completar|por confirmar|ejemplo)\b/i', $dato))) {
+                return;
+            }
+
             $clave = $p->sede === 'tlaxcala' ? 'tlx' : 'smt';
             $resultado[$clave][] = [
                 'nombre' => $p->nombre,
@@ -170,6 +181,9 @@ class LandingService
                 'horario' => $p->horario,
                 'insumos' => $p->insumos_prioritarios,
                 'maps_url' => url_segura($p->maps_url),
+                'maps_query' => $p->direccion && ! preg_match('/por completar|por confirmar|direcci[oó]n pendiente|direccion pendiente|ejemplo/i', $p->direccion)
+                    ? urlencode($p->nombre.', '.$p->direccion.($p->sede === 'tlaxcala' ? ', Tlaxcala' : ', San Martín Texmelucan, Puebla'))
+                    : null,
             ];
         });
         return $resultado;
@@ -183,6 +197,12 @@ class LandingService
             'logo' => $this->cms->imagenUrl($a->logo),
             'url' => url_segura($a->url),
         ])->all();
+    }
+
+    private function imagenPublica(?string $ruta): ?string
+    {
+        if (! $ruta || $ruta === 'img/landing/imagen-prueba.jpg') return null;
+        return $this->cms->imagenUrl($ruta);
     }
 
     private function cifras(array $ajustes): array

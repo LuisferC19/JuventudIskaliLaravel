@@ -18,6 +18,7 @@ export default defineConfig({
                 'resources/js/AppSistema.js',
                 'resources/js/Validaciones.js',
                 'resources/js/dashboard.js',
+                'resources/js/panel.js',
                 'resources/js/landing.js',
                 'resources/js/auth.js',
                 'resources/js/publico-login.js',

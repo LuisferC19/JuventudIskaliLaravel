@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Nunito", system-ui, sans-serif;
+  --color-iskali-teal: #057a6f;
+  --color-iskali-teal-light: #0aafa0;
+  --color-iskali-purple: #5b2bb5;
+  --color-iskali-purple-light: #7c3aed;
+  --color-iskali-magenta: #c2185b;
+}
+
+/* Estilos de la maqueta final. Solo los usan las pantallas que extienden layouts.panel */
+@import './panel/login-comun.css';
+@import './panel/panel-comun.css';
+@import './panel/panel-final.css';
+
+/* Ajustes para usar enlaces donde la maqueta usaba botones */
+a.side__a, a.hb, a.icon-btn, a.btn-s { text-decoration: none; }
+.side nav { overflow-y: auto; }
+.side__salir { margin-left: auto; }
+.vacio-panel { padding: 1rem 0; color: var(--muted); font-weight: 700; }

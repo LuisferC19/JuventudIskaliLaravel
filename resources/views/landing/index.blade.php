@@ -2,7 +2,7 @@
 @section('title', ($ajustes['sitio_titulo'] ?? 'Juventud Iskali').' | '.$ajustes['sitio_titulo'])
 @section('description', $ajustes['sitio_descripcion'])
 @php
-$ogImage = count($publicaciones) ? $publicaciones[0]['imagen'] : asset('img/landing/imagen-prueba.jpg');
+$ogImage = count($publicaciones) ? ($publicaciones[0]['imagen'] ?? null) : null;
 $redesSeo = array_values(array_filter([$ajustes['red_facebook'] ?? null, $ajustes['red_instagram'] ?? null, $ajustes['red_tiktok'] ?? null], fn ($v) => url_segura($v)));
 $contactoJsonLd = array_filter([
     'telephone' => ($ajustes['contacto_whatsapp'] ?? null) ? '52'.preg_replace('/\D/', '', $ajustes['contacto_whatsapp']) : null,
@@ -24,11 +24,13 @@ if (count($contactoJsonLd)) $jsonLd['contactPoint'] = $contactoJsonLd;
 <meta property="og:title" content="{{ $ajustes['sitio_titulo'] }}">
 <meta property="og:description" content="{{ $ajustes['sitio_descripcion'] }}">
 <meta property="og:url" content="{{ url()->current() }}">
-<meta property="og:image" content="{{ $ogImage }}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ $ajustes['sitio_titulo'] }}">
 <meta name="twitter:description" content="{{ $ajustes['sitio_descripcion'] }}">
+@if($ogImage)
+<meta property="og:image" content="{{ $ogImage }}">
 <meta name="twitter:image" content="{{ $ogImage }}">
+@endif
 <script type="application/ld+json">@json($jsonLd)</script>
 @endsection
 @section('content')
@@ -42,13 +44,13 @@ if (count($contactoJsonLd)) $jsonLd['contactPoint'] = $contactoJsonLd;
 @include('landing.partials.cinta')
 @includeWhen(count($cifras), 'landing.partials.cifras')
 @include('landing.partials.nosotros')
-@include('landing.partials.hacemos')
+@includeWhen(count($ejes), 'landing.partials.hacemos')
 @includeWhen(count($hitos), 'landing.partials.historia')
 @include('landing.partials.actividades')
 @include('landing.partials.ayudar')
 @include('landing.partials.acopios')
-@include('landing.partials.aliados')
-@include('landing.partials.redes')
+@includeWhen(count($aliados), 'landing.partials.aliados')
+@includeWhen(count($redesSeo) || $whatsapp, 'landing.partials.redes')
 </main>
 @include('landing.partials.dialogo-noticia')
 @include('landing.partials.footer')

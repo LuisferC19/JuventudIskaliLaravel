@@ -1,3 +1,5 @@
+import './efectos.js';
+
 /* =====================================================================
    JUVENTUD ISKALI · MAQUETADO LANDING · base.js  (JavaScript puro, sin librerías)
    En el proyecto real estas animaciones se pasan a GSAP + ScrollTrigger y
@@ -128,6 +130,13 @@
     });
   });
 
+  $$('img[data-image-fallback]').forEach(function(img){
+    var placeholder=img.parentElement.querySelector('[data-image-placeholder]');
+    img.addEventListener('error',function(){img.hidden=true;if(placeholder)placeholder.hidden=false});
+    img.addEventListener('load',function(){img.hidden=false;if(placeholder)placeholder.hidden=true});
+    if(img.complete&&!img.naturalWidth){img.hidden=true;if(placeholder)placeholder.hidden=false}
+  });
+
   /* ---- Filtro por zona (SMT / TLX) ---- */
   $$('[data-filter-group]').forEach(function(g){
     var scope=g.closest('section')||document;
@@ -152,6 +161,17 @@
         $('#dlg-title').textContent=b.dataset.title;
         $('#dlg-date').textContent=b.dataset.date;
         $('#dlg-text').textContent=b.dataset.text;
+        var image=$('#dlg-image',dlg),imageWrap=$('[data-dialog-image-wrapper]',dlg);
+        image.removeAttribute('src');
+        imageWrap.hidden=true;
+        if(b.dataset.image){
+          image.alt=b.dataset.alt||'';
+          image.onload=function(){if(image.naturalWidth)imageWrap.hidden=false};
+          image.onerror=function(){imageWrap.hidden=true};
+          image.src=b.dataset.image;
+        }else{
+          image.alt='';
+        }
         dlg.showModal();
       });
     });
@@ -213,12 +233,23 @@
     function go(b){
       var idx=yrs.indexOf(b);
       yrs.forEach(function(y,i){y.classList.toggle('is-past',i<=idx);y.setAttribute('aria-pressed',y===b)});
-      $('.tl__fill',tl).style.width=(idx/(yrs.length-1)*100)+'%';
+      $('.tl__fill',tl).style.width=(yrs.length>1?idx/(yrs.length-1)*100:100)+'%';
       $('#tl-year',pane).textContent=b.dataset.year;
       $('#tl-title',pane).textContent=b.dataset.title;
       $('#tl-text',pane).textContent=b.dataset.text;
-      var img=$('.tl__fig img',pane);
-      if(img){img.src=b.dataset.img||img.src;img.alt=b.dataset.alt||''}
+      var figura=$('.tl__fig',pane),img=$('img',figura);
+      var placeholder=$('[data-image-placeholder]',figura);
+      if(b.dataset.img){
+        if(!img){img=document.createElement('img');img.className='ph';img.width=900;img.height=506;figura.appendChild(img)}
+        img.removeAttribute('src');img.alt=b.dataset.alt||'';img.hidden=true;
+        img.onload=function(){img.hidden=false;if(placeholder)placeholder.hidden=true};
+        img.onerror=function(){img.hidden=true;if(placeholder)placeholder.hidden=false};
+        if(placeholder)placeholder.hidden=false;
+        img.src=b.dataset.img;
+      }else{
+        if(img){img.removeAttribute('src');img.alt='';img.hidden=true}
+        if(placeholder)placeholder.hidden=false;
+      }
       pane.classList.remove('is-swap');void pane.offsetWidth;pane.classList.add('is-swap');
     }
     yrs.forEach(function(y){y.addEventListener('click',function(){go(y)})});
@@ -252,7 +283,7 @@
         var fecha=new Date(mes.getFullYear(),mes.getMonth(),dia),iso=fecha.getFullYear()+'-'+String(fecha.getMonth()+1).padStart(2,'0')+'-'+String(dia).padStart(2,'0');
         var evento=eventos.find(function(e){return (e.fecha_iso||'').slice(0,10)==iso});
         var el=document.createElement(evento?'button':'span');el.className='cal__day'+(evento?' cal__day--ev':'')+(fecha.toDateString()==hoy.toDateString()?' is-today':'');
-        el.textContent=dia;if(evento){el.type='button';el.dataset.evento=evento.id;el.setAttribute('aria-label',dia+' de '+nombreMeses[mes.getMonth()]+' '+mes.getFullYear()+': '+evento.titulo);el.addEventListener('click',function(){seleccionar(JSON.parse(JSON.stringify(eventos.find(function(e){return e.id==this.dataset.evento})||{})),this)})}
+        el.textContent=dia;if(evento){el.type='button';el.dataset.evento=evento.id;el.setAttribute('aria-label',dia+' de '+nombreMeses[mes.getMonth()]+' '+mes.getFullYear()+': '+evento.titulo);(function(boton,id){boton.addEventListener('click',function(){var seleccionado=eventos.find(function(e){return e.id==id})||{};seleccionar(JSON.parse(JSON.stringify(seleccionado)),boton)})})(el,evento.id)}
         grid.appendChild(el);
       }
       var prev=$('[data-cal-prev]',grid),next=$('[data-cal-next]',grid);if(prev)prev.disabled=mes<=minMes;if(next)next.disabled=mes>=maxMes;
