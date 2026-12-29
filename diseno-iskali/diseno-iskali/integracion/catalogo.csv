@@ -1,0 +1,62 @@
+﻿archivo,nombre,uso,tabla.columna sugerida,estado
+insignias/primera-donacion.png,Primera donación,insignia donador,insignias.imagen_url,ya existe
+insignias/aliado-constante.png,Aliado constante,insignia donador,insignias.imagen_url,ya existe
+insignias/corazon-generoso.png,Corazón generoso,insignia donador,insignias.imagen_url,propuesta
+insignias/despensa-llena.png,Despensa llena,insignia donador,insignias.imagen_url,propuesta
+insignias/ropero-solidario.png,Ropero solidario,insignia donador,insignias.imagen_url,propuesta
+insignias/mochila-lista.png,Mochila lista,insignia donador,insignias.imagen_url,propuesta
+insignias/salud-para-todos.png,Salud para todos,insignia donador,insignias.imagen_url,propuesta
+insignias/primer-paso.png,Primer paso,insignia voluntario,insignias.imagen_url,propuesta
+insignias/siempre-puntual.png,Siempre puntual,insignia voluntario,insignias.imagen_url,propuesta
+insignias/racha-de-fuego.png,Racha de fuego,insignia voluntario,insignias.imagen_url,propuesta
+insignias/guardian-verde.png,Guardián verde,insignia voluntario,insignias.imagen_url,propuesta
+insignias/manos-a-la-obra.png,Manos a la obra,insignia voluntario,insignias.imagen_url,propuesta
+insignias/sonrisas.png,Fábrica de sonrisas,insignia voluntario,insignias.imagen_url,propuesta
+insignias/cronista.png,Ojo de cronista,insignia voluntario,insignias.imagen_url,propuesta
+insignias/cero-residuo.png,Cero residuo,insignia voluntario,insignias.imagen_url,propuesta
+insignias/campista.png,Rumbo al campamento,insignia voluntario,insignias.imagen_url,propuesta
+insignias/voz-iskali.png,Voz Iskali,insignia voluntario,insignias.imagen_url,propuesta
+niveles/nivel-bronce.png,Bronce,nivel de donador,niveles_gamificacion.imagen_url,ya existe
+niveles/nivel-plata.png,Plata,nivel de donador,niveles_gamificacion.imagen_url,ya existe
+niveles/nivel-oro.png,Oro,nivel de donador,niveles_gamificacion.imagen_url,ya existe
+niveles/nivel-diamante.png,Diamante,nivel de donador,niveles_gamificacion.imagen_url,ya existe
+premios/playera.png,Playera Iskali,premio (20 puntos),cat_premios.imagen_url,ya existe
+premios/termo.png,Termo Iskali,premio (35 puntos),cat_premios.imagen_url,ya existe
+premios/pulsera.png,Pulsera Iskali,premio (8 puntos),cat_premios.imagen_url,propuesta
+premios/stickers.png,Paquete de calcomanías,premio (5 puntos),cat_premios.imagen_url,propuesta
+premios/pin.png,Pin Iskali,premio (10 puntos),cat_premios.imagen_url,propuesta
+premios/libreta.png,Libreta de jornadas,premio (15 puntos),cat_premios.imagen_url,propuesta
+premios/paliacate.png,Paliacate Iski,premio (12 puntos),cat_premios.imagen_url,propuesta
+premios/gorra.png,Gorra Iskali,premio (25 puntos),cat_premios.imagen_url,propuesta
+premios/bolsa.png,Bolsa de tela,premio (18 puntos),cat_premios.imagen_url,propuesta
+premios/botella.png,Botella reutilizable,premio (22 puntos),cat_premios.imagen_url,propuesta
+premios/taza.png,Taza Iskali,premio (20 puntos),cat_premios.imagen_url,propuesta
+premios/mochila.png,Mochila ligera,premio (60 puntos),cat_premios.imagen_url,propuesta
+premios/sudadera.png,Sudadera Iskali,premio (80 puntos),cat_premios.imagen_url,propuesta
+web/banners/voluntariado.jpg,Convocatoria de voluntariado abierta,portada (subir desde Sitio web),cms_banners.imagen,propuesta
+web/banners/donar.jpg,Dona en especie,portada (subir desde Sitio web),cms_banners.imagen,propuesta
+web/banners/cobijas.jpg,Cobijas de invierno,portada (subir desde Sitio web),cms_banners.imagen,propuesta
+web/banners/ambiente.jpg,Cuidemos el ambiente,portada (subir desde Sitio web),cms_banners.imagen,propuesta
+web/banners/campamento.jpg,Campamento formativo,portada (subir desde Sitio web),cms_banners.imagen,propuesta
+web/banners/gracias.jpg,Gracias por sumar,portada (subir desde Sitio web),cms_banners.imagen,propuesta
+web/noticias/reforestacion.jpg,Reforestación comunitaria,noticias,cms_publicaciones.imagen,propuesta
+web/noticias/despensas.jpg,Entrega de despensas,noticias,cms_publicaciones.imagen,propuesta
+web/noticias/ropa.jpg,Re-Vístete: trueque de ropa,noticias,cms_publicaciones.imagen,propuesta
+web/noticias/juguetes.jpg,"Un juguete, una sonrisa",noticias,cms_publicaciones.imagen,propuesta
+web/noticias/libros.jpg,Trueque de libros,noticias,cms_publicaciones.imagen,propuesta
+web/noticias/tapitas.jpg,"Una tapita, un granito de arena",noticias,cms_publicaciones.imagen,propuesta
+web/noticias/hospitales.jpg,Visitas y acompañamiento,noticias,cms_publicaciones.imagen,propuesta
+web/noticias/huertos.jpg,Taller de huertos,noticias,cms_publicaciones.imagen,propuesta
+web/actividades/limpieza.jpg,Limpieza de barranca,actividades,(revisar: actividades no tiene columna de imagen en esta lista),propuesta
+web/actividades/acopio.jpg,Jornada de acopio,actividades,(revisar: actividades no tiene columna de imagen en esta lista),propuesta
+web/actividades/adultos-mayores.jpg,Acompañamiento a adultos mayores,actividades,(revisar: actividades no tiene columna de imagen en esta lista),propuesta
+web/actividades/feria.jpg,Feria ecológica,actividades,(revisar: actividades no tiene columna de imagen en esta lista),propuesta
+web/actividades/utiles.jpg,Armado de kits escolares,actividades,(revisar: actividades no tiene columna de imagen en esta lista),propuesta
+web/actividades/botiquin.jpg,Clasificación de medicamentos,actividades,(revisar: actividades no tiene columna de imagen en esta lista),propuesta
+web/actividades/colillas.jpg,Recolecta de colillas,actividades,(revisar: actividades no tiene columna de imagen en esta lista),propuesta
+web/actividades/posada.jpg,Posada solidaria,actividades,(revisar: actividades no tiene columna de imagen en esta lista),propuesta
+web/campanas/acopio-alimentos.jpg,Acopio de alimentos 2026,campanas,campanas.imagen_url,propuesta
+web/campanas/re-vistete.jpg,Re-Vístete,campanas,campanas.imagen_url,propuesta
+web/campanas/medicina.jpg,Medicina para todos,campanas,campanas.imagen_url,propuesta
+web/campanas/utiles.jpg,Útiles escolares 2026,campanas,campanas.imagen_url,propuesta
+web/campanas/cobijas.jpg,Cobijas de invierno,campanas,campanas.imagen_url,propuesta

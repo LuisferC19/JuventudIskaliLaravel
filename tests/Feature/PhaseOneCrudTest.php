@@ -47,15 +47,15 @@ class PhaseOneCrudTest extends TestCase
             'nombre' => 'María',
             'apellido' => 'Pérez López',
             'email' => 'maria@example.test',
-            'password' => 'secret2',
-            'confirmar_password' => 'secret2',
+            'password' => 'Secret2Aa',
+            'confirmar_password' => 'Secret2Aa',
             'id_rol' => 1,
             'estatus' => Usuario::ESTATUS_ACTIVO,
             'sede' => null,
         ])->assertRedirect(route('usuarios.index'));
 
         $usuario = Usuario::where('email', 'maria@example.test')->firstOrFail();
-        $this->assertTrue(Hash::check('secret2', $usuario->contrasena_hash));
+        $this->assertTrue(Hash::check('Secret2Aa', $usuario->contrasena_hash));
         $this->assertSame(0, $usuario->intentos_fallidos);
     }
 
@@ -278,18 +278,23 @@ class PhaseOneCrudTest extends TestCase
 
     public function test_desbloquear_reinicia_intentos_y_fecha_de_bloqueo(): void
     {
-        $this->administrador->update([
+        $otro = Usuario::create([
+            'id_rol' => 2,
+            'nombre' => 'Otro',
+            'apellido' => 'Bloqueado',
+            'email' => 'otro-bloqueado@example.test',
+            'contrasena_hash' => Hash::make('Secret4Aa'),
             'estatus' => Usuario::ESTATUS_BLOQUEADO,
             'intentos_fallidos' => 5,
             'fecha_bloqueo_temporal' => now(),
         ]);
 
-        $this->post(route('usuarios.desbloquear', $this->administrador->id_usuario))
+        $this->post(route('usuarios.desbloquear', $otro->id_usuario))
             ->assertRedirect(route('usuarios.index'));
 
-        $this->assertSame(0, $this->administrador->fresh()->intentos_fallidos);
-        $this->assertNull($this->administrador->fresh()->fecha_bloqueo_temporal);
-        $this->assertSame(Usuario::ESTATUS_ACTIVO, $this->administrador->fresh()->estatus);
+        $this->assertSame(0, $otro->fresh()->intentos_fallidos);
+        $this->assertNull($otro->fresh()->fecha_bloqueo_temporal);
+        $this->assertSame(Usuario::ESTATUS_ACTIVO, $otro->fresh()->estatus);
     }
 
     public function test_aprobar_activa_solo_una_cuenta_pendiente(): void
@@ -337,6 +342,73 @@ class PhaseOneCrudTest extends TestCase
         $this->assertSame(0, $datos['usuariosInactivos']);
     }
 
+    public function test_contrasena_de_usuario_debe_tener_mayuscula_y_numero(): void
+    {
+        $this->from(route('usuarios.create'))
+            ->post(route('usuarios.store'), [
+                'nombre' => 'Ana',
+                'apellido' => 'Prueba',
+                'email' => 'ana-weak@example.test',
+                'password' => 'password',
+                'confirmar_password' => 'password',
+                'id_rol' => 1,
+                'estatus' => Usuario::ESTATUS_ACTIVO,
+            ])
+            ->assertRedirect(route('usuarios.create'))
+            ->assertSessionHasErrors('password');
+    }
+
+    public function test_correo_repetido_es_rechazado(): void
+    {
+        $this->from(route('usuarios.create'))
+            ->post(route('usuarios.store'), [
+                'nombre' => 'Otro',
+                'apellido' => 'Admin',
+                'email' => $this->administrador->email,
+                'password' => 'Password123',
+                'confirmar_password' => 'Password123',
+                'id_rol' => 1,
+                'estatus' => Usuario::ESTATUS_ACTIVO,
+            ])
+            ->assertRedirect(route('usuarios.create'))
+            ->assertSessionHasErrors('email');
+    }
+
+    public function test_no_se_puede_eliminar_a_si_mismo(): void
+    {
+        $this->delete(route('usuarios.destroy', $this->administrador->id_usuario))
+            ->assertRedirect(route('usuarios.index'))
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseHas('usuarios', ['id_usuario' => $this->administrador->id_usuario]);
+    }
+
+    public function test_no_se_puede_quitar_el_rol_o_bloquear_a_si_mismo(): void
+    {
+        $this->from(route('usuarios.edit', $this->administrador->id_usuario))
+            ->put(route('usuarios.update', $this->administrador->id_usuario), [
+                'nombre' => 'Admin',
+                'apellido' => 'Pruebas',
+                'email' => $this->administrador->email,
+                'id_rol' => 2,
+                'estatus' => Usuario::ESTATUS_ACTIVO,
+                'sede' => 'ambas',
+            ])
+            ->assertRedirect(route('usuarios.edit', $this->administrador->id_usuario))
+            ->assertSessionHasErrors('id_rol');
+
+        $this->from(route('usuarios.edit', $this->administrador->id_usuario))
+            ->put(route('usuarios.update', $this->administrador->id_usuario), [
+                'nombre' => 'Admin',
+                'apellido' => 'Pruebas',
+                'email' => $this->administrador->email,
+                'id_rol' => 1,
+                'estatus' => Usuario::ESTATUS_BLOQUEADO,
+            ])
+            ->assertRedirect(route('usuarios.edit', $this->administrador->id_usuario))
+            ->assertSessionHasErrors('estatus');
+    }
+
     public function test_sede_es_obligatoria_para_el_rol_coordinador(): void
     {
         $this->from(route('usuarios.create'))
@@ -344,8 +416,8 @@ class PhaseOneCrudTest extends TestCase
                 'nombre' => 'Coordinador',
                 'apellido' => 'Prueba',
                 'email' => 'coordinador@example.test',
-                'password' => 'secret3',
-                'confirmar_password' => 'secret3',
+                'password' => 'Secret3Aa',
+                'confirmar_password' => 'Secret3Aa',
                 'id_rol' => 2,
                 'estatus' => Usuario::ESTATUS_ACTIVO,
             ])

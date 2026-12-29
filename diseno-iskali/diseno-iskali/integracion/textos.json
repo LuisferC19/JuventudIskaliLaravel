@@ -1,0 +1,394 @@
+{
+ "diploma-donador-bronce": {
+  "formato": "h",
+  "titulo": "RECONOCIMIENTO",
+  "subtitulo": "Aportación en especie · Nivel Bronce",
+  "intro": "El Colectivo Juventud Iskali reconoce a",
+  "nombre": "María Fernanda López Ruiz",
+  "etiqueta": "Donadora o donador",
+  "variantes": [
+   "Por dar el primer paso y compartir con quienes más lo necesitan. Tu aportación en especie se convierte en alimento, abrigo y ánimo para personas de San Martín Texmelucan y Tlaxcala. Gracias por confiar en nosotros.",
+   "Porque toda gran ayuda empieza con un gesto sencillo. Tu donación abre camino a nuevas jornadas de servicio y nos recuerda que entre todos sí se puede.",
+   "Por sumarte a la causa con generosidad. Nadie puede hacerlo todo, pero todos podemos hacer algo, y tú ya hiciste tu parte."
+  ],
+  "medalla": "niveles/nivel-bronce.png",
+  "sello": "mecenas-bronce",
+  "cifras": [
+   [
+    "1",
+    "Aportaciones"
+   ],
+   [
+    "2026",
+    "Periodo"
+   ]
+  ],
+  "folio": "ISK-DON-2026-00000",
+  "qr": true
+ },
+ "diploma-donador-plata": {
+  "formato": "h",
+  "titulo": "RECONOCIMIENTO",
+  "subtitulo": "Mecenazgo en especie · Nivel Plata",
+  "intro": "Se otorga el presente reconocimiento a",
+  "nombre": "Grupo Juvenil de Ejemplo",
+  "etiqueta": "Grupo donante",
+  "variantes": [
+   "Por su constancia. Cada aportación de este año ha permitido que nuestras jornadas lleguen preparadas y con las manos llenas. Su apoyo sostenido fortalece el trabajo comunitario del colectivo.",
+   "Por volver una y otra vez. La ayuda que se repite permite planear, cumplir y llegar más lejos. Gracias por ser parte habitual de esta red.",
+   "Por demostrar que la solidaridad organizada transforma. Gracias por caminar con nosotros durante este periodo."
+  ],
+  "medalla": "niveles/nivel-plata.png",
+  "sello": "mecenas-plata",
+  "cifras": [
+   [
+    "4",
+    "Aportaciones"
+   ],
+   [
+    "2026",
+    "Periodo"
+   ]
+  ],
+  "folio": "ISK-DON-2026-00000",
+  "qr": true
+ },
+ "diploma-donador-oro": {
+  "formato": "h",
+  "titulo": "RECONOCIMIENTO",
+  "subtitulo": "Mecenazgo en especie · Nivel Oro",
+  "intro": "Se otorga con gratitud a",
+  "nombre": "Panadería La Espiga de Ejemplo",
+  "etiqueta": "Empresa donante",
+  "variantes": [
+   "Por su compromiso destacado con nuestra comunidad. Sus aportaciones multiplican el alcance de las campañas del colectivo y demuestran que una empresa también puede ser buena vecina.",
+   "Por poner sus recursos al servicio de los demás. Gracias a aliados como ustedes, las campañas alcanzan sus metas y la esperanza se vuelve algo concreto.",
+   "Por una generosidad que inspira a otros a sumarse. Reconocemos su responsabilidad social y su cercanía con las familias de la región."
+  ],
+  "medalla": "niveles/nivel-oro.png",
+  "sello": "mecenas-oro",
+  "cifras": [
+   [
+    "9",
+    "Aportaciones"
+   ],
+   [
+    "2026",
+    "Periodo"
+   ]
+  ],
+  "folio": "ISK-DON-2026-00000",
+  "qr": true
+ },
+ "diploma-donador-diamante": {
+  "formato": "h",
+  "titulo": "GRAN RECONOCIMIENTO",
+  "subtitulo": "Máximo mecenazgo · Nivel Diamante",
+  "intro": "La Directiva del colectivo distingue a",
+  "nombre": "María Fernanda López Ruiz",
+  "etiqueta": "Aliada o aliado estratégico",
+  "variantes": [
+   "Por una trayectoria de apoyo excepcional. Su liderazgo solidario ha acompañado al colectivo en sus proyectos más importantes y deja una huella que permanecerá en nuestra comunidad.",
+   "Por creer en la juventud y en su capacidad de servir. Su respaldo constante hace posible soñar proyectos más grandes y cumplirlos.",
+   "Por ser ejemplo de entrega. Este reconocimiento es pequeño frente a todo lo que su apoyo ha hecho crecer."
+  ],
+  "medalla": "niveles/nivel-diamante.png",
+  "sello": "mecenas-diamante",
+  "cifras": [
+   [
+    "21",
+    "Aportaciones"
+   ],
+   [
+    "2026",
+    "Periodo"
+   ]
+  ],
+  "folio": "ISK-DON-2026-00000",
+  "qr": true
+ },
+ "diploma-colaborador": {
+  "formato": "h",
+  "titulo": "DIPLOMA DE COLABORACIÓN",
+  "subtitulo": "Puntos de acopio aliados",
+  "intro": "Con sincero agradecimiento a",
+  "nombre": "Papelería de Ejemplo",
+  "etiqueta": "Colaborador",
+  "variantes": [
+   "Por abrir las puertas de su negocio como punto de acopio. Cada artículo recibido en su local nos acerca a quienes lo necesitan. Gracias por ser el puente entre la comunidad y el colectivo.",
+   "Por prestar su espacio, su tiempo y su confianza. Su local ya es un lugar donde la ayuda encuentra camino.",
+   "Por sumar su esfuerzo desde donde está. Colaborar también es cuidar, guardar y entregar con responsabilidad."
+  ],
+  "sello": "oficial",
+  "folio": "ISK-COL-2026-00000",
+  "qr": true
+ },
+ "reconocimiento-voluntario": {
+  "formato": "h",
+  "titulo": "RECONOCIMIENTO",
+  "subtitulo": "Voluntariado Iskali",
+  "intro": "Se reconoce el compromiso de",
+  "nombre": "María Fernanda López Ruiz",
+  "etiqueta": "Voluntaria o voluntario",
+  "variantes": [
+   "Por regalar tu tiempo, tus ganas y tu energía a las jornadas del colectivo. Tu presencia hace que las cosas sucedan y que otras personas se animen a participar.",
+   "Por tu entrega en cada actividad. Llegaste a ayudar y terminaste contagiando alegría. El colectivo es mejor porque tú estás.",
+   "Por servir con respeto y sin juzgar. Has demostrado que la juventud no solo es el futuro: ya está transformando el presente."
+  ],
+  "medalla": "insignias/manos-a-la-obra.png",
+  "sello": "oficial",
+  "cifras": [
+   [
+    "12",
+    "Actividades"
+   ],
+   [
+    "2026",
+    "Periodo"
+   ]
+  ],
+  "folio": "ISK-VOL-2026-00000",
+  "qr": true
+ },
+ "constancia-participacion": {
+  "formato": "h",
+  "titulo": "CONSTANCIA",
+  "subtitulo": "De participación",
+  "intro": "El Colectivo Juventud Iskali hace constar que",
+  "nombre": "María Fernanda López Ruiz",
+  "etiqueta": "participó en la actividad",
+  "variantes": [
+   "«Reforestación comunitaria», realizada el 5 de diciembre de 2026 en San Martín Texmelucan, colaborando de manera voluntaria en las tareas asignadas. Se extiende la presente para los fines que a la persona interesada convengan.",
+   "«Entrega de despensas», realizada el 12 de diciembre de 2026 en Tlaxcala, apoyando con responsabilidad en la organización y entrega de apoyos.",
+   "«Limpieza de barranca», dentro del eje de Medio ambiente, contribuyendo al cuidado de los espacios comunes de nuestra región."
+  ],
+  "sello": "oficial",
+  "folio": "ISK-CON-2026-00000",
+  "qr": true
+ },
+ "constancia-horas-fase2": {
+  "formato": "h",
+  "titulo": "CONSTANCIA DE HORAS",
+  "subtitulo": "Servicio voluntario · pendiente de aprobación (fase 2)",
+  "intro": "Se hace constar que",
+  "nombre": "María Fernanda López Ruiz",
+  "etiqueta": "como integrante del voluntariado",
+  "variantes": [
+   "acumuló 40 horas de servicio voluntario entre el 1 de enero y el 30 de junio de 2027, en actividades sociales y ambientales del colectivo, según los registros de asistencia del sistema."
+  ],
+  "sello": "oficial",
+  "cifras": [
+   [
+    "40",
+    "Horas"
+   ],
+   [
+    "8",
+    "Actividades"
+   ]
+  ],
+  "folio": "ISK-HRS-2027-00000",
+  "qr": true
+ },
+ "constancia-campamento": {
+  "formato": "h",
+  "titulo": "CONSTANCIA",
+  "subtitulo": "Campamento formativo",
+  "intro": "Se entrega a",
+  "nombre": "María Fernanda López Ruiz",
+  "etiqueta": "por completar",
+  "variantes": [
+   "el «Campamento formativo San Martín», del 24 al 26 de enero de 2027. Participó en dinámicas de formación, convivencia y trabajo en equipo. Que lo aprendido siga dando fruto en cada jornada.",
+   "la «Convivencia formativa Tlaxcala», fortaleciendo su liderazgo y su capacidad de colaborar con otras personas."
+  ],
+  "medalla": "insignias/campista.png",
+  "sello": "coordinacion",
+  "folio": "ISK-CAM-2027-00000",
+  "qr": true,
+  "firmas": [
+   "presidencia",
+   "coordinacion"
+  ]
+ },
+ "voluntario-del-mes-opcional": {
+  "formato": "h",
+  "titulo": "VOLUNTARIO DEL MES",
+  "subtitulo": "Diciembre 2026 · propuesta opcional",
+  "intro": "La comunidad Iskali celebra a",
+  "nombre": "María Fernanda López Ruiz",
+  "etiqueta": "Voluntaria o voluntario destacado",
+  "variantes": [
+   "Por su actitud, compañerismo y constancia durante este mes. Sus compañeras y compañeros reconocen a quien siempre está dispuesto a echar la mano.",
+   "Por hacer equipo, escuchar y animar. Este mes su ejemplo se notó en cada jornada."
+  ],
+  "medalla": "insignias/racha-de-fuego.png",
+  "sello": "directiva"
+ },
+ "reconocimiento-aliado": {
+  "formato": "h",
+  "titulo": "RECONOCIMIENTO",
+  "subtitulo": "A nuestros aliados",
+  "intro": "El Colectivo Juventud Iskali agradece a",
+  "nombre": "Panadería La Espiga de Ejemplo",
+  "etiqueta": "Institución aliada",
+  "variantes": [
+   "Por caminar junto a nosotros y compartir conocimiento, espacios o recursos. Las alianzas como esta permiten que los proyectos sociales y ambientales lleguen más lejos."
+  ],
+  "sello": "oficial"
+ },
+ "carta-agradecimiento": {
+  "formato": "v",
+  "titulo": "Gracias por tu donación",
+  "subtitulo": "",
+  "intro": "",
+  "nombre": "María Fernanda López Ruiz",
+  "etiqueta": "",
+  "variantes": [
+   "Hola, {nombre}:\n\nHoy queremos darte las gracias. Recibimos tu donación el 12 de diciembre de 2026 en el punto de acopio de San Martín Texmelucan y ya quedó registrada.\n\nLo que para alguien puede parecer poco, para otra persona es la comida de la semana, una prenda abrigadora o los útiles para volver a clases. Tu gesto se suma al de muchas personas que creen, como nosotros, que nadie puede hacerlo todo, pero todos podemos hacer algo.\n\nPuedes consultar tu historial y tus reconocimientos en tu cuenta del sistema.\n\nCon cariño,",
+   "Estimada familia de {nombre}:\n\nSu aportación llegó a buenas manos. En el colectivo cuidamos cada artículo: lo revisamos, lo registramos y lo preparamos para entregarlo con respeto a quienes lo necesitan.\n\nGracias por confiar en un grupo de jóvenes que trabaja por su comunidad. Las puertas están abiertas por si algún día quieren acompañarnos en una jornada.\n\nUn abrazo,",
+   "A {nombre}:\n\nEn nombre del Colectivo Juventud Iskali, gracias por su apoyo. Las campañas avanzan porque hay personas que responden al llamado.\n\nSu donación forma parte de una cadena de esfuerzos entre quienes dan, quienes organizan y quienes entregan. Seguiremos trabajando para estar a la altura de su confianza.\n\nAtentamente,"
+  ],
+  "sello": "recibido"
+ },
+ "carta-bienvenida-voluntario": {
+  "formato": "v",
+  "titulo": "¡Te damos la bienvenida!",
+  "subtitulo": "",
+  "intro": "",
+  "nombre": "María Fernanda López Ruiz",
+  "etiqueta": "",
+  "variantes": [
+   "Hola, {nombre}:\n\n¡Qué alegría tenerte en Juventud Iskali! A partir de hoy formas parte de un grupo que sirve, cuida el ambiente y aprende en equipo.\n\nPara empezar:\n\n1. Entra a tu cuenta y completa tu perfil.\n2. Revisa las actividades disponibles de tu sede e inscríbete.\n3. El día de la actividad abre «Mi credencial»: tu código QR y tu PIN se activan 30 minutos antes.\n4. Cada asistencia suma puntos para premios y campamentos.\n\nSi algo no te queda claro, pregunta a tu coordinación. Aquí nadie llega sabiéndolo todo.\n\nNos vemos pronto,"
+  ],
+  "sello": "oficial",
+  "firmas": [
+   "coordinacion"
+  ]
+ },
+ "carta-solicitud-apoyo": {
+  "formato": "v",
+  "titulo": "Solicitud de apoyo en especie",
+  "subtitulo": "",
+  "intro": "",
+  "nombre": "Papelería de Ejemplo",
+  "etiqueta": "",
+  "variantes": [
+   "A quien corresponda en {nombre}:\n\nSomos el Colectivo Juventud Iskali, un grupo juvenil de San Martín Texmelucan y Tlaxcala dedicado al servicio social y al cuidado del ambiente.\n\nEstamos organizando la campaña «Cobijas de invierno» y nos gustaría invitarles a colaborar con cobijas, ropa abrigadora en buen estado o su local como punto de acopio. Las aportaciones son únicamente en especie.\n\nCon gusto les explicamos cómo se registra y se entrega cada apoyo, y les haremos llegar un reconocimiento por su colaboración.\n\nAgradecemos de antemano su atención.\n\nAtentamente,"
+  ],
+  "sello": "oficial"
+ },
+ "permiso-tutor": {
+  "formato": "v",
+  "titulo": "Permiso de madre, padre o tutor",
+  "subtitulo": "",
+  "intro": "",
+  "nombre": "",
+  "etiqueta": "",
+  "variantes": [
+   "Yo, ____________________________________________, con teléfono __________________, declaro que soy madre, padre o tutor legal de ____________________________________________, de ______ años.\nAutorizo que participe como voluntaria o voluntario del Colectivo Juventud Iskali en sus actividades en la sede ______________________, y me comprometo a informar cualquier condición de salud que deba tomarse en cuenta:\n___________________________________________________________\n\nContacto en caso de emergencia: ___________________________________\nDeclaro que conozco el aviso de privacidad del colectivo. Sobre fotografías de las actividades:   (   ) Autorizo     (   ) No autorizo\n\nAdjunto copia de mi identificación oficial:   (   ) Sí\nFecha: ____ / ____ / ________\n\n\nFirma de la madre, padre o tutor: ______________________________\n\nFirma de la persona voluntaria: _________________________________\n\nInstrucciones: imprime, firma, escanea en PDF (máximo 4 MB) y súbelo a tu cuenta. La Directiva lo revisará."
+  ],
+  "sin_firma": true
+ },
+ "comprobante-donacion": {
+  "formato": "v",
+  "titulo": "Comprobante de donación en especie",
+  "subtitulo": "",
+  "intro": "",
+  "nombre": "María Fernanda López Ruiz",
+  "etiqueta": "",
+  "variantes": [
+   "Folio: DON-000123\nFecha de recepción: 12 de diciembre de 2026\nDonó: {nombre}\nPunto de acopio: San Martín Texmelucan\nCampaña: Acopio de alimentos 2026\n\nArtículos recibidos:\n\n·  Arroz — 20 kg\n·  Frijol — 15 kg\n·  Aceite — 6 litros\n\nEstado: verificada\n\nEste documento confirma la recepción de bienes en especie. No es un comprobante fiscal ni es deducible de impuestos."
+  ],
+  "sello": "recibido",
+  "firmas": [
+   "tesoreria"
+  ],
+  "qr": true,
+  "folio": "DON-000123"
+ },
+ "comprobante-canje": {
+  "formato": "v",
+  "titulo": "Comprobante de canje de premio",
+  "subtitulo": "",
+  "intro": "",
+  "nombre": "María Fernanda López Ruiz",
+  "etiqueta": "",
+  "variantes": [
+   "Folio: CAN-000045\nFecha de solicitud: 20 de diciembre de 2026\nVoluntaria o voluntario: {nombre}\n\nPremio: Playera Iskali\nPuntos usados: 20\nEstado: validado\n\nPresenta este comprobante al recoger tu premio. Tu coordinación lo marcará como entregado.\n\n\nRecibí mi premio: ______________________________\n\nFecha de entrega: ____ / ____ / ________"
+  ],
+  "sello": "entregado",
+  "firmas": [
+   "coordinacion"
+  ],
+  "qr": true,
+  "folio": "CAN-000045"
+ },
+ "carta-felicitacion-nivel": {
+  "formato": "v",
+  "titulo": "¡Subiste de nivel!",
+  "subtitulo": "",
+  "intro": "",
+  "nombre": "María Fernanda López Ruiz",
+  "etiqueta": "",
+  "variantes": [
+   "Hola, {nombre}:\n\nTus aportaciones te han llevado al nivel Plata. Más que un número, significa que has estado presente de forma constante.\n\nEn tu cuenta ya puedes ver tu nuevo reconocimiento. Gracias por seguir sumando.\n\nCon gratitud,"
+  ],
+  "sello": "mecenas-plata"
+ },
+ "tarjeta-cumpleanos": {
+  "formato": "t",
+  "titulo": "¡Feliz cumple!",
+  "subtitulo": "12 de enero",
+  "intro": "",
+  "nombre": "Fernanda",
+  "etiqueta": "",
+  "variantes": [
+   "Hoy celebramos contigo. Gracias por regalar tu tiempo y tu corazón a cada jornada. Que este año venga lleno de salud y sonrisas.",
+   "¡Que soples las velitas con muchas ganas! En Iskali nos alegra coincidir contigo y verte crecer.",
+   "Un año más de historias, aprendizajes y buenas obras. ¡Que lo disfrutes muchísimo!",
+   "Tu energía hace que las jornadas se sientan ligeras. Hoy te toca a ti recibir abrazos.",
+   "Que la vida te devuelva el doble de la alegría que repartes. ¡Felicidades!",
+   "Iski te manda un abrazo de koala. Que hoy no te falte pastel ni buena compañía.",
+   "Gracias por sembrar cosas buenas. Que este nuevo año te regale una gran cosecha.",
+   "Hoy no toca acopiar despensas: toca juntar felicitaciones. ¡Aquí va la nuestra!",
+   "Que sigas soñando en grande y haciendo equipo. Todo el colectivo celebra tu vida.",
+   "Otro año para aprender, reír y ayudar. Nos encanta que seas parte de esto."
+  ]
+ },
+ "tarjeta-insignia": {
+  "formato": "t",
+  "titulo": "¡Nueva insignia!",
+  "subtitulo": "Guardián verde",
+  "intro": "",
+  "nombre": "Fernanda",
+  "etiqueta": "",
+  "variantes": [
+   "Ganaste «Guardián verde» por participar en tres actividades ambientales. El planeta y tu equipo te lo agradecen."
+  ],
+  "medalla": "insignias/guardian-verde.png"
+ },
+ "tarjeta-gracias": {
+  "formato": "t",
+  "titulo": "¡Gracias por tu apoyo!",
+  "subtitulo": "Entrega de diciembre",
+  "intro": "",
+  "nombre": "Grupo Juvenil de Ejemplo",
+  "etiqueta": "",
+  "variantes": [
+   "Lo que donaste ya fue entregado. Gracias por hacer posible esta jornada.",
+   "Tu donación encontró su camino. Gracias por confiar en nosotros."
+  ]
+ },
+ "tarjeta-campamento": {
+  "formato": "t",
+  "titulo": "¡Vas al campamento!",
+  "subtitulo": "Campamento formativo San Martín",
+  "intro": "",
+  "nombre": "Fernanda",
+  "etiqueta": "",
+  "variantes": [
+   "Alcanzaste los puntos que pedía el campamento. Revisa la fecha y confirma tu lugar en el sistema."
+  ],
+  "medalla": "insignias/campista.png"
+ }
+}

@@ -183,8 +183,8 @@ class VolunteerManagementTest extends TestCase
             'nombre' => 'Sofía',
             'apellido' => 'Ruiz',
             'email' => 'sofia@example.test',
-            'password' => 'password123',
-            'confirmar_password' => 'password123',
+            'password' => 'Password123',
+            'confirmar_password' => 'Password123',
             'estatus' => 'ACTIVO',
             'sede' => null,
         ])->assertRedirect(route('usuarios.index'));

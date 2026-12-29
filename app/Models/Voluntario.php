@@ -25,6 +25,8 @@ class Voluntario extends Model
         'fecha_ingreso',
         'notas',
         'created_at',
+        'tutor_nombre',
+        'tutor_telefono',
     ];
 
     protected function casts(): array

@@ -42,7 +42,12 @@ class UsuarioRequest extends FormRequest
                 Rule::unique('usuarios', 'email')->ignore($usuarioId, 'id_usuario'),
             ],
             'id_rol' => ['required', 'integer', 'exists:roles,id_rol'],
-            'password' => [$esCreacion ? 'required' : 'nullable', 'string', 'min:6'],
+            'password' => [
+                $esCreacion ? 'required' : 'nullable',
+                'string',
+                'min:8',
+                'regex:/^(?=.*[A-Z])(?=.*\d).{8,}$/u',
+            ],
             'confirmar_password' => [
                 $esCreacion ? 'required' : 'required_with:password',
                 'same:password',
@@ -77,7 +82,8 @@ class UsuarioRequest extends FormRequest
             'id_rol.required' => 'Debes seleccionar un rol.',
             'id_rol.exists' => 'El rol seleccionado no existe.',
             'password.required' => 'La contraseña es obligatoria.',
-            'password.min' => 'La contraseña debe tener al menos 6 caracteres.',
+            'password.min' => 'La contraseña debe tener al menos 8 caracteres.',
+            'password.regex' => 'La contraseña debe tener al menos una mayúscula y un número.',
             'confirmar_password.required' => 'Confirma la contraseña.',
             'confirmar_password.required_with' => 'Confirma la nueva contraseña.',
             'confirmar_password.same' => 'Las contraseñas no coinciden.',
