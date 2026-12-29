@@ -11,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 use LogicException;
 
@@ -40,18 +41,41 @@ class DonacionController extends Controller
             ->leftJoin('donadores_morales as dm', 'dm.id_donador', '=', 'dn.id_donador')
             ->leftJoin('donadores_grupos as dg', 'dg.id_donador', '=', 'dn.id_donador')
             ->leftJoin('campanas as c', 'c.id_campana', '=', 'd.id_campana')
-            ->leftJoin('usuarios as u', 'u.id_usuario', '=', 'd.id_usuario_registrador')
+            ->leftJoin('usuarios as u', 'u.id_usuario', '=', 'd.id_usuario_registrador');
+        if (Schema::hasTable('puntos_acopio')) {
+            $donaciones->leftJoin('puntos_acopio as p', 'p.id_punto', '=', 'd.id_punto');
+        }
+        $donaciones = $donaciones
             ->leftJoin('donaciones_especie as de', 'de.id_donacion', '=', 'd.id_donacion')
             ->leftJoin('tipos_bien as tb', 'tb.id_tipo_bien', '=', 'de.id_tipo_bien')
-            ->select('d.id_donacion', 'd.fecha_recepcion', 'd.estado', 'd.evidencia_url', 'de.cantidad', 'de.unidad_medida', 'tb.nombre as producto')
+            ->select('d.id_donacion', 'd.id_donador', 'd.fecha_recepcion', 'd.estado', 'd.evidencia_url', 'de.cantidad', 'de.unidad_medida', 'tb.nombre as producto')
+            ->selectRaw((Schema::hasTable('puntos_acopio') ? "COALESCE(p.nombre, 'Punto no disponible')" : "'Punto no disponible'")." AS punto_acopio")
             ->selectRaw("COALESCE(c.nombre, 'Campaña no disponible') AS campana")
             ->selectRaw("CASE WHEN dn.id_donador IS NULL THEN 'Donador no disponible' ELSE COALESCE(NULLIF(dm.razon_social, ''), NULLIF(TRIM(CONCAT(COALESCE(df.nombre, ''), ' ', COALESCE(df.apellido, ''))), ''), NULLIF(dg.nombre_grupo, ''), 'Anónimo') END AS donador")
             ->selectRaw("COALESCE(NULLIF(TRIM(CONCAT(COALESCE(u.nombre, ''), ' ', COALESCE(u.apellido, ''))), ''), 'Usuario no disponible') AS registrado_por")
-            ->when($request->filled('estado'), fn ($query) => $query->where('d.estado', $request->input('estado')))
+            ->when($request->filled('estado'), function ($query) use ($request): void {
+                if ($request->input('estado') === 'por_verificar') {
+                    $query->whereIn('d.estado', ['pendiente', 'recibida']);
+                } else {
+                    $query->where('d.estado', $request->input('estado'));
+                }
+            })
+            ->when($request->filled('buscar'), function ($query) use ($request): void {
+                $buscar = mb_strtolower(trim((string) $request->input('buscar')));
+                $query->where(function ($q) use ($buscar): void {
+                    $q->whereRaw('LOWER(tb.nombre) LIKE ?', ['%'.$buscar.'%'])
+                        ->orWhereRaw('LOWER(c.nombre) LIKE ?', ['%'.$buscar.'%'])
+                        ->orWhereRaw('LOWER(df.nombre) LIKE ?', ['%'.$buscar.'%'])
+                        ->orWhereRaw('LOWER(df.apellido) LIKE ?', ['%'.$buscar.'%'])
+                        ->orWhereRaw('LOWER(dm.razon_social) LIKE ?', ['%'.$buscar.'%'])
+                        ->orWhereRaw('LOWER(dg.nombre_grupo) LIKE ?', ['%'.$buscar.'%']);
+                });
+            })
             ->orderByDesc('d.id_donacion')
-            ->get();
+            ->paginate(15)
+            ->withQueryString();
 
-        return view('donaciones', [
+        $datos = [
             'donaciones' => $donaciones,
             'filtroEstado' => $request->input('estado', ''),
             'totalDonaciones' => (int) $estadisticas->total,
@@ -59,12 +83,18 @@ class DonacionController extends Controller
             'donacionesRecibidas' => (int) $estadisticas->recibidas,
             'donacionesVerificadas' => (int) $estadisticas->verificadas,
             'donacionesRechazadas' => (int) $estadisticas->rechazadas,
-        ]);
+        ];
+        return auth()->check() && auth()->user()->esRol('superadmin')
+            ? view('panel.donaciones.index', $datos)
+            : view('donaciones', $datos);
     }
 
     public function create(): View
     {
-        return view('donaciones_nuevo', $this->formOptions());
+        $datos = $this->formOptions();
+        return auth()->check() && auth()->user()->esRol('superadmin')
+            ? view('panel.donaciones.crear', $datos)
+            : view('donaciones_nuevo', $datos);
     }
 
     public function store(DonacionRequest $request): RedirectResponse
@@ -151,10 +181,13 @@ class DonacionController extends Controller
         $registro = Donacion::with('especie.tipoBien')->findOrFail($donacion);
         abort_unless($registro->estado === 'pendiente', 403, 'Solo se pueden editar donaciones pendientes.');
 
-        return view('donaciones_editar', $this->formOptions() + [
+        $datos = $this->formOptions() + [
             'donacion' => $registro,
             'modoEdicion' => true,
-        ]);
+        ];
+        return auth()->check() && auth()->user()->esRol('superadmin')
+            ? view('panel.donaciones.editar', $datos)
+            : view('donaciones_editar', $datos);
     }
 
     public function update(DonacionRequest $request, string $donacion): RedirectResponse
@@ -164,7 +197,12 @@ class DonacionController extends Controller
         if ($request->exists('estado')) {
             $datos = $request->validated();
             try {
-                $this->workflow->cambiarEstado((int) $registro->id_donacion, $datos['estado'], (int) $request->user()->getAuthIdentifier());
+                $this->workflow->cambiarEstado(
+                    (int) $registro->id_donacion,
+                    $datos['estado'],
+                    (int) $request->user()->getAuthIdentifier(),
+                    $datos['motivo_rechazo'] ?? null
+                );
             } catch (\Throwable $error) {
                 Log::error('No se pudo cambiar el estado de donación.', ['id_donacion' => $donacion, 'error' => $error->getMessage()]);
                 return back()->withErrors(['estado' => $error instanceof LogicException ? $error->getMessage() : 'No se pudo actualizar el estado; no se guardaron cambios.']);
@@ -217,6 +255,20 @@ class DonacionController extends Controller
                 ->selectRaw("COALESCE(dm.razon_social, CONCAT(COALESCE(df.nombre, ''), ' ', COALESCE(df.apellido, '')), dg.nombre_grupo) AS nombre")
                 ->orderBy('nombre')
                 ->get(),
+            'sinCuenta' => DB::table('donadores as d')
+                ->leftJoin('donadores_fisicos as df', 'df.id_donador', '=', 'd.id_donador')
+                ->leftJoin('donadores_morales as dm', 'dm.id_donador', '=', 'd.id_donador')
+                ->leftJoin('donadores_grupos as dg', 'dg.id_donador', '=', 'd.id_donador')
+                ->where('d.activo', true)
+                ->whereNull('d.id_usuario')
+                ->select('d.id_donador')
+                ->selectRaw("COALESCE(dm.razon_social, CONCAT(COALESCE(df.nombre, ''), ' ', COALESCE(df.apellido, '')), dg.nombre_grupo) AS nombre")
+                ->orderBy('nombre')
+                ->get(),
+            'puntosAcopio' => DB::table('puntos_acopio')
+                ->where('activo', true)
+                ->orderBy('nombre')
+                ->get(['id_punto', 'nombre', 'sede']),
             'campanas' => DB::table('campanas')->where('estado', 'activa')->orderBy('nombre')->get(['id_campana', 'nombre']),
             'todasCampanas' => DB::table('campanas')->orderBy('nombre')->get(['id_campana', 'nombre']),
             'tiposBien' => DB::table('tipos_bien')->where('activo', true)->orderBy('nombre')->get(['id_tipo_bien', 'nombre', 'unidad_medida']),

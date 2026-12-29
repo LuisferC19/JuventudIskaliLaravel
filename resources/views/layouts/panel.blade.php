@@ -60,11 +60,9 @@
       @endforeach
     </nav>
     <div class="side__user">
-      <span class="avatar">{{ $iniciales }}</span>
-      <div><b>{{ $usuario->nombre }} {{ $usuario->apellido }}</b><small>{{ $usuario->rol?->nombre }}</small></div>
       <form method="POST" action="{{ route('logout') }}" class="side__salir">
         @csrf
-        <button type="submit" class="icon-btn" title="Cerrar sesión" aria-label="Cerrar sesión"><x-panel-icono nombre="x"/></button>
+        <button type="submit" class="btn-s">Cerrar sesión</button>
       </form>
     </div>
   </aside>

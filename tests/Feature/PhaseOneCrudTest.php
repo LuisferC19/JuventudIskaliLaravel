@@ -29,6 +29,7 @@ class PhaseOneCrudTest extends TestCase
 
         DB::table('roles')->insert(['id_rol' => 1, 'nombre' => 'Superadministrador', 'slug' => 'superadmin', 'activo' => true]);
         DB::table('roles')->insert(['id_rol' => 2, 'nombre' => 'Coordinador Operativo', 'slug' => 'coordinador', 'activo' => true]);
+        DB::table('roles')->insert(['id_rol' => 6, 'nombre' => 'Donador', 'slug' => 'donador', 'activo' => true]);
         $this->administrador = Usuario::create([
             'id_rol' => 1,
             'nombre' => 'Admin',
@@ -383,6 +384,72 @@ class PhaseOneCrudTest extends TestCase
         $this->assertDatabaseHas('usuarios', ['id_usuario' => $this->administrador->id_usuario]);
     }
 
+    public function test_no_se_puede_eliminar_el_unico_superadmin_activo(): void
+    {
+        $this->administrador->update(['estatus' => Usuario::ESTATUS_INACTIVO]);
+        $superAdmin = Usuario::create([
+            'id_rol' => 1,
+            'nombre' => 'Super',
+            'apellido' => 'Único',
+            'email' => 'super-unico@example.test',
+            'contrasena_hash' => Hash::make('Secret123'),
+            'estatus' => Usuario::ESTATUS_ACTIVO,
+            'intentos_fallidos' => 0,
+        ]);
+
+        $this->delete(route('usuarios.destroy', $superAdmin->id_usuario))
+            ->assertRedirect(route('usuarios.index'))
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseHas('usuarios', [
+            'id_usuario' => $superAdmin->id_usuario,
+            'estatus' => Usuario::ESTATUS_ACTIVO,
+        ]);
+    }
+
+    public function test_invitacion_donador_se_usa_una_sola_vez_y_rechaza_vencida(): void
+    {
+        $idDonador = DB::table('donadores')->insertGetId([
+            'tipo_donante' => 'persona',
+            'email' => 'invited@example.test',
+            'activo' => true,
+        ]);
+        DB::table('donadores_fisicos')->insert([
+            'id_donador' => $idDonador,
+            'nombre' => 'Invitado',
+            'apellido' => 'Pendiente',
+        ]);
+        $token = 'token-demo';
+        DB::table('invitaciones')->insert([
+            'id_donador' => $idDonador,
+            'token_hash' => hash('sha256', $token),
+            'expira_en' => now()->addDay(),
+        ]);
+
+        $this->post(route('donador.invitacion.aceptar', $token), [
+            'nombre' => 'Invitado Real',
+            'password' => 'Password123',
+            'confirmar_password' => 'Password123',
+            'acepto' => '1',
+        ])->assertRedirect(route('login'));
+
+        $this->assertDatabaseHas('usuarios', ['email' => 'invited@example.test']);
+        $this->assertDatabaseHas('invitaciones', ['id_donador' => $idDonador]);
+
+        $this->post(route('donador.invitacion.aceptar', $token), [
+            'nombre' => 'Otro Nombre',
+            'password' => 'Password123',
+            'confirmar_password' => 'Password123',
+            'acepto' => '1',
+        ])->assertSessionHasErrors('invitacion');
+
+        DB::table('invitaciones')->where('id_donador', $idDonador)->update([
+            'usado_en' => null,
+            'expira_en' => now()->subDay(),
+        ]);
+        $this->get(route('donador.invitacion', $token))->assertStatus(410);
+    }
+
     public function test_no_se_puede_quitar_el_rol_o_bloquear_a_si_mismo(): void
     {
         $this->from(route('usuarios.edit', $this->administrador->id_usuario))
@@ -450,6 +517,7 @@ class PhaseOneCrudTest extends TestCase
         });
         Schema::create('donadores', function ($table): void {
             $table->increments('id_donador');
+            $table->unsignedInteger('id_usuario')->nullable();
             $table->unsignedInteger('id_nivel')->nullable();
             $table->string('tipo_donante')->default('persona');
             $table->unsignedInteger('puntos_acumulados')->default(0);
@@ -457,6 +525,15 @@ class PhaseOneCrudTest extends TestCase
             $table->string('telefono')->nullable();
             $table->boolean('activo')->default(true);
             $table->timestamp('created_at')->nullable();
+        });
+        Schema::create('invitaciones', function ($table): void {
+            $table->increments('id_invitacion');
+            $table->unsignedInteger('id_donador');
+            $table->char('token_hash', 64)->unique();
+            $table->timestamp('enviado_en')->nullable();
+            $table->timestamp('expira_en');
+            $table->timestamp('usado_en')->nullable();
+            $table->unsignedInteger('id_usuario_emisor')->nullable();
         });
         Schema::create('donadores_fisicos', function ($table): void {
             $table->unsignedInteger('id_donador')->primary();

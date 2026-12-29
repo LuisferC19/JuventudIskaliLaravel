@@ -44,11 +44,31 @@
   <section class="card rise c4">
     <div class="card__cab"><h2>Cuentas por rol</h2></div>
     @php($totalRoles = max(1, $roles->sum('total')))
-    <ul class="prog">
+    @php
+      $colores = ['#057A6F','#5B2BB5','#E91E8C','#1D5FA8','#FBBF24','#4A4A68'];
+      $acumulado = 0;
+    @endphp
+    <div class="donut-w">
+      <div class="donut" role="img" aria-label="Cuentas por rol">
+        <svg viewBox="0 0 42 42" aria-hidden="true">
+          <circle class="base" cx="21" cy="21" r="15.915" />
+          @foreach ($roles as $i => $rol)
+            @php
+              $porcentaje = $totalRoles ? round(($rol->total / $totalRoles) * 100, 2) : 0;
+              $inicio = $acumulado;
+              $acumulado += $porcentaje;
+            @endphp
+            <circle cx="21" cy="21" r="15.915" style="stroke:{{ $colores[$i % count($colores)] }};stroke-dasharray:{{ $porcentaje }} {{ 100-$porcentaje }};stroke-dashoffset:-{{ $inicio }}" />
+          @endforeach
+        </svg>
+        <div class="donut__c"><b>{{ $roles->sum('total') }}</b><span>cuentas</span></div>
+      </div>
+      <ul class="leyenda">
       @foreach ($roles as $i => $rol)
-        <li><div class="prog__t"><span>{{ $rol->nombre }}</span><small>{{ $rol->total }}</small></div><div class="prog__b"><i style="--p:{{ round($rol->total / $totalRoles * 100) }}%;--i:{{ $i }}"></i></div></li>
+        <li><i style="background:{{ $colores[$i % count($colores)] }}"></i><span>{{ $rol->nombre }}</span><small>{{ $rol->total }}</small></li>
       @endforeach
-    </ul>
+      </ul>
+    </div>
   </section>
 
   <section class="card rise c7">

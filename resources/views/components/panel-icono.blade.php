@@ -10,6 +10,14 @@
     'megaphone' => 'M3 10v4h4l10 5V5L7 10zM20 9q2 3 0 6M7 14l2 6', 'shield' => 'M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6zM9 12l2 2 4-4', 'alert' => 'M12 3 2 20h20zM12 10v4M12 17v.5',
     'camera' => 'M4 8h4l2-3h4l2 3h4v12H4zM12 10a4 4 0 1 0 0 8 4 4 0 0 0 0-8', 'user' => 'M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9M4 21a8 8 0 0 1 16 0',
     'menu' => 'M4 6h16M4 12h16M4 18h16', 'panel' => 'M3 4h18v16H3zM9 4v16', 'moon' => 'M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z', 'x' => 'M6 6l12 12M18 6 6 18',
+    'edit' => 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
+    'trash' => 'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6',
+    'eye' => 'M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
+    'download' => 'M12 3v12M7 10l5 5 5-5M4 20h16',
+    'plus' => 'M12 5v14M5 12h14',
+    'medal' => 'M8 3h8l-4 7zM12 10a5 5 0 1 0 0 10 5 5 0 0 0 0-10M12 13v4M10 15h4',
+    'cake' => 'M4 10h16v10H4zM4 14h16M8 10V6M12 10V4M16 10V6M8 4v.5M12 2v.5M16 4v.5',
+    'search' => 'M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15zM16 16l5 5',
   ];
 @endphp
 <svg {{ $attributes->merge(['class' => 'ico']) }} viewBox="0 0 24 24" aria-hidden="true"><path d="{{ $trazos[$nombre] ?? $trazos['box'] }}"/></svg>

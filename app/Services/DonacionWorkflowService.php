@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Contracts\InventarioServiceInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use LogicException;
 use RuntimeException;
 
@@ -13,40 +14,64 @@ class DonacionWorkflowService
     public function crear(array $datos, int $idUsuario): int
     {
         return DB::transaction(function () use ($datos, $idUsuario): int {
-            $donador = DB::table('donadores')
-                ->where('id_donador', $datos['id_donador'])
-                ->where('activo', true)
-                ->lockForUpdate()
-                ->first();
-            $campana = DB::table('campanas')
-                ->where('id_campana', $datos['id_campana'])
-                ->where('estado', 'activa')
-                ->lockForUpdate()
-                ->first();
-
-            if (!$donador || !$campana) {
-                throw new LogicException('El donador o la campaña ya no están disponibles.');
+            if (! empty($datos['id_donador'])) {
+                $donador = DB::table('donadores')
+                    ->where('id_donador', $datos['id_donador'])
+                    ->where('activo', true)
+                    ->lockForUpdate()
+                    ->first();
+                if (! $donador) {
+                    throw new LogicException('El donador ya no está disponible.');
+                }
+            }
+            if (! empty($datos['id_campana'])) {
+                $campana = DB::table('campanas')
+                    ->where('id_campana', $datos['id_campana'])
+                    ->where('estado', 'activa')
+                    ->lockForUpdate()
+                    ->first();
+                if (! $campana) {
+                    throw new LogicException('La campaña ya no está disponible.');
+                }
             }
 
-            $id = DB::table('donaciones')->insertGetId([
-                'id_donador' => $datos['id_donador'],
-                'id_campana' => $datos['id_campana'],
-                'id_usuario_registrador' => $idUsuario,
-                'fecha_recepcion' => $datos['fecha_recepcion'],
-                'estado' => 'pendiente',
-                'evidencia_url' => $datos['evidencia_url'] ?? null,
-            ], 'id_donacion');
-
-            $bien = $this->resolverTipoBien($datos['producto'], $datos['unidad_medida']);
-            DB::table('donaciones_especie')->insert([
-                'id_donacion' => $id,
-                'id_tipo_bien' => $bien->id_tipo_bien,
-                'descripcion' => $datos['descripcion'] ?? null,
+            $primerId = null;
+            $productos = $datos['productos'] ?? [[
+                'producto' => $datos['producto'],
+                'unidad_medida' => $datos['unidad_medida'],
                 'cantidad' => $datos['cantidad'],
-                'unidad_medida' => $bien->unidad_medida,
-            ]);
+                'descripcion' => $datos['descripcion'] ?? null,
+            ]];
 
-            return (int) $id;
+            foreach ($productos as $producto) {
+                $camposDonacion = [
+                    'id_donador' => $datos['id_donador'] ?? null,
+                    'id_campana' => $datos['id_campana'] ?? null,
+                    'id_usuario_registrador' => $idUsuario,
+                    'fecha_recepcion' => $datos['fecha_recepcion'],
+                    'estado' => 'pendiente',
+                    'evidencia_url' => $datos['evidencia_url'] ?? null,
+                ];
+                if (Schema::hasColumn('donaciones', 'id_punto')) {
+                    $camposDonacion['id_punto'] = $datos['id_punto'] ?? null;
+                }
+                if (Schema::hasColumn('donaciones', 'motivo_rechazo')) {
+                    $camposDonacion['motivo_rechazo'] = null;
+                }
+                $id = DB::table('donaciones')->insertGetId($camposDonacion, 'id_donacion');
+                $primerId ??= (int) $id;
+
+                $bien = $this->resolverTipoBien($producto['producto'], $producto['unidad_medida']);
+                DB::table('donaciones_especie')->insert([
+                    'id_donacion' => $id,
+                    'id_tipo_bien' => $bien->id_tipo_bien,
+                    'descripcion' => $producto['descripcion'] ?? null,
+                    'cantidad' => $producto['cantidad'],
+                    'unidad_medida' => $bien->unidad_medida,
+                ]);
+            }
+
+            return (int) $primerId;
         }, 3);
     }
 
@@ -58,19 +83,29 @@ class DonacionWorkflowService
                 throw new LogicException('Solo se pueden editar donaciones pendientes.');
             }
 
-            $campana = DB::table('campanas')
-                ->where('id_campana', $datos['id_campana'])
-                ->lockForUpdate()
-                ->first();
-            if (!$campana) {
-                throw new LogicException('La campaña seleccionada no existe.');
+            if (! empty($datos['id_campana'])) {
+                $campana = DB::table('campanas')
+                    ->where('id_campana', $datos['id_campana'])
+                    ->lockForUpdate()
+                    ->first();
+                if (!$campana) {
+                    throw new LogicException('La campaña seleccionada no existe.');
+                }
             }
 
-            DB::table('donaciones')->where('id_donacion', $id)->update([
-                'id_campana' => $datos['id_campana'],
+            if (DB::table('entregas')->where('id_donacion', $id)->exists()) {
+                throw new LogicException('Esta donación ya tiene entregas y no se puede cambiar.');
+            }
+
+            $camposActualizacion = [
+                'id_campana' => $datos['id_campana'] ?? null,
                 'fecha_recepcion' => $datos['fecha_recepcion'],
                 'evidencia_url' => $datos['evidencia_url'] ?? null,
-            ]);
+            ];
+            if (Schema::hasColumn('donaciones', 'id_punto')) {
+                $camposActualizacion['id_punto'] = $datos['id_punto'] ?? ($donacion->id_punto ?? null);
+            }
+            DB::table('donaciones')->where('id_donacion', $id)->update($camposActualizacion);
 
             $especie = DB::table('donaciones_especie')
                 ->where('id_donacion', $id)
@@ -80,11 +115,17 @@ class DonacionWorkflowService
                 throw new LogicException('La donación no tiene un detalle en especie válido.');
             }
 
-            $bien = $this->resolverTipoBien($datos['producto'], $datos['unidad_medida']);
+            $producto = $datos['productos'][0] ?? [
+                'producto' => $datos['producto'],
+                'unidad_medida' => $datos['unidad_medida'],
+                'cantidad' => $datos['cantidad'],
+                'descripcion' => $datos['descripcion'] ?? null,
+            ];
+            $bien = $this->resolverTipoBien($producto['producto'], $producto['unidad_medida']);
             DB::table('donaciones_especie')->where('id_donacion', $id)->update([
                 'id_tipo_bien' => $bien->id_tipo_bien,
-                'descripcion' => $datos['descripcion'] ?? null,
-                'cantidad' => $datos['cantidad'],
+                'descripcion' => $producto['descripcion'] ?? null,
+                'cantidad' => $producto['cantidad'],
                 'unidad_medida' => $bien->unidad_medida,
             ]);
         }, 3);
@@ -103,9 +144,9 @@ class DonacionWorkflowService
         }, 3);
     }
 
-    public function cambiarEstado(int $id, string $nuevoEstado, int $idUsuario): void
+    public function cambiarEstado(int $id, string $nuevoEstado, int $idUsuario, ?string $motivoRechazo = null): void
     {
-        DB::transaction(function () use ($id, $nuevoEstado, $idUsuario): void {
+        DB::transaction(function () use ($id, $nuevoEstado, $idUsuario, $motivoRechazo): void {
             $donacion = DB::table('donaciones')->where('id_donacion', $id)->lockForUpdate()->first();
             $transiciones = [
                 'pendiente' => ['recibida'],
@@ -115,6 +156,9 @@ class DonacionWorkflowService
             ];
             if (!$donacion || !in_array($nuevoEstado, $transiciones[$donacion->estado] ?? [], true)) {
                 throw new LogicException('La transición de estado no está permitida.');
+            }
+            if ($nuevoEstado === 'rechazada' && trim((string) $motivoRechazo) === '') {
+                throw new LogicException('Escribe el motivo del rechazo.');
             }
 
             if ($nuevoEstado === 'verificada') {
@@ -136,7 +180,11 @@ class DonacionWorkflowService
                 }
             }
 
-            DB::table('donaciones')->where('id_donacion', $id)->update(['estado' => $nuevoEstado]);
+            $camposEstado = ['estado' => $nuevoEstado];
+            if (Schema::hasColumn('donaciones', 'motivo_rechazo')) {
+                $camposEstado['motivo_rechazo'] = $nuevoEstado === 'rechazada' ? trim((string) $motivoRechazo) : null;
+            }
+            DB::table('donaciones')->where('id_donacion', $id)->update($camposEstado);
         }, 3);
     }
 

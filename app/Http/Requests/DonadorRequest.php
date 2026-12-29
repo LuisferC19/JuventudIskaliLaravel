@@ -49,7 +49,8 @@ class DonadorRequest extends FormRequest
             'nombre_grupo' => [Rule::requiredIf($tipo === 'grupo'), 'nullable', 'string', 'max:150'],
             'representante' => ['nullable', 'string', 'max:200'],
             'email' => [
-                'required',
+                Rule::requiredIf($tipo !== 'anonimo'),
+                'nullable',
                 'email',
                 'max:150',
                 Rule::unique('donadores', 'email')->ignore($donadorId, 'id_donador'),

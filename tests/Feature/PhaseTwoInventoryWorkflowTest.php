@@ -9,6 +9,7 @@ use App\Services\InventarioService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
+use LogicException;
 
 class PhaseTwoInventoryWorkflowTest extends TestCase
 {
@@ -53,6 +54,79 @@ class PhaseTwoInventoryWorkflowTest extends TestCase
             'tipo_referencia' => 'donacion',
             'id_referencia' => 1,
         ]);
+    }
+
+    public function test_rechazar_requiere_motivo_y_no_sube_inventario(): void
+    {
+        DB::table('donaciones')->insert([
+            'id_donacion' => 1,
+            'estado' => 'recibida',
+        ]);
+        DB::table('donaciones_especie')->insert([
+            'id_donacion' => 1,
+            'id_tipo_bien' => 1,
+            'cantidad' => 12,
+        ]);
+        $workflow = app(DonacionWorkflowService::class);
+
+        try {
+            $workflow->cambiarEstado(1, 'rechazada', 1, '');
+            $this->fail('El rechazo sin motivo debería rechazarse.');
+        } catch (LogicException $exception) {
+            $this->assertSame('Escribe el motivo del rechazo.', $exception->getMessage());
+        }
+
+        $workflow->cambiarEstado(1, 'rechazada', 1, 'Producto en mal estado');
+        $this->assertSame('rechazada', DB::table('donaciones')->where('id_donacion', 1)->value('estado'));
+        $this->assertSame(0, DB::table('inventario')->count());
+        $this->assertSame(0, DB::table('movimientos_inventario')->count());
+    }
+
+    public function test_verificar_dos_veces_no_duplica_entrada_de_inventario(): void
+    {
+        DB::table('donaciones')->insert([
+            'id_donacion' => 1,
+            'estado' => 'recibida',
+        ]);
+        DB::table('donaciones_especie')->insert([
+            'id_donacion' => 1,
+            'id_tipo_bien' => 1,
+            'cantidad' => 12,
+        ]);
+        $workflow = app(DonacionWorkflowService::class);
+        $workflow->cambiarEstado(1, 'verificada', 1);
+
+        try {
+            $workflow->cambiarEstado(1, 'verificada', 1);
+            $this->fail('La segunda verificación debería rechazarse.');
+        } catch (LogicException $exception) {
+            $this->assertSame('La transición de estado no está permitida.', $exception->getMessage());
+        }
+
+        $this->assertSame(12.0, (float) DB::table('inventario')->value('cantidad_total_recibida'));
+        $this->assertSame(1, DB::table('movimientos_inventario')->count());
+    }
+
+    public function test_varios_productos_crean_donaciones_separadas_en_una_transaccion(): void
+    {
+        DB::table('donadores')->insert(['id_donador' => 1, 'activo' => true]);
+        DB::table('campanas')->insert(['id_campana' => 1, 'estado' => 'activa']);
+        $workflow = app(DonacionWorkflowService::class);
+        $datos = [
+            'id_donador' => 1,
+            'id_campana' => 1,
+            'fecha_recepcion' => now()->toDateString(),
+            'evidencia_url' => null,
+            'productos' => [
+                ['producto' => 'Arroz', 'unidad_medida' => 'kg', 'cantidad' => 10, 'descripcion' => 'Primero'],
+                ['producto' => 'Cobijas', 'unidad_medida' => 'pieza', 'cantidad' => 3, 'descripcion' => 'Segundo'],
+            ],
+        ];
+
+        $primerId = $workflow->crear($datos, 1);
+        $this->assertSame(2, DB::table('donaciones')->count());
+        $this->assertSame(2, DB::table('donaciones_especie')->count());
+        $this->assertDatabaseHas('donaciones_especie', ['id_donacion' => $primerId, 'cantidad' => 10]);
     }
 
     public function test_donaciones_crean_y_reutilizan_productos_normalizados_y_respetan_la_unidad_del_catalogo(): void

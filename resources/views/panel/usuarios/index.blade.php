@@ -16,19 +16,12 @@
   @if(session('error'))<x-panel-aviso tipo="bad" :texto="session('error')"/>@endif
   @if($errors->any())<x-panel-aviso tipo="bad" :texto="$errors->first()"/>@endif
 
-  <section class="panel-stats" aria-label="Resumen de usuarios">
-    <div class="panel-stat"><span>Usuarios totales</span><strong>{{ $totalUsuarios }}</strong></div>
-    <div class="panel-stat"><span>Activos</span><strong>{{ $usuariosActivos }}</strong></div>
-    <div class="panel-stat panel-stat--amber"><span>Pendientes</span><strong>{{ $usuariosPendientes }}</strong></div>
-    <div class="panel-stat panel-stat--red"><span>Bloqueados</span><strong>{{ $usuariosBloqueados }}</strong></div>
-    <div class="panel-stat"><span>Inactivos</span><strong>{{ $usuariosInactivos }}</strong></div>
-  </section>
-
   <section class="card">
+    <div class="card__cab"><h2>Las cuentas</h2></div>
     <div class="herr">
       <nav class="panel-tabs" aria-label="Filtrar usuarios">
-        @foreach ([['', 'Todos'], ['ACTIVO', 'Activos'], ['PENDIENTE', 'Pendientes'], ['BLOQUEADO', 'Bloqueados'], ['INACTIVO', 'Inactivos']] as [$valor, $texto])
-          <a class="{{ request('estatus', '') === $valor ? 'on' : '' }}" href="{{ route('usuarios.index', array_filter(['buscar' => request('buscar'), 'estatus' => $valor])) }}">{{ $texto }}</a>
+        @foreach ([['', 'Todos', $totalUsuarios], ['ACTIVO', 'Activos', $usuariosActivos], ['PENDIENTE', 'Pendientes', $usuariosPendientes], ['BLOQUEADO', 'Bloqueados', $usuariosBloqueados], ['INACTIVO', 'Inactivos', $usuariosInactivos]] as [$valor, $texto, $conteo])
+          <a class="{{ request('estatus', '') === $valor ? 'on' : '' }}" href="{{ route('usuarios.index', array_filter(['buscar' => request('buscar'), 'estatus' => $valor])) }}">{{ $texto }} · {{ $conteo }}</a>
         @endforeach
       </nav>
       <form class="panel-search" method="GET" action="{{ route('usuarios.index') }}">
@@ -56,7 +49,7 @@
               @endphp
               <span class="et et--{{ $clase }}">{{ ucfirst(strtolower($usuario->estatus)) }}</span>
             </td>
-            <td>{{ $usuario->created_at ? \Illuminate\Support\Carbon::parse($usuario->created_at)->format('d/m/Y') : '—' }}</td>
+            <td>{{ $usuario->created_at ? \Illuminate\Support\Carbon::parse($usuario->created_at)->locale('es')->isoFormat('DD MMM YYYY') : '—' }}</td>
             <td>
               <div class="acc-t">
                 @if($usuario->estatus === 'PENDIENTE')
@@ -71,6 +64,13 @@
                           <input type="hidden" name="accion" value="aprobar">
                           <button class="btn-s btn-s--ok" type="submit">Aprobar permiso</button>
                         </form>
+                      @else
+                        @can('permiso', ['users.approve'])
+                          <form method="POST" action="{{ route('usuarios.aprobar', $usuario->id_usuario) }}" style="display:inline">
+                            @csrf
+                            <button class="btn-s btn-s--ok" type="submit">Aprobar cuenta</button>
+                          </form>
+                        @endcan
                       @endif
                     @endcan
                   @else
@@ -87,12 +87,12 @@
                 @endif
 
                 @can('permiso', ['usuarios', 'editar'])
-                  <a class="btn-i" href="{{ route('usuarios.edit', $usuario->id_usuario) }}" title="Editar" aria-label="Editar"><x-panel-icono nombre="panel"/></a>
+                  <a class="btn-i" href="{{ route('usuarios.edit', $usuario->id_usuario) }}" title="Editar" aria-label="Editar"><x-panel-icono nombre="edit"/></a>
                 @endcan
                 @can('permiso', ['usuarios', 'eliminar'])
                   @if((int) $usuario->id_usuario !== (int) auth()->id())
                     <x-panel-confirmar titulo="¿Eliminar este usuario?" texto="Si tiene datos históricos, se desactivará en lugar de borrarlo." accion="{{ route('usuarios.destroy', $usuario->id_usuario) }}" metodo="DELETE" boton="Sí, eliminar" peligro="true">
-                      <x-panel-icono nombre="x"/>
+                      <x-panel-icono nombre="trash"/>
                     </x-panel-confirmar>
                   @endif
                 @endcan
@@ -104,7 +104,7 @@
         @endforelse
       </tbody>
     </x-panel-tabla>
-    <div class="panel-pagination">{{ $usuarios->links() }}</div>
+    <x-panel-paginado :paginador="$usuarios"/>
   </section>
 </div>
 @endsection

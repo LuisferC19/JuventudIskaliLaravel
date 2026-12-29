@@ -18,5 +18,7 @@
 /* Ajustes para usar enlaces donde la maqueta usaba botones */
 a.side__a, a.hb, a.icon-btn, a.btn-s { text-decoration: none; }
 .side nav { overflow-y: auto; }
-.side__salir { margin-left: auto; }
+.side__user { justify-content:center; background:transparent!important }
+.side__salir { width:100%; }
+.side__salir .btn-s { width:100%; color:#fff; border-color:#ffffff3f; background:#ffffff12; }
 .vacio-panel { padding: 1rem 0; color: var(--muted); font-weight: 700; }

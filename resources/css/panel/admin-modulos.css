@@ -30,6 +30,7 @@
 .btn-s--bad{border-color:var(--magenta);color:var(--magenta)}.btn-p--bad{background:var(--magenta)!important}
 .acc-t{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}
 [x-cloak]{display:none!important}
+.panel-switch{position:relative;display:inline-block;width:3rem;height:1.7rem}.panel-switch input{position:absolute;opacity:0}.panel-switch span{position:absolute;inset:0;border-radius:99px;background:var(--border)}.panel-switch span::after{content:"";position:absolute;top:.2rem;left:.2rem;width:1.3rem;height:1.3rem;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0004}.panel-switch input:checked+span{background:var(--acc)}.panel-switch input:checked+span::after{transform:translateX(1.3rem)}
 
 /* Usuarios del panel SuperAdmin */
 .panel-page{display:grid;gap:1.15rem}
@@ -53,7 +54,13 @@
 .usuario-cell .avatar{background:var(--acc)}
 .panel-empty{text-align:center!important;padding:2.5rem!important;color:var(--muted)}
 .panel-empty img{width:6rem;margin:0 auto .7rem;animation:flota 3s ease-in-out infinite}
-.panel-pagination{display:flex;justify-content:flex-end;margin-top:.8rem}
+.panel-pagination{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-top:.8rem;padding:.2rem}
+.panel-pagination__info{color:var(--muted);font-size:.82rem;font-weight:800}
+.panel-pagination nav{display:flex;align-items:center;gap:.25rem}
+.panel-pagination a,.panel-pagination span{display:inline-grid;place-items:center;min-width:2.2rem;height:2.2rem;margin:0;border:1px solid var(--border);border-radius:99px;color:var(--texto);font-size:.82rem;font-weight:900;text-decoration:none;white-space:nowrap}
+.panel-pagination a{background:var(--card)}
+.panel-pagination__current{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
+.panel-pagination__disabled{opacity:.5}
 .panel-pagination nav{display:flex}.panel-pagination a,.panel-pagination span{display:inline-grid;place-items:center;min-width:2.2rem;height:2.2rem;margin-left:.25rem;border:1px solid var(--border);border-radius:10px;font-size:.85rem;font-weight:900;text-decoration:none}
 .panel-pagination [aria-current="page"] span{background:var(--acc);color:#fff;border-radius:9px}
 .panel-fullscreen .pantalla__cuerpo{grid-template-columns:minmax(0,16rem) minmax(0,1fr)}
@@ -74,3 +81,4 @@
 [data-theme=dark] .panel-aviso{border-color:#1f6b62;background:#0f3430;color:#b6f2ea}[data-theme=dark] .panel-aviso--bad{border-color:#7a2a4b;background:#3a1626;color:#ffd3e3}
 @media (max-width:1100px){.panel-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.panel-fullscreen .pantalla__cuerpo{grid-template-columns:1fr}}
 @media (max-width:600px){.panel-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.form{grid-template-columns:1fr}.panel-field--full{grid-column:auto}.panel-search{width:100%}.panel-fullscreen .pantalla__cuerpo{padding:1rem}.panel-fullscreen .pantalla__lado{display:none}}
+@media (max-width:600px){.panel-pagination{align-items:flex-start;flex-direction:column}.panel-pagination nav{width:100%;overflow-x:auto;padding:.1rem}.panel-pagination a,.panel-pagination span{min-width:2.1rem;padding:0 .35rem}}

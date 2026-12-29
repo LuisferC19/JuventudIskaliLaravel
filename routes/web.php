@@ -32,6 +32,8 @@ use App\Services\CmsService;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', LandingController::class)->name('landing');
+Route::get('/invitacion/donador/{token}', [DonadorController::class, 'invitacion'])->name('donador.invitacion');
+Route::post('/invitacion/donador/{token}', [DonadorController::class, 'aceptarInvitacion'])->name('donador.invitacion.aceptar');
 Route::get('/ui', function () {
     abort_unless(app()->environment('local') || config('app.debug'), 404);
     return view('ui.galeria');
@@ -137,6 +139,8 @@ Route::middleware(['auth', \App\Http\Middleware\RegistrarUsuarioEnBitacora::clas
     Route::get('usuarios/{usuario}/permiso-tutor/archivo', [UsuarioController::class, 'archivoPermisoTutor'])->middleware('permiso:users.approve')->name('usuarios.permiso-tutor.archivo');
     Route::post('usuarios/{usuario}/permiso-tutor', [UsuarioController::class, 'revisarPermisoTutor'])->middleware('permiso:users.approve')->name('usuarios.permiso-tutor.revisar');
     Route::resource('donadores', DonadorController::class)->parameters(['donadores' => 'donador'])->except('show');
+    Route::get('donadores/{donador}', [DonadorController::class, 'show'])->middleware('permiso:donadores,ver')->name('donadores.show');
+    Route::post('donadores/{donador}/invitar', [DonadorController::class, 'enviarInvitacion'])->middleware('permiso:donadores,crear')->name('donadores.invitar');
     Route::resource('beneficiarios', BeneficiarioController::class)->parameters(['beneficiarios' => 'beneficiario'])->except('show');
     Route::resource('donaciones', DonacionController::class)->parameters(['donaciones' => 'donacion']);
     Route::post('donaciones/{donacion}/cambiar-estado', [DonacionController::class, 'cambiarEstado'])->middleware('permiso:donaciones,editar')->name('donaciones.cambiarEstado');

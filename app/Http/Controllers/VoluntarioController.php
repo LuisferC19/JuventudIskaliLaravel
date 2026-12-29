@@ -50,7 +50,21 @@ class VoluntarioController extends Controller
         if ($zonasVisibles !== null) {
             $consultaVoluntarios->whereIn('v.zona_asignada', $zonasVisibles);
         }
-        $voluntarios = $consultaVoluntarios->get(['v.*', 'u.nombre', 'u.apellido', 'u.email']);
+        if ($request->filled('buscar')) {
+            $buscar = mb_strtolower(trim((string) $request->input('buscar')));
+            $consultaVoluntarios->where(function ($q) use ($buscar): void {
+                $q->whereRaw('LOWER(u.nombre) LIKE ?', ['%'.$buscar.'%'])
+                    ->orWhereRaw('LOWER(u.apellido) LIKE ?', ['%'.$buscar.'%'])
+                    ->orWhereRaw('LOWER(u.email) LIKE ?', ['%'.$buscar.'%'])
+                    ->orWhereRaw('LOWER(v.telefono_contacto) LIKE ?', ['%'.$buscar.'%']);
+            });
+        }
+        if ($request->filled('activo')) {
+            $consultaVoluntarios->where('v.activo', (string) $request->input('activo') === '1');
+        }
+        $voluntarios = $consultaVoluntarios
+            ->paginate(15)
+            ->withQueryString();
 
         $actividades = DB::table('actividades')
             ->whereIn('estado', ['planeada', 'en_curso'])
@@ -70,6 +84,9 @@ class VoluntarioController extends Controller
                 'ua.apellido as asignador_apellido',
             ]);
 
+        if ($request->user()->esRol('superadmin')) {
+            return view('panel.voluntarios.index', compact('voluntarios', 'actividades', 'asignaciones'));
+        }
         return view('voluntarios', compact('voluntarios', 'actividades', 'asignaciones'));
     }
 
