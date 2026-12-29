@@ -9,6 +9,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Http\Request;
 
 class BeneficiarioController extends Controller
 {
@@ -20,7 +21,7 @@ class BeneficiarioController extends Controller
         $this->middleware('permiso:beneficiarios,eliminar')->only('destroy');
     }
 
-    public function index()
+    public function index(Request $request)
     {
         $beneficiarios = DB::table('beneficiarios as b')
             ->leftJoin('beneficiarios_fisicos as bf', 'bf.id_beneficiario', '=', 'b.id_beneficiario')
@@ -38,13 +39,35 @@ class BeneficiarioController extends Controller
                 'bf.nombre',
                 'bf.apellido',
                 'bf.edad',
+                'bf.fecha_nacimiento',
                 'bf.curp',
                 'bm.razon_social',
                 'bm.rfc',
                 DB::raw("CONCAT_WS(' ', u.nombre, u.apellido) AS registrado_por")
-            )
-            ->orderByDesc('b.id_beneficiario')
-            ->get();
+            );
+
+        if ($request->filled('buscar')) {
+            $buscar = mb_strtolower(trim((string) $request->input('buscar')));
+            $consultaBeneficiarios = $beneficiarios->where(function ($q) use ($buscar): void {
+                $q->whereRaw('LOWER(bf.nombre) LIKE ?', ['%'.$buscar.'%'])
+                    ->orWhereRaw('LOWER(bf.apellido) LIKE ?', ['%'.$buscar.'%'])
+                    ->orWhereRaw('LOWER(bm.razon_social) LIKE ?', ['%'.$buscar.'%'])
+                    ->orWhereRaw('LOWER(bf.curp) LIKE ?', ['%'.$buscar.'%'])
+                    ->orWhereRaw('LOWER(bm.rfc) LIKE ?', ['%'.$buscar.'%'])
+                    ->orWhereRaw('LOWER(c.nombre) LIKE ?', ['%'.$buscar.'%']);
+            });
+            $beneficiarios = $consultaBeneficiarios;
+        }
+        if ($request->filled('tipo')) {
+            $beneficiarios->where('b.tipo_persona', (string) $request->input('tipo'));
+        }
+        if ($request->filled('estado')) {
+            $beneficiarios->where('b.estado', (string) $request->input('estado'));
+        }
+        $beneficiarios = $beneficiarios->orderByDesc('b.id_beneficiario');
+        $beneficiarios = (auth()->check() && auth()->user()->esRol('superadmin'))
+            ? $beneficiarios->paginate(15)->withQueryString()
+            : $beneficiarios->get();
 
         $conteos = DB::table('beneficiarios')
             ->selectRaw('COUNT(*) as total')
@@ -54,21 +77,29 @@ class BeneficiarioController extends Controller
             ->selectRaw("SUM(CASE WHEN tipo_persona = 'moral' THEN 1 ELSE 0 END) as morales")
             ->first();
 
-        return view('beneficiarios', [
+        $datos = [
             'beneficiarios' => $beneficiarios,
             'totalBeneficiarios' => (int) $conteos->total,
             'beneficiariosActivos' => (int) $conteos->activos,
             'beneficiariosInactivos' => (int) $conteos->inactivos,
             'beneficiariosFisicos' => (int) $conteos->fisicos,
             'beneficiariosMorales' => (int) $conteos->morales,
-        ]);
+        ];
+        $usaPanel = auth()->check() && auth()->user()->esRol('superadmin');
+        return $usaPanel
+            ? view('panel.beneficiarios.index', $datos)
+            : view('beneficiarios', $datos);
     }
 
     public function create()
     {
-        return view('beneficiarios_nuevo', [
+        $datos = [
             'comunidades' => Comunidad::orderBy('nombre')->get(),
-        ]);
+        ];
+        $usaPanel = auth()->check() && auth()->user()->esRol('superadmin');
+        return $usaPanel
+            ? view('panel.beneficiarios.crear', $datos)
+            : view('beneficiarios_nuevo', $datos);
     }
 
     public function store(BeneficiarioRequest $request)
@@ -93,10 +124,14 @@ class BeneficiarioController extends Controller
 
     public function edit(string $beneficiario)
     {
-        return view('beneficiarios_editar', [
+        $datos = [
             'beneficiario' => Beneficiario::with(['fisico', 'moral'])->findOrFail($beneficiario),
             'comunidades' => Comunidad::orderBy('nombre')->get(),
-        ]);
+        ];
+        $usaPanel = auth()->check() && auth()->user()->esRol('superadmin');
+        return $usaPanel
+            ? view('panel.beneficiarios.editar', $datos)
+            : view('beneficiarios_editar', $datos);
     }
 
     public function update(BeneficiarioRequest $request, string $beneficiario)

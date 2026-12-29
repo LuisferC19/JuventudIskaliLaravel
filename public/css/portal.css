@@ -1,9 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
 
 :root {
-  --teal: #00909A;
-  --teal-d: #00656d;
-  --mag: #B5007F;
+  --teal: #057A6F;
+  --teal-d: #057A6F;
+  --mag: #C2185B;
   --paper: #FFFDF8;
   --ink: #23303a;
   --mist: #eaf6f6;
@@ -14,8 +14,8 @@
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body.portal-body { margin: 0; background: #f6f9f8; color: var(--ink); font-family: Poppins, sans-serif; font-size: 15px; }
-h1, h2, h3 { margin: 0 0 .65rem; font-family: Fredoka, sans-serif; line-height: 1.2; }
+body.portal-body { margin: 0; background: #F8FFFE; color: var(--ink); font-family: Nunito, system-ui, sans-serif; font-size: 15px; }
+h1, h2, h3 { margin: 0 0 .65rem; font-family: Nunito, system-ui, sans-serif; line-height: 1.2; }
 h1 { font-size: clamp(2rem, 5vw, 3.2rem); }
 h2 { font-size: 1.45rem; }
 a { color: var(--teal-d); }
@@ -24,8 +24,8 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .portal-brand { display: flex; flex: 0 0 auto; align-items: center; text-decoration: none; }
 .portal-brand img { width: 52px; height: 48px; object-fit: contain; }
 .portal-logo-text { display: grid; text-align: center; line-height: 1.05; }
-.portal-logo-text small { color: var(--mag); font-family: Fredoka, sans-serif; letter-spacing: .12em; }
-.portal-logo-text strong { color: var(--teal); font-family: Fredoka, sans-serif; font-size: 1.5rem; }
+.portal-logo-text small { color: var(--mag); font-family: Nunito, system-ui, sans-serif; letter-spacing: .12em; }
+.portal-logo-text strong { color: var(--teal); font-family: Nunito, system-ui, sans-serif; font-size: 1.5rem; }
 .portal-nav { display: flex; flex: 1; align-items: center; justify-content: center; gap: .35rem; }
 .portal-nav a { min-height: 44px; padding: .7rem .85rem; border-radius: 12px; color: var(--ink); text-decoration: none; font-size: .9rem; }
 .portal-nav a:hover, .portal-nav a.activa { background: var(--mist); color: var(--teal-d); }
@@ -49,7 +49,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .barra-progreso { display: block; width: 100%; height: 12px; margin: .8rem 0; overflow: hidden; border: 0; border-radius: 99px; background: #e5eeee; accent-color: var(--teal); }
 .barra-progreso::-webkit-progress-bar { border-radius: 99px; background: #e5eeee; }
 .barra-progreso::-webkit-progress-value { border-radius: 99px; background: var(--teal); }
-.boton { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .65rem 1rem; border: 1px solid transparent; border-radius: 11px; font: 600 .9rem Poppins, sans-serif; text-decoration: none; cursor: pointer; }
+.boton { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .65rem 1rem; border: 1px solid transparent; border-radius: 11px; font: 800 .9rem Nunito, system-ui, sans-serif; text-decoration: none; cursor: pointer; }
 .boton-primario { background: var(--mag); color: #fff; }
 .boton-secundario { border-color: var(--teal); background: #fff; color: var(--teal-d); }
 .boton:disabled, .boton[aria-disabled="true"] { border-color: #cbd4d4; background: #e8eded; color: #687373; cursor: not-allowed; }
@@ -74,10 +74,10 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .mes-barra .mes-nivel-3 { height: 60%; }
 .mes-barra .mes-nivel-4 { height: 80%; }
 .mes-barra .mes-nivel-5 { height: 100%; }
-.portal-puntos { margin: .4rem 0 1rem; color: var(--teal-d); font-family: Fredoka, sans-serif; font-size: 2.5rem; font-weight: 600; }
+.portal-puntos { margin: .4rem 0 1rem; color: var(--teal-d); font-family: Nunito, system-ui, sans-serif; font-size: 2.5rem; font-weight: 900; }
 .tarjeta-actividad { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-content: start; gap: 1rem; }
 .fecha-bloque { display: grid; width: 58px; height: 68px; align-content: center; justify-items: center; border-radius: 12px; background: var(--mist); color: var(--teal-d); }
-.fecha-bloque strong { font-family: Fredoka, sans-serif; font-size: 1.65rem; line-height: 1; }
+.fecha-bloque strong { font-family: Nunito, system-ui, sans-serif; font-size: 1.65rem; line-height: 1; }
 .fecha-bloque span { font-size: .75rem; text-transform: uppercase; }
 .actividad-info h2 { margin-top: .6rem; }
 .actividad-info p { margin: .55rem 0; }
@@ -89,7 +89,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .credencial { display: grid; justify-items: center; text-align: center; }
 .credencial-qr { width: min(72vw, 340px); aspect-ratio: 1; object-fit: contain; }
 .pin-etiqueta { margin: .3rem 0 0; color: #66757b; }
-.pin-grande { margin: 0; color: var(--mag); font-family: Fredoka, sans-serif; font-size: clamp(2.5rem, 10vw, 4.5rem); font-weight: 700; letter-spacing: .12em; }
+.pin-grande { margin: 0; color: var(--mag); font-family: Nunito, system-ui, sans-serif; font-size: clamp(2.5rem, 10vw, 4.5rem); font-weight: 900; letter-spacing: .12em; }
 .pin-grande span { margin-left: .25em; }
 .portal-form { display: grid; max-width: 580px; gap: 1rem; }
 .portal-form label { display: grid; gap: .35rem; font-weight: 600; }

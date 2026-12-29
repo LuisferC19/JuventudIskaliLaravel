@@ -9,6 +9,7 @@ use App\Services\NotificacionService;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Http\Request;
 
 class CampanaController extends Controller
 {
@@ -28,12 +29,29 @@ class CampanaController extends Controller
         $this->middleware('permiso:campanas,eliminar')->only('destroy');
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $campanas = Campana::with('creador')->orderByDesc('id_campana')->get();
-        $totalCampanas = $campanas->count();
-        $campanasActivas = $campanas->where('estado', 'activa')->count();
-        $campanasCerradas = $campanas->where('estado', 'cerrada')->count();
+        $totalCampanas = Campana::count();
+        $campanasActivas = Campana::where('estado', 'activa')->count();
+        $campanasCerradas = Campana::where('estado', 'cerrada')->count();
+        $consulta = Campana::with('creador');
+        if ($request->filled('buscar')) {
+            $buscar = mb_strtolower(trim((string) $request->input('buscar')));
+            $consulta->where(function ($q) use ($buscar): void {
+                $q->whereRaw('LOWER(nombre) LIKE ?', ['%'.$buscar.'%'])
+                    ->orWhereRaw('LOWER(descripcion) LIKE ?', ['%'.$buscar.'%']);
+            });
+        }
+        if ($request->filled('estado')) {
+            $consulta->where('estado', (string) $request->input('estado'));
+        }
+        $usaPanelDirectiva = auth()->check() && (
+            auth()->user()->esRol('superadmin')
+            || auth()->user()->esRol('directiva')
+        );
+        $campanas = $usaPanelDirectiva
+            ? $consulta->orderByDesc('id_campana')->paginate(15)->withQueryString()
+            : $consulta->orderByDesc('id_campana')->get();
         $avances = DB::table('avances_campana as a')
             ->leftJoin('campanas as c', 'c.id_campana', '=', 'a.id_campana')
             ->leftJoin('usuarios as u', 'u.id_usuario', '=', 'a.id_usuario')
@@ -50,18 +68,28 @@ class CampanaController extends Controller
             ->limit(5)
             ->get();
 
-        return view('campanas', compact(
+        $datos = compact(
             'campanas',
             'totalCampanas',
             'campanasActivas',
             'campanasCerradas',
             'avances'
-        ));
+        );
+        $usaPanelDirectiva = auth()->check() && (auth()->user()->esRol('superadmin') || auth()->user()->esRol('directiva'));
+        return $usaPanelDirectiva
+            ? view('panel.campanas.index', $datos)
+            : view('campanas', $datos);
     }
 
     public function create()
     {
-        return view('campanas_nuevo', ['campana' => null]);
+        $datos = ['campana' => null];
+        return auth()->check() && (
+            auth()->user()->esRol('superadmin')
+            || auth()->user()->esRol('directiva')
+        )
+            ? view('panel.campanas.crear', $datos)
+            : view('campanas_nuevo', $datos);
     }
 
     public function store(CampanaRequest $request)
@@ -79,9 +107,15 @@ class CampanaController extends Controller
 
     public function edit(string $campana)
     {
-        return view('campanas_editar', [
+        $datos = [
             'campana' => Campana::findOrFail($campana),
-        ]);
+        ];
+        return auth()->check() && (
+            auth()->user()->esRol('superadmin')
+            || auth()->user()->esRol('directiva')
+        )
+            ? view('panel.campanas.editar', $datos)
+            : view('campanas_editar', $datos);
     }
 
     public function update(CampanaRequest $request, string $campana)
