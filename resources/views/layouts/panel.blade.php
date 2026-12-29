@@ -17,7 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   @vite('resources/js/panel.js')
 </head>
-<body data-rol="{{ auth()->user()->esRol('superadmin') ? 'superadmin' : 'administrador' }}">
+<body data-rol="{{ auth()->user()->esRol('superadmin') ? 'superadmin' : (auth()->user()->esRol('directiva') ? 'directiva' : 'administrador') }}">
 @php
   $usuario = auth()->user();
   $iniciales = mb_strtoupper(mb_substr($usuario->nombre, 0, 1).mb_substr($usuario->apellido, 0, 1));

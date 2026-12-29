@@ -109,7 +109,7 @@ class UsuarioController extends Controller
             'usuariosInactivos' => (int) ($conteos->inactivos ?? 0),
         ];
 
-        if (auth()->user()->esRol('superadmin')) {
+        if (auth()->user()->esRol('superadmin') || auth()->user()->esRol('directiva')) {
             return view('panel.usuarios.index', $datos);
         }
 
@@ -120,7 +120,7 @@ class UsuarioController extends Controller
     public function create()
     {
         $datos = ['roles' => Rol::orderBy('nombre')->get()];
-        return auth()->user()->esRol('superadmin')
+        return auth()->user()->esRol('superadmin') || auth()->user()->esRol('directiva')
             ? view('panel.usuarios.crear', $datos)
             : view('usuarios_nuevo', $datos);
     }
@@ -157,7 +157,7 @@ class UsuarioController extends Controller
             'usuario' => Usuario::findOrFail($usuario),
             'roles' => Rol::orderBy('nombre')->get(),
         ];
-        return auth()->user()->esRol('superadmin')
+        return auth()->user()->esRol('superadmin') || auth()->user()->esRol('directiva')
             ? view('panel.usuarios.editar', $datos)
             : view('usuarios_editar', $datos);
     }

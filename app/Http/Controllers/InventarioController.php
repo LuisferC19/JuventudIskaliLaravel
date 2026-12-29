@@ -17,13 +17,22 @@ class InventarioController extends Controller
         $this->middleware('permiso:inventario,editar')->only('ajustar', 'revertirUltimoAjuste');
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        return view('inventario', [
-            'inventario' => $this->listarInventario(),
+        $usaPanelDirectiva = auth()->check() && (auth()->user()->esRol('superadmin') || auth()->user()->esRol('directiva'));
+        $inventario = $usaPanelDirectiva
+            ? $this->listarInventarioPaginado($request)
+            : $this->listarInventario();
+        $datos = [
+            'inventario' => $inventario,
+            'tiposBien' => $this->listarInventario(),
             'movimientos' => $this->listarMovimientos(20),
             'historial' => false,
-        ]);
+        ];
+        $usaPanelDirectiva = auth()->check() && (auth()->user()->esRol('superadmin') || auth()->user()->esRol('directiva'));
+        return $usaPanelDirectiva
+            ? view('panel.inventario.index', $datos)
+            : view('inventario', $datos);
     }
 
     public function movimientos(Request $request)
@@ -32,12 +41,18 @@ class InventarioController extends Controller
             'tipo_bien' => ['nullable', 'integer', 'min:1', 'exists:tipos_bien,id_tipo_bien'],
         ]);
 
-        return view('inventario', [
+        $datos = [
             'inventario' => $this->listarInventario(),
             'movimientos' => $this->listarMovimientos(null, $filtro['tipo_bien'] ?? null),
             'historial' => true,
             'tipoBienSeleccionado' => $filtro['tipo_bien'] ?? '',
-        ]);
+        ];
+        return auth()->check() && (
+            auth()->user()->esRol('superadmin')
+            || auth()->user()->esRol('directiva')
+        )
+            ? view('panel.inventario.movimientos', $datos)
+            : view('inventario', $datos);
     }
 
     public function ajustar(AjustarInventarioRequest $request)
@@ -84,6 +99,29 @@ class InventarioController extends Controller
 
         return redirect()->route('inventario.movimientos')
             ->with('success', 'Ajuste revertido con un movimiento compensatorio.');
+    }
+
+    private function listarInventarioPaginado(Request $request)
+    {
+        $consulta = DB::table('tipos_bien as tb')
+            ->leftJoin('inventario as i', 'i.id_tipo_bien', '=', 'tb.id_tipo_bien')
+            ->leftJoin('usuarios as u', 'u.id_usuario', '=', 'i.id_usuario_actualizador')
+            ->select([
+                'tb.id_tipo_bien',
+                'tb.nombre as tipo_bien',
+                'tb.unidad_medida',
+                DB::raw('COALESCE(i.cantidad_total_recibida, 0) as cantidad_total_recibida'),
+                DB::raw('COALESCE(i.cantidad_total_entregada, 0) as cantidad_total_entregada'),
+                DB::raw('COALESCE(i.cantidad_disponible, 0) as cantidad_disponible'),
+                'i.ultima_actualizacion',
+                DB::raw("TRIM(CONCAT(COALESCE(u.nombre, ''), ' ', COALESCE(u.apellido, ''))) as actualizado_por"),
+            ])
+            ->orderBy('tb.nombre');
+        if ($request->filled('buscar')) {
+            $buscar = mb_strtolower(trim((string) $request->input('buscar')));
+            $consulta->whereRaw('LOWER(tb.nombre) LIKE ?', ['%'.$buscar.'%']);
+        }
+        return $consulta->paginate(15)->withQueryString();
     }
 
     private function listarInventario()

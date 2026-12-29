@@ -71,9 +71,8 @@ class DonacionController extends Controller
                         ->orWhereRaw('LOWER(dg.nombre_grupo) LIKE ?', ['%'.$buscar.'%']);
                 });
             })
-            ->orderByDesc('d.id_donacion')
-            ->paginate(15)
-            ->withQueryString();
+            ->orderByDesc('d.id_donacion');
+        $donaciones = $donaciones->paginate(15)->withQueryString();
 
         $datos = [
             'donaciones' => $donaciones,
@@ -84,7 +83,11 @@ class DonacionController extends Controller
             'donacionesVerificadas' => (int) $estadisticas->verificadas,
             'donacionesRechazadas' => (int) $estadisticas->rechazadas,
         ];
-        return auth()->check() && auth()->user()->esRol('superadmin')
+        $usaPanelDirectiva = auth()->check() && (
+            auth()->user()->esRol('superadmin')
+            || auth()->user()->esRol('directiva')
+        );
+        return $usaPanelDirectiva
             ? view('panel.donaciones.index', $datos)
             : view('donaciones', $datos);
     }
@@ -128,8 +131,13 @@ class DonacionController extends Controller
             ->selectRaw("CASE WHEN dn.id_donador IS NULL THEN 'Donador no disponible' ELSE COALESCE(NULLIF(dm.razon_social, ''), NULLIF(TRIM(CONCAT(COALESCE(df.nombre, ''), ' ', COALESCE(df.apellido, ''))), ''), NULLIF(dg.nombre_grupo, ''), 'Anónimo') END AS donador")
             ->first();
         abort_unless($detalle, 404);
-
-        return view('donaciones_detalle', ['donacion' => $detalle]);
+        $usaPanelDirectiva = auth()->check() && (
+            auth()->user()->esRol('superadmin')
+            || auth()->user()->esRol('directiva')
+        );
+        return $usaPanelDirectiva
+            ? view('panel.donaciones.detalle', ['donacion' => $detalle])
+            : view('donaciones_detalle', ['donacion' => $detalle]);
     }
 
     public function constancia(Request $request, int $donacion, PermisosUsuario $permisos)

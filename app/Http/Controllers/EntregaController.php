@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 use LogicException;
+use Illuminate\Http\Request;
 
 class EntregaController extends Controller
 {
@@ -21,20 +22,54 @@ class EntregaController extends Controller
         $this->middleware('permiso:entregas,eliminar')->only('destroy');
     }
 
-    public function index(): View
+    public function index(?Request $request = null): View
     {
-        $entregas = $this->entregasQuery()->orderByDesc('e.id_entrega')->get();
-        return view('entregas', [
+        $request = $request ?? request();
+        $consulta = $this->entregasQuery();
+        if ($request->filled('buscar')) {
+            $buscar = mb_strtolower(trim((string) $request->input('buscar')));
+            $consulta->where(function ($q) use ($buscar): void {
+                $q->whereRaw('LOWER(tb.nombre) LIKE ?', ['%'.$buscar.'%'])
+                    ->orWhereRaw('LOWER(bf.nombre) LIKE ?', ['%'.$buscar.'%'])
+                    ->orWhereRaw('LOWER(bf.apellido) LIKE ?', ['%'.$buscar.'%'])
+                    ->orWhereRaw('LOWER(bm.razon_social) LIKE ?', ['%'.$buscar.'%'])
+                    ->orWhereRaw('CAST(e.id_entrega AS CHAR) LIKE ?', ['%'.$buscar.'%']);
+            });
+        }
+        if ($request->filled('estado')) {
+            $consulta->where('e.estado', (string) $request->input('estado'));
+        }
+        $entregas = $consulta->orderByDesc('e.id_entrega');
+        $usaPanelAdministrativo = auth()->check() && (
+            auth()->user()->esRol('superadmin')
+            || auth()->user()->esRol('directiva')
+        );
+        $entregas = $usaPanelAdministrativo
+            ? $entregas->paginate(15)->withQueryString()
+            : $entregas->get();
+        $datos = [
             'entregas' => $entregas,
-            'totalEntregas' => $entregas->count(),
-            'entregasProgramadas' => $entregas->where('estado', 'programada')->count(),
-            'entregasEnProceso' => $entregas->where('estado', 'en_proceso')->count(),
-        ]);
+            'totalEntregas' => DB::table('entregas')->count(),
+            'entregasProgramadas' => DB::table('entregas')->where('estado', 'programada')->count(),
+            'entregasEnProceso' => DB::table('entregas')->where('estado', 'en_proceso')->count(),
+        ];
+        return auth()->check() && (
+            auth()->user()->esRol('superadmin')
+            || auth()->user()->esRol('directiva')
+        )
+            ? view('panel.entregas.index', $datos)
+            : view('entregas', $datos);
     }
 
     public function create(): View
     {
-        return view('entregas_nuevo', $this->formOptions());
+        $datos = $this->formOptions();
+        return auth()->check() && (
+            auth()->user()->esRol('superadmin')
+            || auth()->user()->esRol('directiva')
+        )
+            ? view('panel.entregas.crear', $datos)
+            : view('entregas_nuevo', $datos);
     }
 
     public function store(EntregaRequest $request): RedirectResponse
@@ -56,7 +91,12 @@ class EntregaController extends Controller
     {
         $detalle = $this->entregasQuery()->where('e.id_entrega', $entrega)->first();
         abort_unless($detalle, 404);
-        return view('entregas_detalle', ['entrega' => $detalle]);
+        return auth()->check() && (
+            auth()->user()->esRol('superadmin')
+            || auth()->user()->esRol('directiva')
+        )
+            ? view('panel.entregas.detalle', ['entrega' => $detalle])
+            : view('entregas_detalle', ['entrega' => $detalle]);
     }
 
     public function comprobante(int $entrega)
@@ -105,10 +145,16 @@ class EntregaController extends Controller
         abort_unless($registro, 404);
         abort_unless(in_array($registro->estado, ['programada', 'en_proceso'], true), 403, 'Solo se pueden editar entregas programadas o en proceso.');
 
-        return view('entregas_editar', $this->formOptions((int) $registro->id_beneficiario) + [
+        $datos = $this->formOptions((int) $registro->id_beneficiario) + [
             'entrega' => $registro,
             'modoEdicion' => true,
-        ]);
+        ];
+        return auth()->check() && (
+            auth()->user()->esRol('superadmin')
+            || auth()->user()->esRol('directiva')
+        )
+            ? view('panel.entregas.editar', $datos)
+            : view('entregas_editar', $datos);
     }
 
     public function update(EntregaRequest $request, string $entrega): RedirectResponse
