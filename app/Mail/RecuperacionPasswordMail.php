@@ -14,7 +14,7 @@ class RecuperacionPasswordMail extends Mailable
 
     public function __construct(
         public readonly string $nombre,
-        public readonly string $token
+        public readonly string $codigo
     ) {}
 
     public function envelope(): Envelope
@@ -28,7 +28,7 @@ class RecuperacionPasswordMail extends Mailable
             view: 'emails.recuperacion',
             with: [
                 'nombre' => $this->nombre,
-                'url' => route('recuperar_password.reset', $this->token),
+                'codigo' => $this->codigo,
             ]
         );
     }

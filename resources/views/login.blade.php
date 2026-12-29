@@ -25,23 +25,10 @@
   <span class="pointer-events-none absolute -right-16 bottom-[10%] size-56 rounded-full bg-iskali-yellow/50"></span>
   <span class="pointer-events-none absolute right-[18%] top-[12%] size-24 rounded-full bg-iskali-magenta-soft/35"></span>
 
-  <button type="button" class="fixed right-4 top-4 z-40 grid size-[2.9rem] place-items-center rounded-full border-2 border-iskali-border bg-iskali-card text-iskali-text shadow-iskali transition-transform duration-[250ms] hover:rotate-[18deg] hover:scale-[1.05]"
-          @click="$store.tema.alternar()"
-          :aria-label="$store.tema.valor === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
-    <svg x-show="$store.tema.valor !== 'dark'" class="size-[1.4rem] fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-    <svg x-show="$store.tema.valor === 'dark'" x-cloak class="size-[1.4rem] fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-  </button>
+  <x-publico-login.tema />
 
   <div class="relative z-[1] mt-0 w-full max-w-[27rem]">
-    <div class="relative h-[10.6rem]">
-      <p class="absolute right-[calc(50%+8.3rem)] top-[.6rem] w-[min(12.5rem,34vw)] rounded-[16px] bg-iskali-card px-[.9rem] py-[.6rem] text-right text-[.95rem] font-extrabold leading-[1.3] text-iskali-text shadow-iskali after:absolute after:-right-[.35rem] after:top-[1.2rem] after:size-[.9rem] after:rotate-45 after:bg-iskali-card after:content-[''] max-[520px]:hidden"
-         x-text="iskiTexto" aria-live="polite"></p>
-      <div class="absolute left-1/2 top-0 -ml-[8rem] h-[10.6rem] w-64 [clip-path:inset(-300px_-300px_0_-300px)]">
-        <div class="b__iski">
-          <x-iski :estado="'iskiEstado'" />
-        </div>
-      </div>
-    </div>
+    <x-publico-login.mascota />
 
     <section class="relative rounded-iskali-lg border-2 border-iskali-border bg-iskali-card px-[clamp(1.25rem,4vw,2.25rem)] pb-7 pt-8 shadow-iskali-lg transition-colors duration-300"
              aria-labelledby="titulo">

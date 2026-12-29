@@ -50,12 +50,18 @@ Route::post('/login', [AuthController::class, 'authenticate'])
     ->name('login.authenticate');
 Route::get('/registro', [AuthController::class, 'registro'])->name('registro');
 Route::post('/registro', [AuthController::class, 'crearCuenta'])->name('registro.store');
+Route::post('/registro/codigo', [AuthController::class, 'verificarCorreoRegistro'])
+    ->middleware('throttle:10,1')
+    ->name('registro.codigo');
+Route::post('/registro/codigo/reenviar', [AuthController::class, 'reenviarCodigoRegistro'])
+    ->middleware('throttle:10,1')
+    ->name('registro.codigo.reenviar');
 Route::get('/recuperar-password', [AuthController::class, 'recuperarPassword'])->name('recuperar_password');
 Route::post('/recuperar-password', [AuthController::class, 'solicitarRecuperacion'])
-    ->middleware('throttle:5,1')
     ->name('recuperar_password.store');
-Route::get('/recuperar-password/{token}', [AuthController::class, 'formularioRestablecer'])->name('recuperar_password.reset');
-Route::post('/recuperar-password/{token}', [AuthController::class, 'restablecerContrasena'])->name('recuperar_password.update');
+Route::post('/recuperar-password/codigo', [AuthController::class, 'verificarCodigo'])->name('recuperar_password.code');
+Route::get('/recuperar-password/nueva', [AuthController::class, 'formularioRestablecer'])->name('recuperar_password.reset');
+Route::post('/recuperar-password/nueva', [AuthController::class, 'restablecerContrasena'])->name('recuperar_password.update');
 Route::get('/verificar/{folio}', VerificarDiplomaController::class)
     ->middleware('throttle:30,1')
     ->name('verificar.diploma');

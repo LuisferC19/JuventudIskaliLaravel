@@ -17,6 +17,8 @@ class RecuperacionContrasena extends Model
         'fecha_solicitud',
         'fecha_expiracion',
         'usado',
+        'intentos',
+        'proposito',
     ];
 
     protected function casts(): array
@@ -25,6 +27,7 @@ class RecuperacionContrasena extends Model
             'fecha_solicitud' => 'datetime',
             'fecha_expiracion' => 'datetime',
             'usado' => 'boolean',
+            'intentos' => 'integer',
         ];
     }
 }
