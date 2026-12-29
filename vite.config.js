@@ -20,6 +20,7 @@ export default defineConfig({
                 'resources/js/dashboard.js',
                 'resources/js/landing.js',
                 'resources/js/auth.js',
+                'resources/js/publico-login.js',
             ],
             refresh: true,
         }),
