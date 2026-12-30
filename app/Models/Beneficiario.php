@@ -45,6 +45,11 @@ class Beneficiario extends Model
         return $this->hasOne(BeneficiarioMoral::class, 'id_beneficiario', 'id_beneficiario');
     }
 
+    public function grupo(): HasOne
+    {
+        return $this->hasOne(BeneficiarioGrupo::class, 'id_beneficiario', 'id_beneficiario');
+    }
+
     public function comunidad(): BelongsTo
     {
         return $this->belongsTo(Comunidad::class, 'id_comunidad', 'id_comunidad');

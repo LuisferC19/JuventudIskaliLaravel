@@ -13,10 +13,10 @@ class DashboardController extends Controller
     {
     }
 
-    public function index(?PanelSuperAdminService $panel = null): View
+    public function index(PanelSuperAdminService $panel): View
     {
         // La maqueta se pasa un rol a la vez: por ahora solo el SuperAdmin usa el diseño nuevo.
-        if ($panel && auth()->check() && auth()->user()->esRol('superadmin')) {
+        if (auth()->user()?->esRol('superadmin')) {
             return view('panel.inicio-superadmin', $panel->datos());
         }
 

@@ -76,6 +76,8 @@ class PromptEightTasksTest extends TestCase
             $table->dateTime('fecha_solicitud');
             $table->dateTime('fecha_expiracion');
             $table->boolean('usado')->default(false);
+            $table->unsignedTinyInteger('intentos')->default(0);
+            $table->string('proposito', 20)->default('recuperar');
         });
         Schema::create('historial_accesos', function ($table): void {
             $table->increments('id_acceso');
@@ -158,29 +160,32 @@ class PromptEightTasksTest extends TestCase
 
         $activa = $this->post(route('recuperar_password.store'), ['email' => 'activa@example.test'])
             ->assertRedirect(route('recuperar_password'))
-            ->getSession()->get('success');
+            ->assertSessionHas('recuperacion_enviado', true)
+            ->assertSessionHas('recuperacion.paso', 'codigo');
         $inactiva = $this->post(route('recuperar_password.store'), ['email' => 'inactiva@example.test'])
             ->assertRedirect(route('recuperar_password'))
-            ->getSession()->get('success');
+            ->assertSessionHas('recuperacion_enviado', true)
+            ->assertSessionHas('recuperacion.paso', 'codigo');
         $inexistente = $this->post(route('recuperar_password.store'), ['email' => 'nadie@example.test'])
             ->assertRedirect(route('recuperar_password'))
-            ->getSession()->get('success');
+            ->assertSessionHas('recuperacion_enviado', true)
+            ->assertSessionHas('recuperacion.paso', 'codigo');
 
-        $this->assertSame(
-            'Si el correo está asociado a una cuenta activa, te enviamos un enlace para restablecer tu contraseña (válido por 60 minutos).',
-            $activa
-        );
-        $this->assertSame($activa, $inactiva);
-        $this->assertSame($activa, $inexistente);
+        $this->assertSame($activa->getSession()->get('recuperacion_enviado'), $inactiva->getSession()->get('recuperacion_enviado'));
+        $this->assertSame($activa->getSession()->get('recuperacion_enviado'), $inexistente->getSession()->get('recuperacion_enviado'));
         $this->assertDatabaseHas('recuperacion_contrasena', ['token' => 'token-anterior', 'usado' => true]);
         $this->assertSame(1, DB::table('recuperacion_contrasena')->where('id_usuario', 10)->where('usado', false)->count());
         $this->assertSame(0, DB::table('recuperacion_contrasena')->where('id_usuario', 11)->count());
+        $recuperacion = DB::table('recuperacion_contrasena')->where('id_usuario', 10)->where('usado', false)->first();
+        $this->assertSame('recuperar', $recuperacion->proposito);
         $this->assertSame(
-            now()->addMinutes(60)->toDateTimeString(),
-            DB::table('recuperacion_contrasena')->where('id_usuario', 10)->value('fecha_expiracion')
+            now()->addMinutes(10)->toDateTimeString(),
+            $recuperacion->fecha_expiracion
         );
         Mail::assertSent(RecuperacionPasswordMail::class, fn (RecuperacionPasswordMail $mail): bool => $mail->hasTo('activa@example.test')
-            && str_contains($mail->render(), route('recuperar_password.reset', $mail->token)));
+            && preg_match('/^\d{6}$/', $mail->codigo) === 1
+            && \Illuminate\Support\Facades\Hash::check($mail->codigo, $recuperacion->token)
+            && str_contains($mail->render(), $mail->codigo));
         Mail::assertSentCount(1);
     }
 

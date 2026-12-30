@@ -47,11 +47,17 @@ class EntregaController extends Controller
         $entregas = $usaPanelAdministrativo
             ? $entregas->paginate(15)->withQueryString()
             : $entregas->get();
+        $conteos = DB::table('entregas')
+            ->selectRaw('estado, COUNT(*) as total')
+            ->groupBy('estado')
+            ->pluck('total', 'estado');
         $datos = [
             'entregas' => $entregas,
-            'totalEntregas' => DB::table('entregas')->count(),
-            'entregasProgramadas' => DB::table('entregas')->where('estado', 'programada')->count(),
-            'entregasEnProceso' => DB::table('entregas')->where('estado', 'en_proceso')->count(),
+            'totalEntregas' => (int) $conteos->sum(),
+            'entregasProgramadas' => (int) ($conteos['programada'] ?? 0),
+            'entregasEnProceso' => (int) ($conteos['en_proceso'] ?? 0),
+            'entregasCompletadas' => (int) ($conteos['completada'] ?? 0),
+            'entregasCanceladas' => (int) ($conteos['cancelada'] ?? 0),
         ];
         return auth()->check() && (
             auth()->user()->esRol('superadmin')
@@ -205,6 +211,8 @@ class EntregaController extends Controller
 
     private function entregasQuery()
     {
+        $tieneGrupos = \Illuminate\Support\Facades\Schema::hasTable('beneficiarios_grupos');
+
         return DB::table('entregas as e')
             ->leftJoin('donaciones as d', 'd.id_donacion', '=', 'e.id_donacion')
             ->leftJoin('donadores as dn', 'dn.id_donador', '=', 'd.id_donador')
@@ -215,13 +223,16 @@ class EntregaController extends Controller
             ->leftJoin('beneficiarios as b', 'b.id_beneficiario', '=', 'e.id_beneficiario')
             ->leftJoin('beneficiarios_fisicos as bf', 'bf.id_beneficiario', '=', 'b.id_beneficiario')
             ->leftJoin('beneficiarios_morales as bm', 'bm.id_beneficiario', '=', 'b.id_beneficiario')
+            ->when($tieneGrupos, fn ($q) => $q->leftJoin('beneficiarios_grupos as bg', 'bg.id_beneficiario', '=', 'b.id_beneficiario'))
             ->leftJoin('usuarios as u', 'u.id_usuario', '=', 'e.id_usuario_responsable')
             ->leftJoin('donaciones_especie as de', 'de.id_donacion', '=', 'd.id_donacion')
             ->leftJoin('tipos_bien as tb', 'tb.id_tipo_bien', '=', 'de.id_tipo_bien')
             ->select('e.*', 'd.estado as estado_donacion', 'd.fecha_recepcion', 'tb.nombre as tipo_bien')
             ->selectRaw("COALESCE(c.nombre, 'Campaña no disponible') AS campana")
             ->selectRaw("CASE WHEN dn.id_donador IS NULL THEN 'Donador no disponible' ELSE COALESCE(NULLIF(dm.razon_social, ''), NULLIF(TRIM(CONCAT(COALESCE(df.nombre, ''), ' ', COALESCE(df.apellido, ''))), ''), NULLIF(dg.nombre_grupo, ''), 'Anónimo') END AS donador")
-            ->selectRaw("CASE WHEN b.id_beneficiario IS NULL THEN 'Beneficiario no disponible' ELSE COALESCE(NULLIF(bm.razon_social, ''), NULLIF(TRIM(CONCAT(COALESCE(bf.nombre, ''), ' ', COALESCE(bf.apellido, ''))), ''), 'Beneficiario sin nombre') END AS beneficiario")
+            ->selectRaw($tieneGrupos
+                ? "CASE WHEN b.id_beneficiario IS NULL THEN 'Beneficiario no disponible' ELSE COALESCE(NULLIF(bm.razon_social, ''), NULLIF(TRIM(CONCAT(COALESCE(bf.nombre, ''), ' ', COALESCE(bf.apellido, ''))), ''), NULLIF(bg.nombre_grupo, ''), 'Beneficiario sin nombre') END AS beneficiario"
+                : "CASE WHEN b.id_beneficiario IS NULL THEN 'Beneficiario no disponible' ELSE COALESCE(NULLIF(bm.razon_social, ''), NULLIF(TRIM(CONCAT(COALESCE(bf.nombre, ''), ' ', COALESCE(bf.apellido, ''))), ''), 'Beneficiario sin nombre') END AS beneficiario")
             ->selectRaw("COALESCE(NULLIF(TRIM(CONCAT(COALESCE(u.nombre, ''), ' ', COALESCE(u.apellido, ''))), ''), 'Usuario no disponible') AS responsable")
             ->addSelect('de.cantidad', 'de.unidad_medida')
             ->selectRaw("COALESCE(tb.nombre, 'Tipo de bien no disponible') AS tipo_donacion");
@@ -229,9 +240,11 @@ class EntregaController extends Controller
 
     private function formOptions(?int $idBeneficiario = null): array
     {
+        $tieneGrupos = \Illuminate\Support\Facades\Schema::hasTable('beneficiarios_grupos');
         $beneficiarios = DB::table('beneficiarios as b')
             ->leftJoin('beneficiarios_fisicos as bf', 'bf.id_beneficiario', '=', 'b.id_beneficiario')
             ->leftJoin('beneficiarios_morales as bm', 'bm.id_beneficiario', '=', 'b.id_beneficiario')
+            ->when($tieneGrupos, fn ($q) => $q->leftJoin('beneficiarios_grupos as bg', 'bg.id_beneficiario', '=', 'b.id_beneficiario'))
             ->where(function ($query) use ($idBeneficiario): void {
                 $query->where('b.estado', 'activo');
                 if ($idBeneficiario !== null) {
@@ -239,7 +252,9 @@ class EntregaController extends Controller
                 }
             })
             ->select('b.id_beneficiario')
-            ->selectRaw("COALESCE(bm.razon_social, CONCAT(COALESCE(bf.nombre, ''), ' ', COALESCE(bf.apellido, ''))) AS nombre")
+            ->selectRaw($tieneGrupos
+                ? "COALESCE(NULLIF(bm.razon_social, ''), NULLIF(bg.nombre_grupo, ''), TRIM(CONCAT(COALESCE(bf.nombre, ''), ' ', COALESCE(bf.apellido, '')))) AS nombre"
+                : "COALESCE(NULLIF(bm.razon_social, ''), TRIM(CONCAT(COALESCE(bf.nombre, ''), ' ', COALESCE(bf.apellido, '')))) AS nombre")
             ->orderBy('nombre')
             ->get();
 
