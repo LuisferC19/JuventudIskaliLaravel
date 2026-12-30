@@ -17,7 +17,7 @@ class CampanaController extends Controller
         'borrador' => ['activa'],
         'activa' => ['pausada', 'cerrada'],
         'pausada' => ['activa', 'cancelada'],
-        'cerrada' => [],
+        'cerrada' => ['activa'],
         'cancelada' => [],
     ];
 
@@ -25,15 +25,22 @@ class CampanaController extends Controller
     {
         $this->middleware('permiso:campanas,ver')->only('index');
         $this->middleware('permiso:campanas,crear')->only('create', 'store');
-        $this->middleware('permiso:campanas,editar')->only('edit', 'update', 'cambiarEstado');
+        $this->middleware('permiso:campanas,editar')->only('edit', 'update', 'cambiarEstado', 'storeAvance', 'extender');
         $this->middleware('permiso:campanas,eliminar')->only('destroy');
     }
 
     public function index(Request $request)
     {
-        $totalCampanas = Campana::count();
-        $campanasActivas = Campana::where('estado', 'activa')->count();
-        $campanasCerradas = Campana::where('estado', 'cerrada')->count();
+        $conteosEstado = DB::table('campanas')
+            ->selectRaw('estado, COUNT(*) as total')
+            ->groupBy('estado')
+            ->pluck('total', 'estado');
+        $totalCampanas = (int) $conteosEstado->sum();
+        $campanasBorrador = (int) ($conteosEstado['borrador'] ?? 0);
+        $campanasActivas = (int) ($conteosEstado['activa'] ?? 0);
+        $campanasPausadas = (int) ($conteosEstado['pausada'] ?? 0);
+        $campanasCerradas = (int) ($conteosEstado['cerrada'] ?? 0);
+        $campanasCanceladas = (int) ($conteosEstado['cancelada'] ?? 0);
         $consulta = Campana::with('creador');
         if ($request->filled('buscar')) {
             $buscar = mb_strtolower(trim((string) $request->input('buscar')));
@@ -52,6 +59,10 @@ class CampanaController extends Controller
         $campanas = $usaPanelDirectiva
             ? $consulta->orderByDesc('id_campana')->paginate(15)->withQueryString()
             : $consulta->orderByDesc('id_campana')->get();
+        $acopiosPorCampana = DB::table('avances_campana')
+            ->selectRaw('id_campana, COALESCE(SUM(cantidad_acopiada), 0) as total_acopiado')
+            ->groupBy('id_campana')
+            ->pluck('total_acopiado', 'id_campana');
         $avances = DB::table('avances_campana as a')
             ->leftJoin('campanas as c', 'c.id_campana', '=', 'a.id_campana')
             ->leftJoin('usuarios as u', 'u.id_usuario', '=', 'a.id_usuario')
@@ -71,11 +82,14 @@ class CampanaController extends Controller
         $datos = compact(
             'campanas',
             'totalCampanas',
+            'campanasBorrador',
             'campanasActivas',
+            'campanasPausadas',
             'campanasCerradas',
+            'campanasCanceladas',
+            'acopiosPorCampana',
             'avances'
         );
-        $usaPanelDirectiva = auth()->check() && (auth()->user()->esRol('superadmin') || auth()->user()->esRol('directiva'));
         return $usaPanelDirectiva
             ? view('panel.campanas.index', $datos)
             : view('campanas', $datos);
@@ -197,6 +211,53 @@ class CampanaController extends Controller
         }
 
         return redirect()->route('campanas.index')->with('success', 'Estado de campaña actualizado.');
+    }
+
+    public function storeAvance(Request $request, string $campana)
+    {
+        $registro = Campana::findOrFail($campana);
+        $datos = $request->validate([
+            'cantidad_acopiada' => ['required', 'numeric', 'gt:0', 'max:9999999999.99'],
+            'descripcion' => ['nullable', 'string', 'max:500'],
+        ], [
+            'cantidad_acopiada.required' => 'Escribe la cantidad acopiada.',
+            'cantidad_acopiada.gt' => 'La cantidad debe ser mayor que cero.',
+        ]);
+
+        DB::transaction(function () use ($registro, $datos): void {
+            $acopioActual = (float) DB::table('avances_campana')
+                ->where('id_campana', $registro->id_campana)
+                ->sum('cantidad_acopiada');
+            $nuevoTotal = $acopioActual + (float) $datos['cantidad_acopiada'];
+            $meta = (float) $registro->meta_cantidad;
+            $porcentaje = $meta > 0 ? min(100, round(($nuevoTotal / $meta) * 100, 2)) : 0;
+
+            DB::table('avances_campana')->insert([
+                'id_campana' => $registro->id_campana,
+                'id_usuario' => auth()->id(),
+                'descripcion' => trim((string) ($datos['descripcion'] ?? '')) ?: 'Avance registrado desde el panel',
+                'porcentaje_avance' => $porcentaje,
+                'cantidad_acopiada' => $datos['cantidad_acopiada'],
+                'fecha_registro' => now(),
+            ]);
+        });
+
+        return redirect()->route('campanas.index')->with('success', 'Avance registrado correctamente.');
+    }
+
+    public function extender(Request $request, string $campana)
+    {
+        $registro = Campana::findOrFail($campana);
+        $datos = $request->validate([
+            'fecha_cierre' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.$registro->fecha_inicio->format('Y-m-d')],
+        ], [
+            'fecha_cierre.required' => 'Selecciona la nueva fecha de cierre.',
+            'fecha_cierre.after_or_equal' => 'La fecha de cierre no puede ser anterior al inicio de la campaña.',
+        ]);
+
+        $registro->update(['fecha_cierre' => $datos['fecha_cierre']]);
+
+        return redirect()->route('campanas.index')->with('success', 'Fecha de cierre actualizada.');
     }
 
     private function notificarCampanaActiva(int $idCampana, string $nombre, string $fechaCierre): void

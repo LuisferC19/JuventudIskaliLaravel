@@ -31,7 +31,9 @@
 <div class="g">
   <section class="card rise c8">
     <div class="card__cab"><h2>Cambios registrados por día</h2><small>Últimos 7 días</small></div>
-    @php($maximo = max(1, $dias->max('total')))
+    @php
+      $maximo = max(1, $dias->max('total'));
+    @endphp
     <div class="barras">
       @foreach ($dias as $i => $dia)
         <div class="col" title="{{ $dia['total'] }} cambios"><div class="barra {{ $dia['total'] === $maximo ? 'barra--top' : '' }}" style="height:{{ round($dia['total'] / $maximo / 1.12 * 100) }}%;--i:{{ $i }}"></div></div>
@@ -43,8 +45,8 @@
 
   <section class="card rise c4">
     <div class="card__cab"><h2>Cuentas por rol</h2></div>
-    @php($totalRoles = max(1, $roles->sum('total')))
     @php
+      $totalRoles = max(1, $roles->sum('total'));
       $colores = ['#057A6F','#5B2BB5','#E91E8C','#1D5FA8','#FBBF24','#4A4A68'];
       $acumulado = 0;
     @endphp

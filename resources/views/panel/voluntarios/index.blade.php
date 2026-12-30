@@ -2,26 +2,26 @@
 @section('title','Voluntarios | Juventud Iskali')
 @section('content')
 <div class="panel-page" x-data="{tab: '{{ request('tab','lista') }}'}">
-  <header class="pagh"><div><h1>Voluntarios</h1><p>Lista, tareas y asistencia del voluntariado.</p></div>
-    @can('permiso',['voluntarios','crear'])<a class="hb" href="{{ route('voluntarios.create') }}"><x-panel-icono nombre="plus"/> Nuevo voluntario</a>@endcan
+  <header class="pagh"><div><h1>Voluntarios</h1><p>Suma voluntarios, repárteles tareas y pasa lista.</p></div>
+    @can('permiso',['voluntarios','crear'])<a class="btn-p" href="{{ route('voluntarios.create') }}"><x-panel-icono nombre="plus" class="ico--s"/><span>Nuevo voluntario</span></a>@endcan
   </header>
   @if(session('success'))<x-panel-aviso tipo="ok" :texto="session('success')"/>@endif
   @if($errors->any())<x-panel-aviso tipo="bad" :texto="$errors->first()"/>@endif
-  <nav class="panel-tabs" aria-label="Secciones de voluntarios">
-    <button type="button" class="{{ request('tab','lista') === 'lista' ? 'on' : '' }}" @click="tab='lista'">Lista</button>
-    <button type="button" class="{{ request('tab') === 'tareas' ? 'on' : '' }}" @click="tab='tareas'">Tareas</button>
-    <button type="button" class="{{ request('tab') === 'asistencia' ? 'on' : '' }}" @click="tab='asistencia'">Asistencia</button>
+  <nav class="panel-seg-tabs" aria-label="Secciones de voluntarios">
+    <button type="button" :class="{ on: tab === 'lista' }" :aria-pressed="tab === 'lista'" @click="tab='lista'">Lista</button>
+    <button type="button" :class="{ on: tab === 'tareas' }" :aria-pressed="tab === 'tareas'" @click="tab='tareas'">Tareas</button>
+    <button type="button" :class="{ on: tab === 'asistencia' }" :aria-pressed="tab === 'asistencia'" @click="tab='asistencia'">Asistencia</button>
   </nav>
 
   <section class="card" x-show="tab==='lista'" x-cloak>
     <div class="card__cab"><h2>Lista de voluntarios</h2></div>
-    <div class="herr">
+    <div class="herr herr--stack">
+      <form class="panel-search" method="GET" action="{{ route('voluntarios.index') }}"><input type="hidden" name="tab" value="lista">@if(request('activo'))<input type="hidden" name="activo" value="{{ request('activo') }}">@endif<x-panel-icono nombre="search" class="ico--s"/><input type="search" name="buscar" value="{{ request('buscar') }}" placeholder="Buscar voluntario…" aria-label="Buscar voluntario"></form>
       <nav class="panel-tabs" aria-label="Filtrar voluntarios">
         <a class="{{ request('activo','') === '' ? 'on' : '' }}" href="{{ route('voluntarios.index', array_filter(['buscar'=>request('buscar'),'activo'=>null,'tab'=>'lista'])) }}">Todos · {{ $voluntarios->total() }}</a>
         <a class="{{ request('activo') === '1' ? 'on' : '' }}" href="{{ route('voluntarios.index', ['buscar'=>request('buscar'),'activo'=>'1','tab'=>'lista']) }}">Activos</a>
         <a class="{{ request('activo') === '0' ? 'on' : '' }}" href="{{ route('voluntarios.index', ['buscar'=>request('buscar'),'activo'=>'0','tab'=>'lista']) }}">Inactivos</a>
       </nav>
-      <form class="panel-search" method="GET" action="{{ route('voluntarios.index') }}"><input type="hidden" name="tab" value="lista">@if(request('activo'))<input type="hidden" name="activo" value="{{ request('activo') }}">@endif<x-panel-icono nombre="search"/><input type="search" name="buscar" value="{{ request('buscar') }}" placeholder="Buscar voluntario"></form>
     </div>
     <x-panel-tabla caption="Lista de voluntarios">
       <thead><tr><th>Voluntario</th><th>Zona</th><th>Puede</th><th>Cumpleaños</th><th>Activo</th><th>Acciones rápidas</th></tr></thead>

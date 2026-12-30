@@ -8,7 +8,7 @@
       <p>Cuentas, roles, aprobaciones y desbloqueos.</p>
     </div>
     @can('permiso', ['usuarios', 'crear'])
-      <a class="hb" href="{{ route('usuarios.create') }}"><x-panel-icono nombre="users"/> Nuevo usuario</a>
+      <a class="btn-p" href="{{ route('usuarios.create') }}"><x-panel-icono nombre="plus" class="ico--s"/><span>Nuevo usuario</span></a>
     @endcan
   </header>
 
@@ -18,17 +18,17 @@
 
   <section class="card">
     <div class="card__cab"><h2>Las cuentas</h2></div>
-    <div class="herr">
+    <div class="herr herr--stack">
+      <form class="panel-search" method="GET" action="{{ route('usuarios.index') }}">
+        @if(request('estatus'))<input type="hidden" name="estatus" value="{{ request('estatus') }}">@endif
+        <x-panel-icono nombre="search" class="ico--s"/>
+        <input type="search" name="buscar" value="{{ request('buscar') }}" placeholder="Buscar usuario…" aria-label="Buscar usuario">
+      </form>
       <nav class="panel-tabs" aria-label="Filtrar usuarios">
         @foreach ([['', 'Todos', $totalUsuarios], ['ACTIVO', 'Activos', $usuariosActivos], ['PENDIENTE', 'Pendientes', $usuariosPendientes], ['BLOQUEADO', 'Bloqueados', $usuariosBloqueados], ['INACTIVO', 'Inactivos', $usuariosInactivos]] as [$valor, $texto, $conteo])
           <a class="{{ request('estatus', '') === $valor ? 'on' : '' }}" href="{{ route('usuarios.index', array_filter(['buscar' => request('buscar'), 'estatus' => $valor])) }}">{{ $texto }} · {{ $conteo }}</a>
         @endforeach
       </nav>
-      <form class="panel-search" method="GET" action="{{ route('usuarios.index') }}">
-        @if(request('estatus'))<input type="hidden" name="estatus" value="{{ request('estatus') }}">@endif
-        <x-panel-icono nombre="user"/>
-        <input type="search" name="buscar" value="{{ request('buscar') }}" placeholder="Buscar por nombre, correo o rol">
-      </form>
     </div>
 
     <x-panel-tabla caption="Lista de usuarios">

@@ -142,11 +142,15 @@ Route::middleware(['auth', \App\Http\Middleware\RegistrarUsuarioEnBitacora::clas
     Route::get('donadores/{donador}', [DonadorController::class, 'show'])->middleware('permiso:donadores,ver')->name('donadores.show');
     Route::post('donadores/{donador}/invitar', [DonadorController::class, 'enviarInvitacion'])->middleware('permiso:donadores,crear')->name('donadores.invitar');
     Route::resource('beneficiarios', BeneficiarioController::class)->parameters(['beneficiarios' => 'beneficiario'])->except('show');
+    Route::get('beneficiarios/{beneficiario}', [BeneficiarioController::class, 'show'])->middleware('permiso:beneficiarios,ver')->name('beneficiarios.show');
+    Route::post('beneficiarios/{beneficiario}/activar', [BeneficiarioController::class, 'activar'])->middleware('permiso:beneficiarios,editar')->name('beneficiarios.activar');
     Route::resource('donaciones', DonacionController::class)->parameters(['donaciones' => 'donacion']);
     Route::post('donaciones/{donacion}/cambiar-estado', [DonacionController::class, 'cambiarEstado'])->middleware('permiso:donaciones,editar')->name('donaciones.cambiarEstado');
 
     Route::resource('campanas', CampanaController::class)->parameters(['campanas' => 'campana'])->except('show');
     Route::post('campanas/{campana}/cambiar-estado', [CampanaController::class, 'cambiarEstado'])->middleware('permiso:campanas,editar')->name('campanas.cambiarEstado');
+    Route::post('campanas/{campana}/avances', [CampanaController::class, 'storeAvance'])->middleware('permiso:campanas,editar')->name('campanas.avances.store');
+    Route::patch('campanas/{campana}/extender', [CampanaController::class, 'extender'])->middleware('permiso:campanas,editar')->name('campanas.extender');
     Route::resource('entregas', EntregaController::class)->parameters(['entregas' => 'entrega']);
     Route::get('entregas/{entrega}/comprobante', [EntregaController::class, 'comprobante'])->middleware('permiso:entregas,ver')->name('entregas.comprobante');
     Route::post('entregas/{entrega}/cambiar-estado', [EntregaController::class, 'cambiarEstado'])->middleware('permiso:entregas,editar')->name('entregas.cambiarEstado');

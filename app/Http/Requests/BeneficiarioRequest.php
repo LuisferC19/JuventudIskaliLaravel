@@ -26,7 +26,7 @@ class BeneficiarioRequest extends FormRequest
         $tipo = $this->input('tipo_persona');
 
         return [
-            'tipo_persona' => ['required', Rule::in(['fisica', 'moral'])],
+            'tipo_persona' => ['required', Rule::in(['fisica', 'moral', 'grupo'])],
             'id_comunidad' => ['required', 'integer', 'exists:comunidades,id_comunidad'],
             'direccion' => ['nullable', 'string', 'max:255'],
             'telefono' => ['nullable', 'string', 'max:15', 'regex:/^(?=(?:\D*\d){10}\D*$)[0-9()+\-\s]+$/'],
@@ -48,6 +48,8 @@ class BeneficiarioRequest extends FormRequest
                 'regex:/^[A-Z&Ñ]{3}[0-9]{6}[A-Z0-9]{3}$/u',
                 Rule::unique('beneficiarios_morales', 'rfc')->ignore($beneficiarioId, 'id_beneficiario'),
             ],
+            'nombre_grupo' => [Rule::requiredIf($tipo === 'grupo'), 'nullable', 'string', 'min:2', 'max:150'],
+            'representante' => ['nullable', 'string', 'max:150'],
         ];
     }
 
@@ -71,6 +73,7 @@ class BeneficiarioRequest extends FormRequest
             'razon_social.required' => 'La razón social es obligatoria para una persona moral.',
             'rfc.regex' => 'El RFC debe tener 12 caracteres y un formato válido.',
             'rfc.unique' => 'El RFC ya está registrado.',
+            'nombre_grupo.required' => 'El nombre del grupo es obligatorio.',
         ];
     }
 }

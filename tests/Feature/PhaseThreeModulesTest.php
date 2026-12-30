@@ -158,7 +158,7 @@ class PhaseThreeModulesTest extends TestCase
         )));
         $this->assertTrue($data['charts']['roles']['demo']);
 
-        $vista = app(DashboardController::class)->index();
+        $vista = app()->call([app(DashboardController::class), 'index']);
         $this->assertSame(20.0, $vista->getData()['totalDonado']);
         $this->assertSame(145.5, $vista->getData()['articulosPorMes'][(int) now()->format('n') - 1]);
         $this->assertSame(['Cobijas'], $vista->getData()['productosLabels']);
@@ -265,16 +265,21 @@ class PhaseThreeModulesTest extends TestCase
         Mail::fake();
         DB::table('roles')->insert(['id_rol' => 1, 'nombre' => 'Voluntario / Practicante', 'slug' => 'voluntario', 'activo' => 1]);
         $controller = app(AuthController::class);
-        $controller->register(Request::create('/registro', 'POST', [
+        $registerRequest = Request::create('/registro', 'POST', [
+            'rol' => 'voluntario',
             'nombre' => 'Sofía',
             'apellido' => 'Reyes',
             'email' => 'SOFIA@example.test',
             'password' => 'ClaveSegura9',
-            'password_confirm' => 'ClaveSegura9',
-            'fecha_nacimiento' => '2000-05-10',
-            'telefono_contacto' => '2221234567',
-            'zona_asignada' => 'san_martin',
-        ]));
+            'confirmar' => 'ClaveSegura9',
+            'nacimiento' => '2000-05-10',
+            'telefono' => '2221234567',
+            'zona' => 'san_martin',
+            'disponibilidad' => 'fines_semana',
+            'acepto' => '1',
+        ]);
+        $registerRequest->setLaravelSession(app('session.store'));
+        $controller->register($registerRequest);
 
         $this->assertDatabaseHas('usuarios', [
             'email' => 'sofia@example.test',
@@ -288,18 +293,24 @@ class PhaseThreeModulesTest extends TestCase
             'fecha_nacimiento' => '2000-05-10',
             'telefono_contacto' => '2221234567',
             'zona_asignada' => 'san_martin',
+            'disponibilidad' => 'fines_semana',
             'activo' => 0,
             'fecha_ingreso' => null,
         ]);
         $recoveryRequest = Request::create('/recuperar-password', 'POST', ['email' => 'sofia@example.test']);
         $recoveryRequest->setLaravelSession(app('session.store'));
         $recoveryResponse = $controller->solicitarRecuperacion($recoveryRequest);
-        $this->assertSame(64, strlen((string) DB::table('recuperacion_contrasena')->value('token')));
-        $this->assertNotNull(DB::table('recuperacion_contrasena')->where('id_usuario', $userId)->value('fecha_expiracion'));
+        $recuperacion = DB::table('recuperacion_contrasena')
+            ->where('id_usuario', $userId)
+            ->where('proposito', 'recuperar')
+            ->first();
+        $this->assertNotNull($recuperacion);
+        $this->assertNotNull($recuperacion->fecha_expiracion);
         $this->assertNull($recoveryResponse->getSession()->get('reset_url'));
         Mail::assertSent(RecuperacionPasswordMail::class, fn (RecuperacionPasswordMail $mail): bool => $mail->hasTo('sofia@example.test')
-            && $mail->token === DB::table('recuperacion_contrasena')->value('token')
-            && str_contains($mail->render(), route('recuperar_password.reset', $mail->token)));
+            && preg_match('/^\d{6}$/', $mail->codigo) === 1
+            && \Illuminate\Support\Facades\Hash::check($mail->codigo, $recuperacion->token)
+            && str_contains($mail->render(), $mail->codigo));
     }
 
     public function test_birthday_job_emails_a_pdf_card_only_to_active_volunteers_with_a_birthday_today(): void
@@ -365,6 +376,8 @@ class PhaseThreeModulesTest extends TestCase
             $table->string('estatus')->default('PENDIENTE');
             $table->string('sede')->nullable();
             $table->integer('intentos_fallidos')->default(0);
+            $table->dateTime('acepto_privacidad_en')->nullable();
+            $table->dateTime('email_verificado_en')->nullable();
             $table->dateTime('created_at')->nullable();
         });
         Schema::create('recuperacion_contrasena', function ($table): void {
@@ -374,6 +387,8 @@ class PhaseThreeModulesTest extends TestCase
             $table->dateTime('fecha_solicitud');
             $table->dateTime('fecha_expiracion');
             $table->boolean('usado')->default(false);
+            $table->unsignedTinyInteger('intentos')->default(0);
+            $table->string('proposito', 20)->default('recuperar');
         });
         Schema::create('historial_accesos', function ($table): void {
             $table->increments('id_acceso');
@@ -485,6 +500,8 @@ class PhaseThreeModulesTest extends TestCase
             $table->string('disponibilidad')->nullable();
             $table->boolean('activo')->default(true);
             $table->date('fecha_ingreso')->nullable();
+            $table->string('tutor_nombre', 150)->nullable();
+            $table->string('tutor_telefono', 20)->nullable();
             $table->dateTime('created_at')->nullable();
         });
         Schema::create('notificaciones', function ($table): void {

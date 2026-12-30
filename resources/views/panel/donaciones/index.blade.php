@@ -2,23 +2,23 @@
 @section('title','Donaciones | Juventud Iskali')
 @section('content')
 <div class="panel-page">
-  <header class="pagh"><div><h1>Donaciones</h1><p>Lo que llega y en qué estado está.</p></div>
-    @can('permiso',['donaciones','crear'])<a class="hb" href="{{ route('donaciones.create') }}"><x-panel-icono nombre="gift"/> Nueva donación</a>@endcan
+  <header class="pagh"><div><h1>Donaciones</h1><p>Registra lo que llega y revísalo antes de entregarlo.</p></div>
+    @can('permiso',['donaciones','crear'])<a class="btn-p" href="{{ route('donaciones.create') }}"><x-panel-icono nombre="plus" class="ico--s"/><span>Nueva donación</span></a>@endcan
   </header>
   @if(session('success'))<x-panel-aviso tipo="ok" :texto="session('success')"/>@endif
   @if($errors->any())<x-panel-aviso tipo="bad" :texto="$errors->first()"/>@endif
   <section class="card">
     <div class="card__cab"><h2>Lo que nos han donado</h2></div>
-    <div class="herr">
-      <nav class="panel-tabs">
+    <div class="herr herr--stack">
+      <form class="panel-search" method="GET" action="{{ route('donaciones.index') }}">
+        @if(request('estado'))<input type="hidden" name="estado" value="{{ request('estado') }}">@endif
+        <x-panel-icono nombre="search" class="ico--s"/><input type="search" name="buscar" value="{{ request('buscar') }}" placeholder="Buscar donación…" aria-label="Buscar donación">
+      </form>
+      <nav class="panel-tabs" aria-label="Filtrar donaciones">
         @foreach([['','Todas',$totalDonaciones],['por_verificar','Por verificar',$donacionesPendientes+$donacionesRecibidas],['verificada','Verificadas',$donacionesVerificadas],['rechazada','Rechazadas',$donacionesRechazadas]] as [$valor,$texto,$conteo])
           <a class="{{ request('estado','') === $valor ? 'on' : '' }}" href="{{ route('donaciones.index', array_filter(['estado'=>$valor,'buscar'=>request('buscar')])) }}">{{ $texto }} · {{ $conteo }}</a>
         @endforeach
       </nav>
-      <form class="panel-search" method="GET" action="{{ route('donaciones.index') }}">
-        @if(request('estado'))<input type="hidden" name="estado" value="{{ request('estado') }}">@endif
-        <x-panel-icono nombre="gift"/><input type="search" name="buscar" value="{{ request('buscar') }}" placeholder="Buscar donación">
-      </form>
     </div>
     <x-panel-tabla caption="Lista de donaciones">
       <thead><tr><th>No.</th><th>Qué y quién</th><th>Recibido en</th><th>Estado</th><th>Acciones rápidas</th></tr></thead>
