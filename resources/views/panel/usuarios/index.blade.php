@@ -55,22 +55,13 @@
                 @if($usuario->estatus === 'PENDIENTE')
                   @if($menor)
                     @can('permiso', ['users.approve'])
-                      @if($usuario->archivo_ruta)
-                        <a class="btn-s btn-s--ok" href="{{ route('usuarios.permiso-tutor.archivo', $usuario->id_usuario) }}" target="_blank">Revisar permiso</a>
-                      @endif
-                      @if($usuario->permiso_tutor_estado !== 'aprobado')
-                        <form method="POST" action="{{ route('usuarios.permiso-tutor.revisar', $usuario->id_usuario) }}" style="display:inline">
+                      @if($usuario->permiso_tutor_estado === 'aprobado')
+                        <form method="POST" action="{{ route('usuarios.aprobar', $usuario->id_usuario) }}" style="display:inline">
                           @csrf
-                          <input type="hidden" name="accion" value="aprobar">
-                          <button class="btn-s btn-s--ok" type="submit">Aprobar permiso</button>
+                          <button class="btn-s btn-s--ok" type="submit">Aprobar cuenta</button>
                         </form>
                       @else
-                        @can('permiso', ['users.approve'])
-                          <form method="POST" action="{{ route('usuarios.aprobar', $usuario->id_usuario) }}" style="display:inline">
-                            @csrf
-                            <button class="btn-s btn-s--ok" type="submit">Aprobar cuenta</button>
-                          </form>
-                        @endcan
+                        <a class="btn-s btn-s--ok" href="{{ route('usuarios.permiso-tutor.revisar', $usuario->id_usuario) }}">Revisar permiso</a>
                       @endif
                     @endcan
                   @else

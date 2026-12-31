@@ -83,7 +83,7 @@ class DashboardService
         $rolesValues = $roles->pluck('total')->map(fn ($total): int => (int) $total)->all();
         $rolesDemo = empty($rolesValues) || array_sum($rolesValues) === 0;
         if ($rolesDemo) {
-            $rolesLabels = ['SuperAdmin', 'Directiva', 'Tesorería', 'Coordinador', 'Voluntario', 'Donador'];
+            $rolesLabels = ['SuperAdmin', 'Directiva', 'Tesorería', 'Coordinador Operativo', 'Voluntario', 'Donador'];
             $rolesValues = [2, 2, 2, 2, 2, 2];
         }
 

@@ -3,6 +3,15 @@
 -- Catalogo de EJEMPLO para la base nueva. Haga una copia de la base antes de ejecutarlo.
 -- Lo nuevo entra APAGADO (activo/activa = 0) para que lo revise. Las imagenes van en public/img/diseno/.
 SET NAMES utf8mb4;
+
+-- Nombres de rol para la interfaz (coinciden con el maquetado)
+UPDATE roles SET nombre='SuperAdmin' WHERE slug='superadmin';
+UPDATE roles SET nombre='Directiva' WHERE slug='directiva';
+UPDATE roles SET nombre='Tesorería' WHERE slug='tesoreria';
+UPDATE roles SET nombre='Coordinador Operativo' WHERE slug='coordinador';
+UPDATE roles SET nombre='Voluntario' WHERE slug='voluntario';
+UPDATE roles SET nombre='Donador' WHERE slug='donador';
+
 START TRANSACTION;
 
 UPDATE insignias SET imagen_url='img/diseno/insignias/primera-donacion.png' WHERE nombre='Primera donacion';

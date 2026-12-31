@@ -10,7 +10,7 @@
 
 @php
     $fieldId = $attributes->get('id') ?? 'ui-' . \Illuminate\Support\Str::slug($name);
-    $error = $errors->first($name);
+    $error = optional($errors)->first($name);
     $hintId = $hint ? $fieldId . '-hint' : null;
     $errorId = $error ? $fieldId . '-error' : null;
     $describedBy = trim(implode(' ', array_filter([$attributes->get('aria-describedby'), $hintId, $errorId])));

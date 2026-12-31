@@ -137,7 +137,7 @@ Route::middleware(['auth', \App\Http\Middleware\RegistrarUsuarioEnBitacora::clas
     Route::post('usuarios/{usuario}/desbloquear', [UsuarioController::class, 'desbloquear'])->middleware('permiso:users.block')->name('usuarios.desbloquear');
     Route::post('usuarios/{usuario}/aprobar', [UsuarioController::class, 'aprobar'])->middleware('permiso:users.approve')->name('usuarios.aprobar');
     Route::get('usuarios/{usuario}/permiso-tutor/archivo', [UsuarioController::class, 'archivoPermisoTutor'])->middleware('permiso:users.approve')->name('usuarios.permiso-tutor.archivo');
-    Route::post('usuarios/{usuario}/permiso-tutor', [UsuarioController::class, 'revisarPermisoTutor'])->middleware('permiso:users.approve')->name('usuarios.permiso-tutor.revisar');
+    Route::match(['GET', 'POST'], 'usuarios/{usuario}/permiso-tutor', [UsuarioController::class, 'revisarPermisoTutor'])->middleware('permiso:users.approve')->name('usuarios.permiso-tutor.revisar');
     Route::resource('donadores', DonadorController::class)->parameters(['donadores' => 'donador'])->except('show');
     Route::get('donadores/{donador}', [DonadorController::class, 'show'])->middleware('permiso:donadores,ver')->name('donadores.show');
     Route::post('donadores/{donador}/invitar', [DonadorController::class, 'enviarInvitacion'])->middleware('permiso:donadores,crear')->name('donadores.invitar');

@@ -75,25 +75,64 @@ class VoluntarioController extends Controller
             ->join('voluntarios as v', 'v.id_voluntario', '=', 'a.id_voluntario')
             ->join('usuarios as uv', 'uv.id_usuario', '=', 'v.id_usuario')
             ->leftJoin('usuarios as ua', 'ua.id_usuario', '=', 'a.id_usuario_asignador')
-            ->orderByDesc('a.fecha_asignacion')
-            ->get([
+            ->select([
+                'a.id_asignacion as id',
                 'a.*',
                 'uv.nombre as voluntario_nombre',
                 'uv.apellido as voluntario_apellido',
                 'ua.nombre as asignador_nombre',
                 'ua.apellido as asignador_apellido',
-            ]);
+            ])
+            ->orderByDesc('a.fecha_asignacion')
+            ->paginate(15, ['*'], 'tareas')
+            ->withQueryString();
+
+        $voluntariosParaAsignar = DB::table('voluntarios as v')
+            ->join('usuarios as u', 'u.id_usuario', '=', 'v.id_usuario')
+            ->where('v.activo', true)
+            ->orderBy('u.nombre')
+            ->orderBy('u.apellido')
+            ->get(['v.id_voluntario', 'u.nombre', 'u.apellido']);
+
+        $entregasParaAsignar = DB::table('entregas')
+            ->whereIn('estado', ['programada', 'en_proceso'])
+            ->orderBy('fecha_entrega')
+            ->get(['id_entrega', 'estado']);
+
+        $actividadSeleccionada = $request->filled('id_actividad') ? (int) $request->input('id_actividad') : null;
+        $asistenciaDetalle = collect();
+        if ($actividadSeleccionada) {
+            $asistenciaDetalle = DB::table('voluntarios as v')
+                ->join('usuarios as u', 'u.id_usuario', '=', 'v.id_usuario')
+                ->leftJoin('asistencia_voluntarios as av', function ($join) use ($actividadSeleccionada): void {
+                    $join->on('av.id_voluntario', '=', 'v.id_voluntario')
+                        ->where('av.id_actividad', '=', $actividadSeleccionada);
+                })
+                ->where('v.activo', true)
+                ->orderBy('u.nombre')
+                ->orderBy('u.apellido')
+                ->get([
+                    'v.id_voluntario',
+                    'u.nombre',
+                    'u.apellido',
+                    'v.zona_asignada',
+                    'av.id_asistencia',
+                    'av.presente',
+                    'av.metodo',
+                ]);
+        }
 
         if ($request->user()->esRol('superadmin')) {
-            return view('panel.voluntarios.index', compact('voluntarios', 'actividades', 'asignaciones'));
+            return view('panel.voluntarios.index', compact('voluntarios', 'actividades', 'asignaciones', 'voluntariosParaAsignar', 'entregasParaAsignar', 'actividadSeleccionada', 'asistenciaDetalle'));
         }
-        return view('voluntarios', compact('voluntarios', 'actividades', 'asignaciones'));
+        return view('voluntarios', compact('voluntarios', 'actividades', 'asignaciones', 'voluntariosParaAsignar', 'entregasParaAsignar', 'actividadSeleccionada', 'asistenciaDetalle'));
     }
 
     public function create(): View
     {
-        return view('voluntarios_nuevo', [
+        return view('panel.voluntarios.crear', [
             'usuariosDisponibles' => $this->usuariosDisponibles(),
+            'volver' => 'voluntarios.index',
         ]);
     }
 
@@ -114,9 +153,10 @@ class VoluntarioController extends Controller
             abort_unless(in_array($perfil->zona_asignada, $zonasVisibles, true), 403);
         }
 
-        return view('voluntarios_editar', [
+        return view('panel.voluntarios.editar', [
             'voluntario' => $perfil,
             'usuariosDisponibles' => $this->usuariosDisponibles($perfil->id_usuario),
+            'volver' => 'voluntarios.index',
         ]);
     }
 

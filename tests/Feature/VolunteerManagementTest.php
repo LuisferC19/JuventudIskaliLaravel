@@ -128,6 +128,41 @@ class VolunteerManagementTest extends TestCase
         $this->assertDatabaseMissing('asignaciones_voluntario', ['id_asignacion' => $assignmentId]);
     }
 
+    public function test_superadmin_can_open_volunteers_page_with_assignments(): void
+    {
+        $this->seedUser(1, 'Admin', 'superadmin');
+        $this->seedUser(2, 'Ana', 'voluntario');
+        DB::table('voluntarios')->insert([
+            'id_voluntario' => 1,
+            'id_usuario' => 2,
+            'zona_asignada' => 'ambas',
+            'disponibilidad' => 'bajo_demanda',
+            'activo' => true,
+            'fecha_ingreso' => '2026-10-01',
+        ]);
+        DB::table('entregas')->insert([
+            'id_entrega' => 1,
+            'estado' => 'programada',
+            'fecha_entrega' => '2026-10-20 10:00:00',
+        ]);
+        DB::table('asignaciones_voluntario')->insert([
+            'id_voluntario' => 1,
+            'id_entrega' => 1,
+            'id_usuario_asignador' => 1,
+            'fecha_asignacion' => '2026-10-15 09:00:00',
+            'fecha_compromiso' => '2026-10-20 10:00:00',
+            'estado' => 'asignada',
+            'observaciones_voluntario' => 'Entregar por la mañana',
+            'fecha_actualizacion' => null,
+        ]);
+
+        $this->actingAs(Usuario::findOrFail(1));
+
+        $this->get('/voluntarios')
+            ->assertOk()
+            ->assertSee('Ana Usuario');
+    }
+
     public function test_activity_qr_tokens_are_personal_and_validate_attendance_as_json(): void
     {
         $this->seedUser(1, 'Ana', 'voluntario');

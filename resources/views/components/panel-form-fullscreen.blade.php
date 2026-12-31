@@ -3,13 +3,14 @@
     'subtitulo',
     'icono' => 'user',
     'accion',
+    'volver' => 'usuarios.index',
     'metodo' => 'POST',
     'guardar' => 'Guardar',
 ])
 <div class="capa capa--full panel-fullscreen" x-data="{ cerrarConfirmado: false }" x-cloak>
   <div class="pantalla">
     <header class="pantalla__cab">
-      <a class="pantalla__volver" href="{{ route('usuarios.index') }}">‹ Volver</a>
+      <a class="pantalla__volver" href="{{ route($volver) }}">‹ Volver</a>
       <span class="pantalla__ico"><x-panel-icono :nombre="$icono"/></span>
       <div><h2>{{ $titulo }}</h2><small>{{ $subtitulo }}</small></div>
     </header>

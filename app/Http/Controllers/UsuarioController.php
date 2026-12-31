@@ -369,14 +369,6 @@ class UsuarioController extends Controller
 
     public function revisarPermisoTutor(Request $request, string $usuario)
     {
-        $datos = $request->validate([
-            'accion' => ['required', 'in:aprobar,rechazar'],
-            'motivo_rechazo' => ['required_if:accion,rechazar', 'nullable', 'string', 'max:255'],
-        ], [
-            'accion.required' => 'Elige qué hacer con el permiso.',
-            'motivo_rechazo.required_if' => 'Escribe por qué se rechaza el permiso.',
-        ]);
-
         $registro = Usuario::findOrFail($usuario);
         $perfil = DB::table('voluntarios')->where('id_usuario', $registro->id_usuario)->first();
         abort_unless($perfil, 404);
@@ -387,20 +379,48 @@ class UsuarioController extends Controller
             ->first();
         abort_unless($permiso, 404);
 
-        $estado = $datos['accion'] === 'aprobar' ? 'aprobado' : 'rechazado';
-        DB::table('permisos_tutor')->where('id_permiso_tutor', $permiso->id_permiso_tutor)->update([
-            'estado' => $estado,
-            'motivo_rechazo' => $estado === 'rechazado' ? $datos['motivo_rechazo'] : null,
-            'id_usuario_revisor' => auth()->id(),
-            'revisado_en' => now(),
-        ]);
+        if ($request->isMethod('post')) {
+            $datos = $request->validate([
+                'accion' => ['required', 'in:aprobar,rechazar'],
+                'motivo_rechazo' => ['required_if:accion,rechazar', 'nullable', 'string', 'max:255'],
+            ], [
+                'accion.required' => 'Elige qué hacer con el permiso.',
+                'motivo_rechazo.required_if' => 'Escribe por qué se rechaza el permiso.',
+            ]);
 
-        return redirect()->route('usuarios.index')->with(
-            'success',
-            $estado === 'aprobado'
-                ? 'Permiso del tutor aprobado.'
-                : 'Permiso del tutor rechazado.'
-        );
+            $estado = $datos['accion'] === 'aprobar' ? 'aprobado' : 'rechazado';
+            DB::table('permisos_tutor')->where('id_permiso_tutor', $permiso->id_permiso_tutor)->update([
+                'estado' => $estado,
+                'motivo_rechazo' => $estado === 'rechazado' ? $datos['motivo_rechazo'] : null,
+                'id_usuario_revisor' => auth()->id(),
+                'revisado_en' => now(),
+            ]);
+
+            return redirect()->route('usuarios.index')->with(
+                'success',
+                $estado === 'aprobado'
+                    ? 'Permiso del tutor aprobado.'
+                    : 'Permiso del tutor rechazado.'
+            );
+        }
+
+        $ruta = (string) $permiso->archivo_ruta;
+        $tieneArchivo = Storage::disk('local')->exists($ruta)
+            && basename($ruta) === basename(str_replace('\\', '/', $ruta));
+        if ($tieneArchivo) {
+            $path = Storage::disk('local')->path($ruta);
+            $realPath = realpath($path);
+            $root = realpath(storage_path('app/private'));
+            $tieneArchivo = $realPath !== false && $root !== false && str_starts_with($realPath, $root . DIRECTORY_SEPARATOR);
+        }
+
+        return view('panel.usuarios.revisar-permiso', [
+            'usuario' => $registro,
+            'perfil' => $perfil,
+            'permiso' => $permiso,
+            'tieneArchivo' => $tieneArchivo,
+            'rutaArchivo' => $tieneArchivo ? route('usuarios.permiso-tutor.archivo', $usuario) : null,
+        ]);
     }
 
     private function asegurarSuperAdminActivo(Usuario $usuario, Rol $rolNuevo, string $estatusNuevo): void
