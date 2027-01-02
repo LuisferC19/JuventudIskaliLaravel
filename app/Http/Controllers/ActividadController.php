@@ -39,7 +39,7 @@ class ActividadController extends Controller
         $inicioSemana = now()->startOfWeek();
         $finSemana = now()->endOfWeek();
 
-        return view('planning', [
+        return view('panel.planning.index', [
             'fechaCalendario' => $fechaCalendario,
             'actividades' => DB::table('actividades as a')
                 ->leftJoin('usuarios as u', 'u.id_usuario', '=', 'a.id_responsable')
@@ -72,7 +72,7 @@ class ActividadController extends Controller
 
     public function create(): View
     {
-        return view('actividades.form', [
+        return view('panel.planning.crear', [
             'actividad' => new Actividad([
                 'fecha_inicio' => now()->startOfDay(),
                 'fecha_fin' => now()->startOfDay(),
@@ -102,7 +102,7 @@ class ActividadController extends Controller
 
     public function edit(string $actividad): View
     {
-        return view('actividades.form', [
+        return view('panel.planning.editar', [
             'actividad' => Actividad::findOrFail($actividad),
             'usuarios' => $this->usuariosResponsables(),
         ]);

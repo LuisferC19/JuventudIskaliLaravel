@@ -91,6 +91,24 @@ class PhaseThreeWorkflowTest extends TestCase
             ->assertSee('Registrar actividad');
     }
 
+    public function test_planning_edit_page_renders_with_existing_activity(): void
+    {
+        $this->post(route('planning.store'), [
+            'titulo' => 'Actividad para editar',
+            'descripcion' => 'Edición de prueba',
+            'fecha_inicio' => '2026-10-20T10:00',
+            'fecha_fin' => '2026-10-20T12:00',
+            'zona' => 'san_martin',
+            'estado' => 'planeada',
+            'puntos' => 8,
+        ])->assertRedirect();
+
+        $this->get(route('planning.edit', 1))
+            ->assertOk()
+            ->assertSee('Editar actividad')
+            ->assertSee('Actividad para editar');
+    }
+
     public function test_planning_rejects_deleting_an_activity_with_attendance(): void
     {
         DB::table('actividades')->insert([

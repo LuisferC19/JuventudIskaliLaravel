@@ -26,7 +26,6 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer('partials.topbar', TopbarComposer::class);
-        View::share('errors', new \Illuminate\Support\ViewErrorBag());
 
         \Illuminate\Support\Facades\Gate::define(
             'permiso',

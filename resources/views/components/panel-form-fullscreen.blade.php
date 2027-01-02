@@ -17,6 +17,7 @@
         'beneficiarios' => ['smile', 'Revisamos la CURP para no registrar dos veces a la misma persona.'],
         'entregas' => ['truck', 'Solo puedes entregar lo que ya está verificado y disponible.'],
         'campanas' => ['megaphone', 'Ponle un nombre que se antoje apoyar y define cuánto quieren juntar.'],
+        'planning' => ['calendar', 'Arma el calendario: fecha, zona y puntos.'],
     ];
     [$iconoModulo, $guia] = $guias[$modulo] ?? ['user', 'Llena los datos y dale guardar.'];
     $regreso = route($volver ?: ($modulo !== '' ? $modulo.'.index' : 'dashboard'));
