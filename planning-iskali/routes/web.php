@@ -101,6 +101,7 @@ Route::middleware(['auth', \App\Http\Middleware\RegistrarUsuarioEnBitacora::clas
     Route::post('/respaldos/importar', [RespaldoController::class, 'importar'])->middleware('permiso:respaldos,editar')->name('respaldos.importar');
     Route::get('/planning/calendario', [ActividadController::class, 'calendario'])->middleware('permiso:planning,ver')->name('planning.calendario');
     Route::resource('planning', ActividadController::class)->parameters(['planning' => 'actividad'])->except('show');
+    Route::get('/planning/{actividad}', [ActividadController::class, 'show'])->whereNumber('actividad')->name('planning.show');
     Route::patch('/planning/{actividad}/estado', [ActividadController::class, 'actualizarEstado'])->middleware('permiso:planning,editar')->name('planning.estado');
     Route::get('/voluntarios', [VoluntarioController::class, 'index'])->middleware('permiso:voluntarios,ver')->name('voluntarios.index');
     Route::get('/voluntarios/create', [VoluntarioController::class, 'create'])->middleware('permiso:voluntarios,crear')->name('voluntarios.create');
