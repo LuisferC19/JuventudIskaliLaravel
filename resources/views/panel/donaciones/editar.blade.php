@@ -1,7 +1,10 @@
 @extends('layouts.panel')
 @section('title','Editar donación | Juventud Iskali')
 @section('content')
-@php($especie=$donacion->especie;$tipo=$especie?->tipoBien)
+@php
+  $especie = $donacion->especie;
+  $tipo = $especie?->tipoBien;
+@endphp
 <x-panel-form-fullscreen titulo="Editar donación pendiente" subtitulo="#{{ $donacion->id_donacion }}" accion="{{ route('donaciones.update',$donacion->id_donacion) }}" metodo="PUT" guardar="Guardar cambios">
   <div class="form">
     <div class="panel-form-section">Quién dona</div>

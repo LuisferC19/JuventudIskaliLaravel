@@ -13,7 +13,7 @@
       @error('id_donador')<small class="panel-field__error">{{ $message }}</small>@enderror
     </label>
     <label class="panel-field"><span>Punto de acopio <em>*</em></span>
-      <select name="id_punto" required><option value="">Selecciona un punto</option>@foreach($puntosAcopio as $punto)<option value="{{ $punto->id_punto }}" @selected(old('id_punto') == $punto->id_punto)>{{ $punto->nombre }} · {{ str_replace('San_martin', 'San Martín', str_replace('_',' ',ucfirst($punto->sede)) }}</option>@endforeach</select>
+      <select name="id_punto" required><option value="">Selecciona un punto</option>@foreach($puntosAcopio as $punto)<option value="{{ $punto->id_punto }}" @selected(old('id_punto') == $punto->id_punto)>{{ $punto->nombre }} · {{ str_replace('San_martin', 'San Martín', str_replace('_',' ',ucfirst($punto->sede))) }}</option>@endforeach</select>
       @error('id_punto')<small class="panel-field__error">{{ $message }}</small>@enderror
     </label>
     <label class="panel-field"><span>Campaña</span>

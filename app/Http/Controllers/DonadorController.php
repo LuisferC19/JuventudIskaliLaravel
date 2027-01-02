@@ -23,7 +23,7 @@ class DonadorController extends Controller
     {
         $this->middleware('permiso:donadores,ver')->only('index');
         $this->middleware('permiso:donadores,crear')->only('create', 'store');
-        $this->middleware('permiso:donadores,editar')->only('edit', 'update');
+        $this->middleware('permiso:donadores,editar')->only('edit', 'update', 'cambiarActivo');
         $this->middleware('permiso:donadores,eliminar')->only('destroy');
     }
 
@@ -191,6 +191,15 @@ class DonadorController extends Controller
         });
 
         return redirect()->route('donadores.index')->with('success', 'Donador actualizado correctamente.');
+    }
+
+    public function cambiarActivo(string $donador)
+    {
+        $registro = Donador::findOrFail($donador);
+        $activo = !$registro->activo;
+        $registro->update(['activo' => $activo]);
+
+        return back()->with('success', $activo ? 'Donador activado.' : 'Donador desactivado.');
     }
 
     public function destroy(string $donador)

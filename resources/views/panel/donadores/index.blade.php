@@ -40,7 +40,13 @@
           <td><div class="usuario-cell"><span class="avatar">{{ $iniciales ?: 'D' }}</span><div><strong>{{ $nombre }}</strong><small>{{ $donador->email ?: 'Sin correo' }}</small></div></div></td>
           <td><span class="et et--n">{{ $tipo }}</span></td>
           <td><strong>{{ number_format((float) $donador->puntos_acumulados, 0) }} pts</strong><small><span class="et et--{{ $clase }}">{{ $donador->nivel ?: '—' }}</span></small></td>
-          <td><label class="panel-switch" title="Activo"><input type="checkbox" {{ $donador->activo ? 'checked' : '' }} disabled><span></span></label></td>
+          <td>
+            @can('permiso',['donadores','editar'])
+              <form method="POST" action="{{ route('donadores.activo',$donador->id_donador) }}">@csrf @method('PATCH')<button type="submit" class="panel-switch-btn" role="switch" aria-checked="{{ $donador->activo ? 'true' : 'false' }}" aria-label="Activo" title="{{ $donador->activo ? 'Desactivar' : 'Activar' }}"><span class="panel-switch"><input type="checkbox" tabindex="-1" @checked($donador->activo) style="pointer-events:none"><span></span></span></button></form>
+            @else
+              <label class="panel-switch"><input type="checkbox" @checked($donador->activo) disabled><span></span></label>
+            @endcan
+          </td>
           <td><div class="acc-t">
             @can('permiso',['donaciones','crear'])<a class="btn-s btn-s--ok" href="{{ route('donaciones.create') }}">+ Donación</a>@endcan
             @can('permiso',['donadores','ver'])<a class="btn-i" href="{{ route('donadores.show',$donador->id_donador) }}" title="Ver"><x-panel-icono nombre="eye"/></a>@endcan

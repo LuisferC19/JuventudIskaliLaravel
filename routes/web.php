@@ -108,6 +108,7 @@ Route::middleware(['auth', \App\Http\Middleware\RegistrarUsuarioEnBitacora::clas
     Route::get('/voluntarios/{voluntario}/edit', [VoluntarioController::class, 'edit'])->middleware('permiso:voluntarios,editar')->name('voluntarios.edit');
     Route::get('/voluntarios/{voluntario}/tarjeta-cumpleanos', [VoluntarioController::class, 'tarjeta'])->middleware('permiso:voluntarios,ver')->name('voluntarios.tarjeta');
     Route::put('/voluntarios/{voluntario}', [VoluntarioController::class, 'update'])->middleware('permiso:voluntarios,editar')->name('voluntarios.update');
+    Route::patch('/voluntarios/{voluntario}/activo', [VoluntarioController::class, 'cambiarActivo'])->middleware('permiso:voluntarios,editar')->name('voluntarios.activo');
     Route::delete('/voluntarios/{voluntario}', [VoluntarioController::class, 'destroy'])->middleware('permiso:voluntarios,eliminar')->name('voluntarios.destroy');
     Route::post('/voluntarios/asignaciones', [VoluntarioController::class, 'storeAsignacion'])->middleware('permiso:voluntarios,crear')->name('voluntarios.asignaciones.store');
     Route::patch('/voluntarios/asignaciones/{asignacion}', [VoluntarioController::class, 'updateAsignacion'])->middleware('permiso:voluntarios,editar')->name('voluntarios.asignaciones.update');
@@ -138,6 +139,7 @@ Route::middleware(['auth', \App\Http\Middleware\RegistrarUsuarioEnBitacora::clas
     Route::post('usuarios/{usuario}/aprobar', [UsuarioController::class, 'aprobar'])->middleware('permiso:users.approve')->name('usuarios.aprobar');
     Route::get('usuarios/{usuario}/permiso-tutor/archivo', [UsuarioController::class, 'archivoPermisoTutor'])->middleware('permiso:users.approve')->name('usuarios.permiso-tutor.archivo');
     Route::match(['GET', 'POST'], 'usuarios/{usuario}/permiso-tutor', [UsuarioController::class, 'revisarPermisoTutor'])->middleware('permiso:users.approve')->name('usuarios.permiso-tutor.revisar');
+    Route::patch('donadores/{donador}/activo', [DonadorController::class, 'cambiarActivo'])->name('donadores.activo');
     Route::resource('donadores', DonadorController::class)->parameters(['donadores' => 'donador'])->except('show');
     Route::get('donadores/{donador}', [DonadorController::class, 'show'])->middleware('permiso:donadores,ver')->name('donadores.show');
     Route::post('donadores/{donador}/invitar', [DonadorController::class, 'enviarInvitacion'])->middleware('permiso:donadores,crear')->name('donadores.invitar');

@@ -102,6 +102,18 @@
 .panel-aviso>span{display:grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--teal-dark);color:#fff}
 .panel-aviso p{margin:0}.panel-aviso--bad{border-color:#f4b6cd;background:#fff1f6;color:#6b0f33}.panel-aviso--bad>span{background:var(--magenta)}
 [data-theme=dark] .panel-aviso{border-color:#1f6b62;background:#0f3430;color:#b6f2ea}[data-theme=dark] .panel-aviso--bad{border-color:#7a2a4b;background:#3a1626;color:#ffd3e3}
+/* Lado izquierdo del formulario: avance y pasos */
+.llevas{display:grid;gap:.5rem;padding:.9rem 1rem;border:1px solid var(--border);border-radius:18px;background:var(--card);font-size:.88rem}
+.llevas .avance{height:.55rem;overflow:hidden;border-radius:99px;background:var(--lavanda)}
+.llevas .avance i{display:block;height:100%;border-radius:99px;background:var(--acc);transition:width .3s}
+.pasos{display:grid;gap:.35rem}
+.pasos button{display:flex;align-items:center;gap:.6rem;padding:.55rem .7rem;border:0;border-radius:14px;background:none;color:var(--muted);font-weight:800;text-align:left;cursor:pointer}
+.pasos button:hover{background:var(--lavanda);color:var(--texto)}
+.pasos b{display:grid;place-items:center;flex:none;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--acc);color:#fff;font-size:.8rem}
+.panel-form-section{scroll-margin-top:1rem}
+.panel-field--switch{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+button.panel-switch-btn{padding:0;border:0;background:none;cursor:pointer}
 @media (max-width:1100px){.panel-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.panel-fullscreen .pantalla__cuerpo{grid-template-columns:1fr}}
 @media (max-width:600px){.panel-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.form{grid-template-columns:1fr}.panel-field--full{grid-column:auto}.panel-search{width:100%}.panel-fullscreen .pantalla__cuerpo{padding:1rem}.panel-fullscreen .pantalla__lado{display:none}}
 @media (max-width:600px){.panel-pagination{align-items:flex-start;flex-direction:column}.panel-pagination nav{width:100%;overflow-x:auto;padding:.1rem}.panel-pagination a,.panel-pagination span{min-width:2.1rem;padding:0 .35rem}}
+.form .panel-field{align-content:start}

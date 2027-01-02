@@ -14,6 +14,8 @@
     <select id="{{ $name }}" name="{{ $name }}" @required($required)>
       {{ $slot }}
     </select>
+  @elseif($type === 'textarea')
+    <textarea id="{{ $name }}" name="{{ $name }}" @required($required) {{ $attributes }}>{{ old($name, $value) }}</textarea>
   @else
     <input
       id="{{ $name }}"

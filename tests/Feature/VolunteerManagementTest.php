@@ -25,6 +25,8 @@ class VolunteerManagementTest extends TestCase
         $this->createIsolatedSchema();
         $this->registerTestRoutes();
         $this->withoutMiddleware();
+        // Sin middleware no se comparte $errors: solo la prueba lo necesita
+        view()->share('errors', new \Illuminate\Support\ViewErrorBag());
     }
 
     public function test_volunteer_profile_supports_create_update_and_logical_delete(): void
@@ -163,6 +165,40 @@ class VolunteerManagementTest extends TestCase
             ->assertSee('Ana Usuario');
     }
 
+    public function test_superadmin_can_toggle_volunteer_active(): void
+    {
+        $this->seedUser(1, 'Admin', 'superadmin');
+        $this->seedUser(2, 'Ana', 'voluntario');
+        DB::table('voluntarios')->insert([
+            'id_voluntario' => 1,
+            'id_usuario' => 2,
+            'zona_asignada' => 'ambas',
+            'disponibilidad' => 'bajo_demanda',
+            'activo' => true,
+            'fecha_ingreso' => '2026-10-01',
+        ]);
+        $this->actingAs(Usuario::findOrFail(1));
+
+        $this->patch('/voluntarios/1/activo')->assertRedirect();
+        $this->assertDatabaseHas('voluntarios', ['id_voluntario' => 1, 'activo' => false]);
+
+        $this->patch('/voluntarios/1/activo')->assertRedirect();
+        $this->assertDatabaseHas('voluntarios', ['id_voluntario' => 1, 'activo' => true]);
+    }
+
+    public function test_volunteer_create_form_shows_progress_and_steps(): void
+    {
+        $this->seedUser(1, 'Admin', 'superadmin');
+        $this->actingAs(Usuario::findOrFail(1));
+
+        $this->get('/voluntarios/create')
+            ->assertOk()
+            ->assertSee('pantalla__lado')
+            ->assertSee('Llevas')
+            ->assertSee('Persona')
+            ->assertSee('Colaboraci');
+    }
+
     public function test_activity_qr_tokens_are_personal_and_validate_attendance_as_json(): void
     {
         $this->seedUser(1, 'Ana', 'voluntario');
@@ -263,6 +299,7 @@ class VolunteerManagementTest extends TestCase
     private function registerTestRoutes(): void
     {
         Route::resource('voluntarios', VoluntarioController::class)->except('show');
+        Route::patch('voluntarios/{voluntario}/activo', [VoluntarioController::class, 'cambiarActivo'])->name('voluntarios.activo');
         Route::post('voluntarios/asignaciones', [VoluntarioController::class, 'storeAsignacion'])->name('voluntarios.asignaciones.store');
         Route::patch('voluntarios/asignaciones/{asignacion}', [VoluntarioController::class, 'updateAsignacion'])->name('voluntarios.asignaciones.update');
         Route::delete('voluntarios/asignaciones/{asignacion}', [VoluntarioController::class, 'destroyAsignacion'])->name('voluntarios.asignaciones.destroy');

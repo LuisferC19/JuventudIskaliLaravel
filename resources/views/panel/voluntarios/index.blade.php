@@ -32,7 +32,13 @@
           <td>{{ str_replace('San_martin', 'San Martín', str_replace('_',' ',ucfirst($voluntario->zona_asignada))) }}</td>
           <td>{{ str_replace('_',' ',ucfirst($voluntario->disponibilidad)) }}</td>
           <td>{{ $voluntario->fecha_nacimiento ? \Illuminate\Support\Carbon::parse($voluntario->fecha_nacimiento)->locale('es')->isoFormat('DD MMM YYYY') : '—' }}</td>
-          <td><label class="panel-switch"><input type="checkbox" {{ $voluntario->activo ? 'checked' : '' }} disabled><span></span></label></td>
+          <td>
+            @can('permiso',['voluntarios','editar'])
+              <form method="POST" action="{{ route('voluntarios.activo',$voluntario->id_voluntario) }}">@csrf @method('PATCH')<button type="submit" class="panel-switch-btn" role="switch" aria-checked="{{ $voluntario->activo ? 'true' : 'false' }}" aria-label="Activo" title="{{ $voluntario->activo ? 'Desactivar' : 'Activar' }}"><span class="panel-switch"><input type="checkbox" tabindex="-1" @checked($voluntario->activo) style="pointer-events:none"><span></span></span></button></form>
+            @else
+              <label class="panel-switch"><input type="checkbox" @checked($voluntario->activo) disabled><span></span></label>
+            @endcan
+          </td>
           <td><div class="acc-t">
             @can('permiso',['voluntarios','ver'])<a class="btn-i" href="{{ route('voluntarios.tarjeta',$voluntario->id_voluntario) }}" target="_blank" title="Tarjeta de cumpleaños"><x-panel-icono nombre="cake"/></a>@endcan
             @can('permiso',['voluntarios','editar'])<a class="btn-i" href="{{ route('voluntarios.edit',$voluntario->id_voluntario) }}" title="Editar"><x-panel-icono nombre="edit"/></a>@endcan

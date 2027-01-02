@@ -139,7 +139,7 @@ class VoluntarioController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $datos = $this->validarPerfil($request);
-        DB::table('voluntarios')->insert($datos + ['activo' => true]);
+        DB::table('voluntarios')->insert($datos + ['activo' => $request->boolean('activo', true)]);
 
         return redirect()->route('voluntarios.index')->with('success', 'Voluntario registrado correctamente.');
     }
@@ -444,6 +444,20 @@ class VoluntarioController extends Controller
         ]);
     }
 
+    public function cambiarActivo(Request $request, int $voluntario): RedirectResponse
+    {
+        $perfil = DB::table('voluntarios')->where('id_voluntario', $voluntario)->first();
+        abort_if(!$perfil, 404);
+        $zonasVisibles = $request->user()->zonasVisibles();
+        if ($zonasVisibles !== null) {
+            abort_unless(in_array($perfil->zona_asignada, $zonasVisibles, true), 403);
+        }
+        $activo = !$perfil->activo;
+        DB::table('voluntarios')->where('id_voluntario', $voluntario)->update(['activo' => $activo]);
+
+        return back()->with('success', $activo ? 'Voluntario activado.' : 'Voluntario desactivado.');
+    }
+
     private function usuariosDisponibles(?int $idActual = null): \Illuminate\Support\Collection
     {
         return DB::table('usuarios')
@@ -473,7 +487,7 @@ class VoluntarioController extends Controller
                 $unicoUsuario,
             ],
             'telefono_contacto' => ['nullable', 'string', 'max:20'],
-            'fecha_nacimiento' => ['required', 'date_format:Y-m-d', 'before:today', 'after:1900-01-01'],
+            'fecha_nacimiento' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.now()->subYears(15)->toDateString(), 'after:1900-01-01'],
             'zona_asignada' => ['required', Rule::in(['san_martin', 'tlaxcala', 'ambas', 'otra'])],
             'disponibilidad' => ['required', Rule::in(['tiempo_completo', 'medio_tiempo', 'fines_semana', 'bajo_demanda'])],
             'fecha_ingreso' => ['required', 'date_format:Y-m-d'],
