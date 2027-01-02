@@ -6,9 +6,12 @@
     'volver' => null,
     'metodo' => 'POST',
     'guardar' => 'Guardar',
+    'enctype' => null,
+    'guia' => null,
 ])
 @php
     $modulo = \Illuminate\Support\Str::before((string) request()->route()?->getName(), '.');
+    $guiaPersonalizada = $guia;
     $guias = [
         'usuarios' => ['user', 'El rol decide qué puede ver cada quien.'],
         'voluntarios' => ['heart', 'Con su cumpleaños le preparamos su tarjeta.'],
@@ -18,8 +21,10 @@
         'entregas' => ['truck', 'Solo puedes entregar lo que ya está verificado y disponible.'],
         'campanas' => ['megaphone', 'Ponle un nombre que se antoje apoyar y define cuánto quieren juntar.'],
         'planning' => ['calendar', 'Arma el calendario: fecha, zona y puntos.'],
+        'gamificacion' => ['trophy', 'Los niveles se ganan juntando puntos.'],
     ];
-    [$iconoModulo, $guia] = $guias[$modulo] ?? ['user', 'Llena los datos y dale guardar.'];
+    [$iconoModulo, $guiaModulo] = $guias[$modulo] ?? ['user', 'Llena los datos y dale guardar.'];
+    $guia = $guiaPersonalizada ?: $guiaModulo;
     $regreso = route($volver ?: ($modulo !== '' ? $modulo.'.index' : 'dashboard'));
 @endphp
 <div class="capa capa--full panel-fullscreen" x-data="formularioPanel" x-cloak>
@@ -29,7 +34,7 @@
       <span class="pantalla__ico"><x-panel-icono :nombre="$icono ?: $iconoModulo"/></span>
       <div><h2>{{ $titulo }}</h2><small>{{ $subtitulo }}</small></div>
     </header>
-    <form method="POST" action="{{ $accion }}" x-ref="form" @input="cambio()" @change="cambio()" @click="revisar()" @submit="enviar($event)">
+    <form method="POST" action="{{ $accion }}" @if($enctype) enctype="{{ $enctype }}" @endif x-ref="form" @input="cambio()" @change="cambio()" @click="revisar()" @submit="enviar($event)">
       @csrf
       @if($metodo !== 'POST') @method($metodo) @endif
       <div class="pantalla__cuerpo">

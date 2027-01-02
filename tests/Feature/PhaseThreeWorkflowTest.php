@@ -60,6 +60,8 @@ class PhaseThreeWorkflowTest extends TestCase
 
     public function test_planning_creates_activities_and_returns_monthly_json(): void
     {
+        $this->concederPermisos(['users.view', 'events.create']);
+        Carbon::setTestNow('2026-10-01 09:00:00');
         $this->post(route('planning.store'), [
             'titulo' => 'Jornada comunitaria',
             'descripcion' => 'Apoyo local',
@@ -85,14 +87,24 @@ class PhaseThreeWorkflowTest extends TestCase
         $this->get(route('planning.index', ['mes' => 10, 'anio' => 2026]))
             ->assertOk()
             ->assertSee('Jornada comunitaria')
-            ->assertSee('Inscritos: 1');
+            ->assertSee(route('planning.create', ['fecha' => '2026-10-15']), false)
+            ->assertSee(route('planning.show', 1))
+            ->assertSee('Ver actividad');
+        $this->get(route('planning.show', 1))
+            ->assertOk()
+            ->assertSeeInOrder(['De qué trata', 'Inscritos', '1', 'Quién asistió']);
         $this->get(route('planning.create'))
             ->assertOk()
-            ->assertSee('Registrar actividad');
+            ->assertSee('Registrar');
+        $this->get(route('planning.create', ['fecha' => '2026-10-15']))
+            ->assertOk()
+            ->assertSee('2026-10-15T10:00')
+            ->assertSee('2026-10-15T12:00');
     }
 
     public function test_planning_edit_page_renders_with_existing_activity(): void
     {
+        $this->concederPermisos(['users.view']);
         $this->post(route('planning.store'), [
             'titulo' => 'Actividad para editar',
             'descripcion' => 'Edición de prueba',
@@ -107,10 +119,27 @@ class PhaseThreeWorkflowTest extends TestCase
             ->assertOk()
             ->assertSee('Editar actividad')
             ->assertSee('Actividad para editar');
+
+        $this->put(route('planning.update', 1), [
+            'titulo' => 'Actividad editada',
+            'descripcion' => 'Descripción actualizada',
+            'fecha_inicio' => '2026-10-21T10:00',
+            'fecha_fin' => '2026-10-21T12:00',
+            'zona' => 'san_martin',
+            'estado' => 'planeada',
+            'puntos' => 8,
+        ])->assertRedirect(route('planning.index', ['mes' => 10, 'anio' => 2026]));
+
+        $this->assertDatabaseHas('actividades', [
+            'id_actividad' => 1,
+            'titulo' => 'Actividad editada',
+            'fecha_inicio' => '2026-10-21 10:00:00',
+        ]);
     }
 
     public function test_planning_rejects_deleting_an_activity_with_attendance(): void
     {
+        $this->concederPermisos(['users.view']);
         DB::table('actividades')->insert([
             'id_actividad' => 9,
             'titulo' => 'Actividad con asistencia',
@@ -131,6 +160,83 @@ class PhaseThreeWorkflowTest extends TestCase
             ->assertSessionHasErrors('actividad');
 
         $this->assertDatabaseHas('actividades', ['id_actividad' => 9]);
+    }
+
+    public function test_planning_deletes_activity_without_attendance(): void
+    {
+        $this->concederPermisos(['users.view']);
+        DB::table('actividades')->insert([
+            'id_actividad' => 10,
+            'titulo' => 'Actividad sin asistencia',
+            'fecha_inicio' => '2026-10-12 09:00:00',
+            'fecha_fin' => '2026-10-12 12:00:00',
+            'zona' => 'ambas',
+            'estado' => 'planeada',
+            'id_responsable' => 1,
+        ]);
+
+        $this->delete(route('planning.destroy', 10))
+            ->assertRedirect(route('planning.index'))
+            ->assertSessionHas('success', 'Actividad eliminada correctamente.');
+
+        $this->assertDatabaseMissing('actividades', ['id_actividad' => 10]);
+    }
+
+    public function test_planning_limits_activities_to_the_users_visible_zones(): void
+    {
+        $idPermiso = DB::table('permisos')->insertGetId([
+            'slug' => 'users.view_zone',
+            'modulo' => 'usuarios',
+            'descripcion' => 'Ver actividades de la sede asignada',
+        ]);
+        DB::table('rol_permiso')->insert(['id_rol' => 2, 'id_permiso' => $idPermiso]);
+        DB::table('usuarios')->insert([
+            'id_usuario' => 2,
+            'id_rol' => 2,
+            'nombre' => 'Coordinación',
+            'apellido' => 'Pruebas',
+            'email' => 'coordinacion@example.test',
+            'contrasena_hash' => Hash::make('Password1!'),
+            'estatus' => 'ACTIVO',
+            'sede' => 'san_martin',
+        ]);
+        $coordinacion = new Usuario;
+        $coordinacion->forceFill([
+            'id_usuario' => 2,
+            'id_rol' => 2,
+            'nombre' => 'Coordinación',
+            'apellido' => 'Pruebas',
+            'email' => 'coordinacion@example.test',
+            'estatus' => 'ACTIVO',
+            'sede' => 'san_martin',
+        ]);
+        $this->actingAs($coordinacion);
+        DB::table('actividades')->insert([
+            'id_actividad' => 22,
+            'titulo' => 'Actividad de Tlaxcala',
+            'fecha_inicio' => '2026-10-12 09:00:00',
+            'fecha_fin' => '2026-10-12 12:00:00',
+            'zona' => 'tlaxcala',
+            'estado' => 'planeada',
+            'id_responsable' => 1,
+        ]);
+
+        $this->get(route('planning.show', 22))->assertForbidden();
+        $this->getJson(route('planning.calendario', ['mes' => 10, 'anio' => 2026]))
+            ->assertOk()
+            ->assertJsonCount(0, 'actividades');
+    }
+
+    private function concederPermisos(array $slugs): void
+    {
+        foreach ($slugs as $slug) {
+            $idPermiso = DB::table('permisos')->insertGetId([
+                'slug' => $slug,
+                'modulo' => 'planning',
+                'descripcion' => null,
+            ]);
+            DB::table('rol_permiso')->insert(['id_rol' => 1, 'id_permiso' => $idPermiso]);
+        }
     }
 
     public function test_qr_attendance_is_persisted_and_token_cannot_be_reused(): void

@@ -17,7 +17,7 @@ class ActividadController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('permiso:planning,ver')->only(['index', 'actividadesMes']);
+        $this->middleware('permiso:planning,ver')->only(['index', 'show', 'actividadesMes']);
         $this->middleware('permiso:planning,crear')->only(['create', 'store']);
         $this->middleware('permiso:planning,editar')->only(['edit', 'update', 'actualizarEstado']);
         $this->middleware('permiso:planning,eliminar')->only('destroy');
@@ -38,8 +38,15 @@ class ActividadController extends Controller
         $fin = $fechaCalendario->endOfMonth();
         $inicioSemana = now()->startOfWeek();
         $finSemana = now()->endOfWeek();
+        $zonas = $this->zonasDe($request);
 
         return view('panel.planning.index', [
+            'siguiente' => DB::table('actividades')
+                ->where('estado', 'planeada')
+                ->where('fecha_inicio', '>=', now()->startOfDay())
+                ->when($zonas !== null, fn ($query) => $query->whereIn('zona', $zonas))
+                ->orderBy('fecha_inicio')
+                ->first(),
             'fechaCalendario' => $fechaCalendario,
             'actividades' => DB::table('actividades as a')
                 ->leftJoin('usuarios as u', 'u.id_usuario', '=', 'a.id_responsable')
@@ -55,32 +62,51 @@ class ActividadController extends Controller
                     'a.id_actividad'
                 )
                 ->whereBetween('a.fecha_inicio', [$inicio, $fin])
+                ->when($zonas !== null, fn ($query) => $query->whereIn('a.zona', $zonas))
                 ->orderBy('a.fecha_inicio')
                 ->get(['a.*', 'u.nombre as responsable_nombre', 'u.apellido as responsable_apellido', DB::raw('COALESCE(i.inscritos, 0) as inscritos')]),
-            'totalActividades' => DB::table('actividades')->count(),
+            'totalActividades' => DB::table('actividades')
+                ->when($zonas !== null, fn ($query) => $query->whereIn('zona', $zonas))
+                ->count(),
             'actividadesSemana' => DB::table('actividades')
                 ->whereBetween('fecha_inicio', [$inicioSemana, $finSemana])
+                ->when($zonas !== null, fn ($query) => $query->whereIn('zona', $zonas))
                 ->count(),
-            'actividadesSanMartin' => DB::table('actividades')->whereIn('zona', ['san_martin', 'ambas'])->count(),
-            'actividadesTlaxcala' => DB::table('actividades')->whereIn('zona', ['tlaxcala', 'ambas'])->count(),
-            'responsables' => DB::table('usuarios')
-                ->where('estatus', 'ACTIVO')
-                ->orderBy('nombre')
-                ->get(['id_usuario', 'nombre', 'apellido']),
+            'actividadesSanMartin' => DB::table('actividades')
+                ->whereIn('zona', ['san_martin', 'ambas'])
+                ->when($zonas !== null, fn ($query) => $query->whereIn('zona', $zonas))
+                ->count(),
+            'actividadesTlaxcala' => DB::table('actividades')
+                ->whereIn('zona', ['tlaxcala', 'ambas'])
+                ->when($zonas !== null, fn ($query) => $query->whereIn('zona', $zonas))
+                ->count(),
         ]);
     }
 
-    public function create(): View
+    public function show(Request $request, string $actividad): View
     {
+        return view('panel.planning.ver', [
+            'actividad' => $this->actividadVisible($request, $actividad),
+            'inscritos' => DB::table('actividad_inscripciones')
+                ->where('id_actividad', $actividad)
+                ->where('estado', 'inscrito')
+                ->count(),
+            'asistentes' => DB::table('asistencia_voluntarios as av')
+                ->join('voluntarios as v', 'v.id_voluntario', '=', 'av.id_voluntario')
+                ->join('usuarios as u', 'u.id_usuario', '=', 'v.id_usuario')
+                ->where('av.id_actividad', $actividad)
+                ->where('av.presente', true)
+                ->orderBy('u.nombre')
+                ->get(['u.nombre', 'u.apellido', 'av.metodo']),
+        ]);
+    }
+
+    public function create(Request $request): View
+    {
+        $filtros = $request->validate(['fecha' => ['sometimes', 'date_format:Y-m-d']]);
+
         return view('panel.planning.crear', [
-            'actividad' => new Actividad([
-                'fecha_inicio' => now()->startOfDay(),
-                'fecha_fin' => now()->startOfDay(),
-                'zona' => 'ambas',
-                'estado' => 'planeada',
-                'puntos' => 5,
-            ]),
-            'usuarios' => $this->usuariosResponsables(),
+            'dia' => $filtros['fecha'] ?? null,
         ]);
     }
 
@@ -100,20 +126,19 @@ class ActividadController extends Controller
         ])->with('success', 'Actividad creada correctamente.');
     }
 
-    public function edit(string $actividad): View
+    public function edit(Request $request, string $actividad): View
     {
         return view('panel.planning.editar', [
-            'actividad' => Actividad::findOrFail($actividad),
-            'usuarios' => $this->usuariosResponsables(),
+            'actividad' => $this->actividadVisible($request, $actividad),
         ]);
     }
 
     public function update(ActividadRequest $request, string $actividad): RedirectResponse
     {
-        $registro = Actividad::findOrFail($actividad);
+        $registro = $this->actividadVisible($request, $actividad);
         $datos = $this->datosActividad(
             $request->validated(),
-            (int) $request->user()->getAuthIdentifier()
+            (int) ($registro->id_responsable ?: $request->user()->getAuthIdentifier())
         );
         $datos['publicar_en_web'] = $request->boolean('publicar_en_web');
         $cambiosCms = ['titulo','fecha_inicio','zona','estado','publicar_en_web'];
@@ -127,8 +152,9 @@ class ActividadController extends Controller
         ])->with('success', 'Actividad actualizada correctamente.');
     }
 
-    public function destroy(string $actividad): RedirectResponse
+    public function destroy(Request $request, string $actividad): RedirectResponse
     {
+        $this->actividadVisible($request, $actividad);
         DB::transaction(function () use ($actividad): void {
             $existe = DB::table('actividades')
                 ->where('id_actividad', $actividad)
@@ -155,11 +181,13 @@ class ActividadController extends Controller
             'anio' => ['required', 'integer', 'between:2000,2100'],
         ]);
         $inicio = CarbonImmutable::create((int) $filtros['anio'], (int) $filtros['mes'], 1)->startOfMonth();
+        $zonas = $this->zonasDe($request);
 
         return response()->json([
             'success' => true,
             'actividades' => DB::table('actividades')
                 ->whereBetween('fecha_inicio', [$inicio, $inicio->endOfMonth()])
+                ->when($zonas !== null, fn ($query) => $query->whereIn('zona', $zonas))
                 ->orderBy('fecha_inicio')
                 ->get([
                     'id_actividad',
@@ -193,7 +221,7 @@ class ActividadController extends Controller
             'estado.in' => 'El estado seleccionado no es válido.',
         ]);
 
-        $registro = Actividad::where('id_actividad', $actividad)->firstOrFail();
+        $registro = $this->actividadVisible($request, $actividad);
         $registro->update($datos);
         if ($registro->publicar_en_web) app(CmsService::class)->invalidar();
 
@@ -209,7 +237,9 @@ class ActividadController extends Controller
             'mes' => ['required', 'integer', 'between:1,12'],
             'anio' => ['required', 'integer', 'between:2000,2100'],
         ]);
+        $zonas = $this->zonasDe($request);
         $actividades = $this->consultaMes((int) $filtros['mes'], (int) $filtros['anio'])
+            ->when($zonas !== null, fn ($query) => $query->whereIn('zona', $zonas))
             ->get()
             ->groupBy(fn (Actividad $actividad): int => (int) $actividad->fecha_inicio->day)
             ->map(fn ($registros) => $registros->map(fn (Actividad $actividad): array => [
@@ -231,6 +261,20 @@ class ActividadController extends Controller
             'success' => true,
             'actividades' => $actividades,
         ]);
+    }
+
+    private function zonasDe(Request $request): ?array
+    {
+        return $request->user()->zonasVisibles();
+    }
+
+    private function actividadVisible(Request $request, string $id): Actividad
+    {
+        $actividad = Actividad::findOrFail($id);
+        $zonas = $this->zonasDe($request);
+        abort_if($zonas !== null && ! in_array($actividad->zona, $zonas, true), 403);
+
+        return $actividad;
     }
 
     private function consultaMes(int $mes, int $anio)
@@ -266,11 +310,4 @@ class ActividadController extends Controller
         return $datos;
     }
 
-    private function usuariosResponsables()
-    {
-        return DB::table('usuarios')
-            ->where('estatus', 'ACTIVO')
-            ->orderBy('nombre')
-            ->get(['id_usuario', 'nombre', 'apellido', 'email']);
-    }
 }

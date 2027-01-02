@@ -117,13 +117,15 @@ class PhaseThreeNotificationsPlanningTest extends TestCase
     {
         DB::table('usuarios')->insert([
             'id_usuario' => 10,
+            'id_rol' => 1,
             'nombre' => 'Ana',
             'apellido' => 'López',
             'email' => 'ana@example.test',
             'estatus' => 'ACTIVO',
         ]);
+        $this->concederVisibilidadCompleta();
         $usuario = new Usuario;
-        $usuario->forceFill(['id_usuario' => 10]);
+        $usuario->forceFill(['id_usuario' => 10, 'id_rol' => 1]);
 
         $this->withoutMiddleware()
             ->actingAs($usuario)
@@ -156,11 +158,13 @@ class PhaseThreeNotificationsPlanningTest extends TestCase
     {
         DB::table('usuarios')->insert([
             'id_usuario' => 10,
+            'id_rol' => 1,
             'nombre' => 'Ana',
             'apellido' => 'López',
             'email' => 'ana@example.test',
             'estatus' => 'ACTIVO',
         ]);
+        $this->concederVisibilidadCompleta();
         DB::table('actividades')->insert([
             'id_actividad' => 5,
             'titulo' => 'Actividad inicial',
@@ -171,7 +175,7 @@ class PhaseThreeNotificationsPlanningTest extends TestCase
             'id_responsable' => 10,
         ]);
         $usuario = new Usuario;
-        $usuario->forceFill(['id_usuario' => 10]);
+        $usuario->forceFill(['id_usuario' => 10, 'id_rol' => 1]);
         $this->withoutMiddleware()->actingAs($usuario);
 
         $this->postJson('/__phase3/activities/5/state', ['estado' => 'en_curso'])
@@ -294,6 +298,13 @@ class PhaseThreeNotificationsPlanningTest extends TestCase
         Route::delete('/__phase3/activities/{actividad}', [ActividadController::class, 'destroy']);
         Route::post('/__phase3/activities/{actividad}/state', [ActividadController::class, 'actualizarEstado']);
         Route::get('/__phase3/calendar', [ActividadController::class, 'actividadesMes']);
+    }
+
+    private function concederVisibilidadCompleta(): void
+    {
+        DB::table('roles')->insert(['id_rol' => 1, 'slug' => 'administrador']);
+        $idPermiso = DB::table('permisos')->insertGetId(['slug' => 'users.view']);
+        DB::table('rol_permiso')->insert(['id_rol' => 1, 'id_permiso' => $idPermiso]);
     }
 
     private function crearEsquemaAislado(): void

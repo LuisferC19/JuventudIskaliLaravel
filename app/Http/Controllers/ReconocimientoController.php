@@ -27,7 +27,7 @@ class ReconocimientoController extends Controller
         );
         $folio = DB::table('reconocimientos')->where('id_reconocimiento', $id)->value('folio');
 
-        return redirect()->route('gamificacion.index')
+        return redirect()->route('gamificacion.index', ['tab' => 'diplomas'])
             ->with('success', "Diploma emitido correctamente. Folio: {$folio}");
     }
 
@@ -47,7 +47,7 @@ class ReconocimientoController extends Controller
         );
         $folio = DB::table('reconocimientos')->where('id_reconocimiento', $id)->value('folio');
 
-        return redirect()->route('gamificacion.index')
+        return redirect()->route('gamificacion.index', ['tab' => 'diplomas'])
             ->with('success', "Reconocimiento de voluntariado emitido. Folio: {$folio}");
     }
 

@@ -304,7 +304,7 @@ class PdfDiplomaPortalTest extends TestCase
         $this->actingAs($tesoreria)->post(route('reconocimientos.store'), [
             'id_donador' => 4,
             'descripcion' => 'Por su apoyo a la comunidad.',
-        ])->assertRedirect(route('gamificacion.index'));
+        ])->assertRedirect(route('gamificacion.index', ['tab' => 'diplomas']));
 
         $reconocimiento = DB::table('reconocimientos')->first();
         $this->assertMatchesRegularExpression('/^ISK-DON-'.now()->year.'-\d{5}$/', $reconocimiento->folio);
@@ -362,7 +362,7 @@ class PdfDiplomaPortalTest extends TestCase
         $this->actingAs($directiva)->post(route('reconocimientos.voluntarios.store'), [
             'id_voluntario' => 12,
             'descripcion' => 'Por su dedicación al colectivo.',
-        ])->assertRedirect(route('gamificacion.index'));
+        ])->assertRedirect(route('gamificacion.index', ['tab' => 'diplomas']));
 
         $reconocimiento = DB::table('reconocimientos')->first();
         $this->assertSame('ISK-VOL-'.now()->year.'-00001', $reconocimiento->folio);
@@ -374,6 +374,22 @@ class PdfDiplomaPortalTest extends TestCase
         $response->assertOk();
         $this->assertSame('application/pdf', $response->headers->get('Content-Type'));
         $this->assertPdfEmbedsImage($response->getContent());
+    }
+
+    public function test_camp_manager_can_delete_a_campamento(): void
+    {
+        $responsable = $this->crearUsuario(15, ['camps.manage']);
+        Schema::create('campamentos', function ($table): void {
+            $table->increments('id_campamento');
+            $table->string('nombre');
+        });
+        DB::table('campamentos')->insert(['id_campamento' => 1, 'nombre' => 'Campamento de prueba']);
+
+        $this->actingAs($responsable)
+            ->delete(route('gamificacion.campamentos.destroy', 1))
+            ->assertRedirect(route('gamificacion.index', ['tab' => 'campamentos']));
+
+        $this->assertDatabaseMissing('campamentos', ['id_campamento' => 1]);
     }
 
     public function test_directiva_can_download_a_pdf_report(): void

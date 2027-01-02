@@ -39,6 +39,53 @@ class PuntosService
         });
     }
 
+    public function ajustar(
+        int $idVoluntario,
+        string $bolsaSeleccionada,
+        int $ajuste,
+        string $motivo,
+        ?int $idUsuario
+    ): void {
+        if (! in_array($bolsaSeleccionada, ['b1', 'b2', 'ambas'], true)) {
+            throw new DomainException('La bolsa de puntos indicada no es válida.');
+        }
+        if ($ajuste === 0) {
+            throw new DomainException('El ajuste de puntos no puede ser cero.');
+        }
+
+        DB::transaction(function () use ($idVoluntario, $bolsaSeleccionada, $ajuste, $motivo, $idUsuario): void {
+            $bolsa = $this->bolsaDe($idVoluntario);
+            $ajusteCanjeables = in_array($bolsaSeleccionada, ['b1', 'ambas'], true) ? $ajuste : 0;
+            $ajusteCampamento = in_array($bolsaSeleccionada, ['b2', 'ambas'], true) ? $ajuste : 0;
+            $puntosCanjeables = (int) $bolsa->puntos_canjeables + $ajusteCanjeables;
+            $puntosCampamento = (int) $bolsa->puntos_campamento + $ajusteCampamento;
+
+            if ($puntosCanjeables < 0 || $puntosCampamento < 0) {
+                throw new DomainException('El ajuste no puede dejar una bolsa con puntos negativos.');
+            }
+            if ($puntosCanjeables > 4_294_967_295 || $puntosCampamento > 4_294_967_295) {
+                throw new DomainException('El ajuste supera el máximo permitido para la bolsa de puntos.');
+            }
+
+            DB::table('bolsa_voluntario')
+                ->where('id_bolsa', $bolsa->id_bolsa)
+                ->update([
+                    'puntos_canjeables' => $puntosCanjeables,
+                    'puntos_campamento' => $puntosCampamento,
+                    'updated_at' => now(),
+                ]);
+            DB::table('movimientos_puntos')->insert([
+                'id_voluntario' => $idVoluntario,
+                'tipo' => 'ajuste',
+                'puntos_canjeables' => $ajusteCanjeables,
+                'puntos_campamento' => $ajusteCampamento,
+                'motivo' => $motivo,
+                'id_usuario' => $idUsuario,
+                'fecha' => now(),
+            ]);
+        });
+    }
+
     public function otorgarPorAsistencia(int $idVoluntario, int $idActividad, ?int $idUsuario = null): bool
     {
         return DB::transaction(function () use ($idVoluntario, $idActividad, $idUsuario): bool {
@@ -134,7 +181,31 @@ class PuntosService
         });
     }
 
-    public function marcarEntregado(int $idCanje): void
+    public function agregarStock(int $idPremio, int $cantidad): void
+    {
+        if ($cantidad < 1) {
+            throw new DomainException('La cantidad de piezas debe ser mayor que cero.');
+        }
+
+        DB::transaction(function () use ($idPremio, $cantidad): void {
+            $premio = DB::table('cat_premios')
+                ->where('id_premio', $idPremio)
+                ->lockForUpdate()
+                ->first();
+            if (! $premio) {
+                throw new DomainException('El premio indicado no existe.');
+            }
+            if ((int) $premio->stock + $cantidad > 4_294_967_295) {
+                throw new DomainException('La cantidad supera el máximo permitido para el stock.');
+            }
+
+            DB::table('cat_premios')
+                ->where('id_premio', $idPremio)
+                ->update(['stock' => (int) $premio->stock + $cantidad]);
+        });
+    }
+
+    public function validarCanje(int $idCanje): void
     {
         DB::transaction(function () use ($idCanje): void {
             $canje = DB::table('canjes_premios')
@@ -142,7 +213,24 @@ class PuntosService
                 ->lockForUpdate()
                 ->first();
             if (! $canje || $canje->estado !== 'pendiente') {
-                throw new DomainException('Solo se pueden entregar canjes pendientes.');
+                throw new DomainException('Solo se pueden validar canjes pendientes.');
+            }
+
+            DB::table('canjes_premios')
+                ->where('id_canje', $idCanje)
+                ->update(['estado' => 'validado']);
+        });
+    }
+
+    public function marcarEntregado(int $idCanje): void
+    {
+        DB::transaction(function () use ($idCanje): void {
+            $canje = DB::table('canjes_premios')
+                ->where('id_canje', $idCanje)
+                ->lockForUpdate()
+                ->first();
+            if (! $canje || ! in_array($canje->estado, ['pendiente', 'validado'], true)) {
+                throw new DomainException('Solo se pueden entregar canjes pendientes o validados.');
             }
 
             DB::table('canjes_premios')
@@ -158,8 +246,8 @@ class PuntosService
                 ->where('id_canje', $idCanje)
                 ->lockForUpdate()
                 ->first();
-            if (! $canje || $canje->estado !== 'pendiente') {
-                throw new DomainException('Solo se pueden cancelar canjes pendientes.');
+            if (! $canje || ! in_array($canje->estado, ['pendiente', 'validado'], true)) {
+                throw new DomainException('Solo se pueden cancelar canjes pendientes o validados.');
             }
 
             $premio = DB::table('cat_premios')

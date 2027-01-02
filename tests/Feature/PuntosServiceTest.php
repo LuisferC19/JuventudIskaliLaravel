@@ -172,6 +172,82 @@ class PuntosServiceTest extends TestCase
         ]);
     }
 
+    public function test_redemption_can_be_validated_then_delivered_without_changing_points_or_stock(): void
+    {
+        DB::table('bolsa_voluntario')->insert([
+            'id_voluntario' => 2,
+            'puntos_canjeables' => 20,
+            'puntos_campamento' => 30,
+        ]);
+        DB::table('cat_premios')->insert([
+            'id_premio' => 4,
+            'nombre' => 'Premio de prueba',
+            'costo_puntos' => 15,
+            'stock' => 2,
+            'activo' => true,
+        ]);
+        $puntos = app(PuntosService::class);
+        $idCanje = $puntos->canjear(2, 4);
+
+        $puntos->validarCanje($idCanje);
+        $this->assertDatabaseHas('canjes_premios', ['id_canje' => $idCanje, 'estado' => 'validado']);
+        $puntos->marcarEntregado($idCanje);
+
+        $this->assertDatabaseHas('canjes_premios', ['id_canje' => $idCanje, 'estado' => 'entregado']);
+        $this->assertDatabaseHas('bolsa_voluntario', ['id_voluntario' => 2, 'puntos_canjeables' => 5, 'puntos_campamento' => 30]);
+        $this->assertDatabaseHas('cat_premios', ['id_premio' => 4, 'stock' => 1]);
+    }
+
+    public function test_cancellation_after_validation_restores_points_and_stock(): void
+    {
+        DB::table('bolsa_voluntario')->insert([
+            'id_voluntario' => 2,
+            'puntos_canjeables' => 20,
+            'puntos_campamento' => 30,
+        ]);
+        DB::table('cat_premios')->insert([
+            'id_premio' => 4,
+            'nombre' => 'Premio de prueba',
+            'costo_puntos' => 15,
+            'stock' => 2,
+            'activo' => true,
+        ]);
+        $puntos = app(PuntosService::class);
+        $idCanje = $puntos->canjear(2, 4);
+        $puntos->validarCanje($idCanje);
+
+        $puntos->cancelarCanje($idCanje);
+
+        $this->assertDatabaseHas('canjes_premios', ['id_canje' => $idCanje, 'estado' => 'cancelado']);
+        $this->assertDatabaseHas('bolsa_voluntario', ['id_voluntario' => 2, 'puntos_canjeables' => 20, 'puntos_campamento' => 30]);
+        $this->assertDatabaseHas('cat_premios', ['id_premio' => 4, 'stock' => 2]);
+    }
+
+    public function test_stock_replenishment_adds_only_positive_quantities_within_the_column_limit(): void
+    {
+        DB::table('cat_premios')->insert([
+            'id_premio' => 4,
+            'nombre' => 'Premio de prueba',
+            'costo_puntos' => 15,
+            'stock' => 2,
+            'activo' => true,
+        ]);
+        $puntos = app(PuntosService::class);
+
+        $puntos->agregarStock(4, 3);
+        $this->assertDatabaseHas('cat_premios', ['id_premio' => 4, 'stock' => 5]);
+
+        DB::table('cat_premios')->where('id_premio', 4)->update(['stock' => 4_294_967_295]);
+        try {
+            $puntos->agregarStock(4, 1);
+            $this->fail('Se esperaba impedir que el stock exceda el máximo de la columna.');
+        } catch (DomainException $exception) {
+            $this->assertSame('La cantidad supera el máximo permitido para el stock.', $exception->getMessage());
+        }
+
+        $this->assertDatabaseHas('cat_premios', ['id_premio' => 4, 'stock' => 4_294_967_295]);
+    }
+
     public function test_redemption_rejects_insufficient_points_without_changing_stock(): void
     {
         DB::table('bolsa_voluntario')->insert([
@@ -197,6 +273,54 @@ class PuntosServiceTest extends TestCase
         $this->assertDatabaseHas('bolsa_voluntario', ['id_voluntario' => 2, 'puntos_canjeables' => 10]);
         $this->assertDatabaseHas('cat_premios', ['id_premio' => 4, 'stock' => 1]);
         $this->assertDatabaseCount('canjes_premios', 0);
+        $this->assertDatabaseCount('movimientos_puntos', 0);
+    }
+
+    public function test_manual_adjustment_changes_only_the_selected_bag_and_records_a_movement(): void
+    {
+        DB::table('bolsa_voluntario')->insert([
+            'id_voluntario' => 2,
+            'puntos_canjeables' => 20,
+            'puntos_campamento' => 35,
+        ]);
+
+        app(PuntosService::class)->ajustar(2, 'b1', -5, 'Corrección de registro', 9);
+
+        $this->assertDatabaseHas('bolsa_voluntario', [
+            'id_voluntario' => 2,
+            'puntos_canjeables' => 15,
+            'puntos_campamento' => 35,
+        ]);
+        $this->assertDatabaseHas('movimientos_puntos', [
+            'id_voluntario' => 2,
+            'tipo' => 'ajuste',
+            'puntos_canjeables' => -5,
+            'puntos_campamento' => 0,
+            'motivo' => 'Corrección de registro',
+            'id_usuario' => 9,
+        ]);
+    }
+
+    public function test_manual_adjustment_of_both_bags_is_atomic_when_a_bag_would_become_negative(): void
+    {
+        DB::table('bolsa_voluntario')->insert([
+            'id_voluntario' => 2,
+            'puntos_canjeables' => 12,
+            'puntos_campamento' => 3,
+        ]);
+
+        try {
+            app(PuntosService::class)->ajustar(2, 'ambas', -5, 'Corrección de registro', 9);
+            $this->fail('Se esperaba impedir un ajuste que deje puntos negativos.');
+        } catch (DomainException $exception) {
+            $this->assertSame('El ajuste no puede dejar una bolsa con puntos negativos.', $exception->getMessage());
+        }
+
+        $this->assertDatabaseHas('bolsa_voluntario', [
+            'id_voluntario' => 2,
+            'puntos_canjeables' => 12,
+            'puntos_campamento' => 3,
+        ]);
         $this->assertDatabaseCount('movimientos_puntos', 0);
     }
 

@@ -14,6 +14,8 @@
 @import './panel/panel-comun.css';
 @import './panel/panel-final.css';
 @import './panel/admin-modulos.css';
+@import './panel/planning.css';
+@import './panel/gamificacion.css';
 
 /* Ajustes para usar enlaces donde la maqueta usaba botones */
 a.side__a, a.hb, a.icon-btn, a.btn-s { text-decoration: none; }
